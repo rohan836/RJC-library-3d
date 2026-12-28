@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>R. J. Chavre School Library — Interactive 3D CAD & Splat Viewer</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: rgba(15, 23, 42, 0.88);
+    --panel-border: rgba(148, 163, 184, 0.22);
+    --accent: #38bdf8;
+    --accent-2: #f43f5e;
+    --gold: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif; }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Top Header Bar */
+  #topbar {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none; z-index: 20;
+  }
+  .brand {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 12px;
+    padding: 7px 12px; display: flex; align-items: center; gap: 9px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+  .brand-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff;
+    letter-spacing: -0.5px; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .brand p { font-size: 10px; color: var(--muted); }
+
+  .mode-bar {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 12px;
+    padding: 3px; display: flex; gap: 3px; align-items: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  }
+  .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .mode-btn.active { background: #0284c7; color: #fff; box-shadow: 0 2px 10px rgba(2,132,199,0.45); }
+  .mode-btn.splat.active { background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+  .mode-btn.cad.active { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
+
+  /* Left Student Directory Sidebar */
+  #sidebar {
+    position: fixed; top: 62px; left: 10px; bottom: 56px; width: 268px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border); border-radius: 14px;
+    display: flex; flex-direction: column; overflow: hidden; z-index: 20;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.42);
+    transition: transform 0.25s ease;
+  }
+  #sidebar.collapsed { transform: translateX(calc(-100% - 16px)); }
+  #toggle-sidebar {
+    position: fixed; top: 70px; left: 286px; z-index: 21;
+    width: 28px; height: 32px; border-radius: 8px; border: 1px solid var(--panel-border);
+    background: var(--panel); color: #fff; cursor: pointer; font-size: 13px;
+    backdrop-filter: blur(10px); transition: left 0.25s ease;
+  }
+  #sidebar.collapsed + #toggle-sidebar { left: 10px; }
+
+  .side-tabs { display: flex; border-bottom: 1px solid var(--panel-border); padding: 6px 6px 0; gap: 3px; }
+  .side-tab {
+    flex: 1; padding: 6px 4px; border: none; background: transparent;
+    color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+    border-radius: 8px 8px 0 0; border-bottom: 2px solid transparent;
+  }
+  .side-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.08); }
+
+  .search-box { padding: 8px 9px 5px; }
+  .search-box input {
+    width: 100%; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.9);
+    color: #fff; font-size: 11.5px; outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.2); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 9px 7px; }
+  .chip {
+    padding: 2.5px 6.5px; font-size: 9.8px; border-radius: 999px;
+    background: rgba(51,65,85,0.75); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.18);
+    cursor: pointer; transition: 0.15s;
+  }
+  .chip:hover { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+  .side-content { flex: 1; overflow-y: auto; padding: 4px 9px 10px; }
+  .side-content::-webkit-scrollbar { width: 5px; }
+  .side-content::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 4px; }
+
+  .board-group { margin-bottom: 9px; }
+  .board-title {
+    font-size: 9.8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #f8fafc; background: linear-gradient(90deg, rgba(185,28,28,0.58), rgba(30,41,59,0.42));
+    border-left: 3px solid #ef4444; padding: 4px 7px; border-radius: 4px;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;
+    cursor: pointer;
+  }
+  .rack-item {
+    display: flex; align-items: center; gap: 7px; padding: 5px 7px;
+    border-radius: 7px; margin-bottom: 3px; cursor: pointer;
+    border: 1px solid transparent; background: rgba(30,41,59,0.52);
+    transition: all 0.15s;
+  }
+  .rack-item:hover { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.38); }
+  .rack-item.selected { background: rgba(244,63,94,0.2); border-color: #f43f5e; }
+  .rack-num {
+    min-width: 26px; height: 22px; border-radius: 5px;
+    background: #1e293b; border: 1px solid rgba(148,163,184,0.35);
+    color: #38bdf8; font-weight: 800; font-size: 10.5px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .rack-item.selected .rack-num { background: #f43f5e; color: #fff; border-color: #fb7185; }
+  .rack-meta { min-width: 0; flex: 1; }
+  .rack-label { font-size: 11px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rack-sub { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 7px; border-radius: 7px; margin-bottom: 4px;
+    background: rgba(30,41,59,0.55); border: 1px solid rgba(148,163,184,0.12);
+    font-size: 11px;
+  }
+  .stat-val { font-weight: 700; color: var(--gold); }
+
+  /* Right Detail Card */
+  #detail-card {
+    position: fixed; top: 62px; right: 10px; width: 262px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border); border-radius: 14px;
+    padding: 12px; z-index: 20; box-shadow: 0 12px 36px rgba(0,0,0,0.42);
+    display: none;
+  }
+  #detail-card.show { display: block; }
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+  .detail-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700;
+    background: #be123c; color: #fff; margin-bottom: 4px;
+  }
+  .detail-close {
+    border: none; background: rgba(255,255,255,0.08); color: #cbd5e1;
+    width: 22px; height: 22px; border-radius: 6px; cursor: pointer; font-size: 12px;
+  }
+  #detail-title { font-size: 14px; font-weight: 700; line-height: 1.25; margin-bottom: 3px; }
+  #detail-mr { font-size: 11.5px; color: #7dd3fc; margin-bottom: 7px; }
+  .detail-row { font-size: 10.6px; color: #cbd5e1; padding: 4px 0; border-top: 1px solid rgba(148,163,184,0.14); line-height: 1.35; }
+  .detail-row strong { color: #f8fafc; }
+  .detail-note {
+    margin-top: 7px; padding: 6px 8px; border-radius: 8px; font-size: 10px; line-height: 1.38;
+    background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a;
+  }
+  .btn-row { display: flex; gap: 5px; margin-top: 9px; }
+  .btn-sm {
+    flex: 1; padding: 6px 7px; border-radius: 8px; border: 1px solid var(--panel-border);
+    background: #0284c7; color: #fff; font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-sm.sec { background: rgba(51,65,85,0.85); color: #e2e8f0; }
+
+  /* Bottom Camera & Toggle Dock — fits cleanly at 1000px+ with zero scrollbar */
+  #bottom-bar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border); border-radius: 12px;
+    padding: 4px 6px; display: flex; gap: 3px; align-items: center;
+    z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    max-width: calc(100vw - 16px); overflow-x: auto;
+  }
+  .dock-sep { width: 1px; height: 20px; background: rgba(148,163,184,0.25); margin: 0 2px; flex-shrink: 0; }
+  .dock-btn {
+    border: 1px solid transparent; background: rgba(30,41,59,0.58); color: #cbd5e1;
+    padding: 5px 7.5px; border-radius: 7px; font-size: 10.2px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: 0.15s; flex-shrink: 0;
+  }
+  .dock-btn:hover { background: rgba(56,189,248,0.2); color: #fff; }
+  .dock-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .dock-btn.toggle-on { background: rgba(16,185,129,0.22); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 30;
+    background: rgba(15,23,42,0.94); border: 1px solid #38bdf8; color: #fff;
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; max-width: 240px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: none;
+  }
+  #tooltip b { color: #7dd3fc; }
+
+  /* First-person hint */
+  #walk-hint {
+    position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.90); border: 1px solid rgba(56,189,248,0.45);
+    color: #e0f2fe; padding: 5px 13px; border-radius: 999px; font-size: 10.5px;
+    z-index: 22; display: none;
+  }
+  #walk-hint.show { display: block; }
+
+  /* Mini Legend badge */
+  #legend-pill {
+    position: fixed; bottom: 58px; right: 10px;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 9px; padding: 5px 9px; font-size: 9.8px; color: var(--muted);
+    z-index: 15; backdrop-filter: blur(10px); line-height: 1.45;
+  }
+  #legend-pill span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  @media (max-width: 900px) {
+    .brand p { display: none; }
+    #legend-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-badge">RJC</div>
+    <div>
+      <h1>R. J. Chavre School Library — 3D CAD Map</h1>
+      <p>32 Numbered Racks · Reading Hall (18 Seats) · Overhead Boards · Interactive Digital Twin</p>
+    </div>
+  </div>
+  <div class="mode-bar" role="group" aria-label="Render mode">
+    <button class="mode-btn active" data-mode="realistic" id="btn-realistic">Realistic 3D</button>
+    <button class="mode-btn cad" data-mode="cad" id="btn-cad">CAD Blueprint</button>
+    <button class="mode-btn splat" data-mode="splat" id="btn-splat">Gaussian Splat</button>
+  </div>
+</div>
+
+<aside id="sidebar">
+  <div class="side-tabs">
+    <button class="side-tab active" data-tab="racks">Racks (1–32)</button>
+    <button class="side-tab" data-tab="zones">Areas</button>
+    <button class="side-tab" data-tab="stats">Counts</button>
+  </div>
+  <div class="search-box">
+    <input id="search-input" type="text" placeholder="Search subject, class, मराठी..." />
+  </div>
+  <div class="quick-chips">
+    <span class="chip" data-q="MHT-CET">MHT-CET</span>
+    <span class="chip" data-q="MATHEMATICS">Maths</span>
+    <span class="chip" data-q="COMPUTER">Computer</span>
+    <span class="chip" data-q="कथा">कथा/कादंबऱ्या</span>
+    <span class="chip" data-q="SCIENCE">Science</span>
+    <span class="chip" data-q="REFERENCE">Reference</span>
+    <span class="chip" data-q="NURSERY">Nursery</span>
+    <span class="chip" data-q="TEACHER">Teacher</span>
+    <span class="chip" data-q="बाल">बाल साहित्य</span>
+  </div>
+  <div class="side-content" id="side-content"></div>
+</aside>
+<button id="toggle-sidebar" title="Toggle Directory Panel">◀</button>
+
+<div id="detail-card">
+  <div class="detail-head">
+    <div>
+      <span class="detail-badge" id="detail-badge">Rack #1</span>
+      <div id="detail-title">Section Name</div>
+      <div id="detail-mr"></div>
+    </div>
+    <button class="detail-close" id="detail-close" title="Close">✕</button>
+  </div>
+  <div class="detail-row"><strong>Overhead Board:</strong> <span id="detail-board"></span></div>
+  <div class="detail-row"><strong>From Entrance Door:</strong> <span id="detail-loc"></span></div>
+  <div class="detail-row"><strong>Aisle / Side:</strong> <span id="detail-aisle"></span></div>
+  <div class="detail-row"><strong>Est. Bay Size:</strong> 1.00 m W × 0.44 m D × 2.18 m H</div>
+  <div class="detail-note" id="detail-note" style="display:none"></div>
+  <div class="btn-row">
+    <button class="btn-sm" id="btn-focus-rack">Zoom to Rack</button>
+    <button class="btn-sm sec" id="btn-clear-route">Clear Path</button>
+  </div>
+</div>
+
+<div id="walk-hint">WASD / Arrow Keys to Walk · Drag to Look · Q/E Up/Down · Esc to Exit</div>
+
+<div id="legend-pill">
+  <div><span class="dot" style="background:#9c4e3e"></span>Red Runner Path</div>
+  <div><span class="dot" style="background:#00e5ff"></span>Selected Book Route</div>
+  <div><span class="dot" style="background:#7e1e2b"></span>Fire Sprinkler Grid</div>
+</div>
+
+<div id="bottom-bar">
+  <button class="dock-btn active" data-cam="overview">Overview</button>
+  <button class="dock-btn" data-cam="top">Top Plan</button>
+  <button class="dock-btn" data-cam="door">Door View</button>
+  <button class="dock-btn" data-cam="reading">Reading Hall</button>
+  <button class="dock-btn" data-cam="aisle1">11–22</button>
+  <button class="dock-btn" data-cam="aisle2">6–10</button>
+  <button class="dock-btn" data-cam="aisle3">1–5</button>
+  <button class="dock-btn" data-cam="aisle4">23–27</button>
+  <button class="dock-btn" id="btn-walk">Walk</button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn toggle-on" id="tog-labels">Labels</button>
+  <button class="dock-btn toggle-on" id="tog-pipes">Pipes</button>
+  <button class="dock-btn" id="tog-roof">Ceiling</button>
+  <button class="dock-btn toggle-on" id="tog-dims">Grid</button>
+</div>
+
+<div id="tooltip"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// =========================================================================
+// 1. COORDINATE SYSTEM & VERIFIED LIBRARY DATA
+// Right-handed Three.js:
+//   Z = 0      -> Front Entrance Wall (glass push door from stairwell)
+//   Z = +11.4  -> Back Wall (poster collage wall & back cupboards)
+//   Looking from door (+Z), RIGHT = -X (X near 0), LEFT = +X (X near 12.7)
+// So Racks 11–16 sit on the RIGHT WALL (X = 0.34, faceX = +1) exactly as in
+// both WhatsApp videos, and turning LEFT (+X) leads to Counter & Reading Hall!
+// =========================================================================
+const ROOM_W = 12.70;
+const ROOM_L = 11.40;
+const ROOM_H = 3.25;
+
+// Book counts from yellow "ग्रंथ विभाग" board (Video 1, 00:18)
+const BOOK_STATS = [
+  { sr: '१', label: 'संदर्भ ग्रंथ (Reference)', count: '600 (६००)' },
+  { sr: '२', label: 'कथा / कादंबरी (Stories/Novels)', count: '3,800 (३८००)' },
+  { sr: '३', label: 'बालसाहित्य (Children)', count: '2,500 (२५००)' },
+  { sr: '४', label: 'विज्ञान साहित्य (Science)', count: '1,370 (१३७०)' },
+  { sr: '५', label: 'इंग्रजी साहित्य (English)', count: '100 (१००)' },
+  { sr: '६', label: 'ऐतिहासिक साहित्य (History)', count: '622 (६२२)' },
+  { sr: '७', label: 'हिंदी साहित्य (Hindi)', count: '125 (१२५)' },
+  { sr: '८', label: 'शिक्षक ग्रंथ (Teacher)', count: '1,260 (१२६०)' },
+  { sr: '९', label: 'हस्तलिखिते (Manuscripts)', count: '15 (१५)' },
+  { sr: '१०', label: 'नियतकालिके (Magazines)', count: 'On board*' },
+];
+
+// Overhead beam signboards (exact verbatim transcription from Video 1)
+// Positioned facing -Z (toward the entrance / viewer entering each aisle)
+const BOARDS = [
+  {
+    id: 'b11_16', title: 'Racks 11–16', arrow: '→', pos: [0.80, 2.66, 2.40],
+    rows: [
+      ['11', 'PHY.CHE.MAT.BIO'],
+      ['12', 'PHY.CHE.MAT.BIO'],
+      ['13', 'MHT-CET'],
+      ['14', 'SCI.MAT.ENG-5TH TO 9TH'],
+      ['15', 'SCI.MAT.ENG-5TH TO 9TH'],
+      ['16', '5TH TO 9TH MATHEMATICS'],
+    ]
+  },
+  {
+    id: 'b17_22', title: 'Racks 17–22', arrow: '←', pos: [1.88, 2.66, 2.40],
+    rows: [
+      ['17', 'MAGAZINE'],
+      ['18', 'OTHER BOOKS'],
+      ['19', 'COMPUTER BOOKS'],
+      ['20', 'ENGLISH STORIES BOOKS'],
+      ['21', 'स्पर्धा परीक्षा (NTS, NMMS, ETC.)'],
+      ['22', 'REFERENCE BOOK'],
+    ]
+  },
+  {
+    id: 'b6_10', title: 'Racks 6–10', arrow: '→', pos: [3.74, 2.66, 2.75],
+    rows: [
+      ['6', 'बाल साहित्य'],
+      ['7', 'विज्ञान साहित्य'],
+      ['8', 'धार्मिक साहित्य'],
+      ['9', 'इंग्रजी साहित्य'],
+      ['10', 'ऐतिहासिक साहित्य'],
+    ]
+  },
+  {
+    id: 'b1_5', title: 'Racks 1–5', arrow: '→', pos: [5.82, 2.66, 2.75],
+    rows: [
+      ['1', 'नाटक, कविता वाचनस्पर्धा, मानस मुक्तांगण'],
+      ['2', 'कथा / कादंबऱ्या'],
+      ['3', 'कथा / कादंबऱ्या'],
+      ['4', 'कथा / कादंबऱ्या'],
+      ['5', 'कथा / कादंबऱ्या'],
+    ]
+  },
+  {
+    id: 'b23_27', title: 'Racks 23–27', arrow: '→', pos: [7.82, 2.66, 2.75],
+    rows: [
+      ['23', 'REFERENCE BOOK'],
+      ['24', 'REFERENCE BOOK'],
+      ['25', 'विद्यार्थ्यांकडून वाढदिवस भेट पुस्तके'],
+      ['26', 'XSEED REFERENCE BOOK'],
+      ['27', 'SAMPLE COPY'],
+    ]
+  },
+  {
+    id: 'b28_32', title: 'Racks 28–32', arrow: '→', pos: [9.48, 2.66, 2.75],
+    rows: [
+      ['28', 'NURSERY TO CLASS-6'],
+      ['29', 'CLASS-7 TO CLASS-12'],
+      ['30', 'REFERENCE BOOK-CLASS-11 & 12'],
+      ['31', 'TEACHER REFERENCE'],
+      ['32', 'NURSERY BOOK'],
+    ]
+  }
+];
+
+// All 32 numbered steel rack bays — geometrically aligned with Videos 1 & 2!
+const RACK_DATA = [];
+const addRackRow = items => items.forEach(it => RACK_DATA.push(it));
+
+// Aisle 1 RIGHT Wall: Racks 11–16 (X = 0.34, faceX = +1 facing LEFT into Aisle 1) — 6 bays
+addRackRow([
+  [11, 'PHY.CHE.MAT.BIO', 'भौतिकशास्त्र, रसायनशास्त्र, गणित, जीवशास्त्र', '11- PHY.CHE.MAT.BIO', 'Shelf also holds stickers: CHEMISTRY, MATHEMATICS, MHT-CET & ELECTRONICS (Concepts of Physics, Electronic Communications seen).'],
+  [12, 'PHY.CHE.MAT.BIO', 'भौतिकशास्त्र, रसायनशास्त्र, गणित, जीवशास्त्र', '', ''],
+  [13, 'MHT-CET', 'MHT-CET व प्रवेश परीक्षा पुस्तके', '', 'Entrance exam prep & electronics reference books.'],
+  [14, 'SCI.MAT.ENG-5TH TO 9TH', 'इ. ५वी ते ९वी विज्ञान, गणित, इंग्रजी', '', ''],
+  [15, 'SCI.MAT.ENG-5TH TO 9TH', 'इ. ५वी ते ९वी विज्ञान, गणित, इंग्रजी', '', ''],
+  [16, '5TH TO 9TH MATHEMATICS', 'इ. ५वी ते ९वी गणित', '', ''],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 11–16 (→)', aisle: 'Aisle 1 — Right Wall (Right side entering door)',
+  loc: `Enter glass door, walk straight down Aisle 1, Bay ${i+1} of 6 on RIGHT wall`,
+  x: 0.34, z: 3.15 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 1.35, color: '#2563eb', theme: 'science'
+})));
+
+// Aisle 1 LEFT Rack: Racks 17–22 (X = 2.48, faceX = -1 facing RIGHT into Aisle 1) — 6 bays
+addRackRow([
+  [17, 'MAGAZINE', 'मासिके / नियतकालिके', '17 - OTHER BOOKS', 'Video 2 (01:21) shows shelf-front sticker "17 - OTHER BOOKS" while overhead board lists "17 ← MAGAZINE". Check physically with librarian.'],
+  [18, 'OTHER BOOKS', 'इतर पुस्तके', '18 - COMPUTER BOOKS', 'Video 2 (01:23) shows shelf-front sticker "18 - COMPUTER BOOKS" (Internet Millennium Edition, Access 97) while overhead board lists "18 ← OTHER BOOKS".'],
+  [19, 'COMPUTER BOOKS', 'संगणक पुस्तके', '', 'Listed as 19 on overhead board (shelf sticker seen on bay 18).'],
+  [20, 'ENGLISH STORIES BOOKS', 'इंग्रजी कथा पुस्तके', '', ''],
+  [21, 'स्पर्धा परीक्षा (NTS, NMMS, ETC.)', 'Competitive Exams (NTS, NMMS, Scholarship)', '', ''],
+  [22, 'REFERENCE BOOK', 'संदर्भ ग्रंथ', '', ''],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 17–22 (←)', aisle: 'Aisle 1 — Left Side (facing Right Wall)',
+  loc: `Enter glass door, walk straight down Aisle 1, Bay ${i+1} of 6 on LEFT rack`,
+  x: 2.48, z: 3.15 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 1.35, color: '#0891b2', theme: 'tech'
+})));
+
+// Aisle 2: Racks 6–10 (X = 4.55, faceX = -1 facing into Aisle 2) — 5 bays
+addRackRow([
+  [6, 'Children Literature', 'बाल साहित्य', '', ''],
+  [7, 'Science Literature', 'विज्ञान साहित्य', '', ''],
+  [8, 'Religious / Spiritual Literature', 'धार्मिक साहित्य', '', ''],
+  [9, 'English Literature', 'इंग्रजी साहित्य', '9 - इंग्रजी पुस्तके', 'Confirmed on shelf-front label in Video 2 (04:33).'],
+  [10, 'Historical Literature', 'ऐतिहासिक साहित्य', '', ''],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 6–10 (→)', aisle: 'Aisle 2 — Middle-Right Stack Row',
+  loc: `Enter door, turn left past "किताबों का रिश्ता" poster into Aisle 2, Bay ${i+1} of 5`,
+  x: 4.55, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 3.74, color: '#059669', theme: 'marathi'
+})));
+
+// Aisle 3: Racks 1–5 (X = 6.62, faceX = -1 facing into Aisle 3) — 5 bays
+addRackRow([
+  [1, 'Drama, Poetry, Manas & Muktangan', 'नाटक, कविता वाचनस्पर्धा, मानस मुक्तांगण', '', 'School manuscripts, poetry anthologies & recitation competition books.'],
+  [2, 'Stories / Novels', 'कथा / कादंबऱ्या', '', 'Marathi fiction & novel collection (3,800 total on board).'],
+  [3, 'Stories / Novels', 'कथा / कादंबऱ्या', '3- कथा/कादंबऱ्या', 'Confirmed on shelf-front label in Video 2 (04:20).'],
+  [4, 'Stories / Novels', 'कथा / कादंबऱ्या', '4- कथा/कादंबऱ्या', 'Confirmed on shelf-front label in Video 2 (04:26).'],
+  [5, 'Stories / Novels', 'कथा / कादंबऱ्या', '', ''],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 1–5 (→)', aisle: 'Aisle 3 — Middle-Left Stack Row',
+  loc: `Enter door, turn left along front walkway to Aisle 3, Bay ${i+1} of 5`,
+  x: 6.62, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 5.82, color: '#d97706', theme: 'novels'
+})));
+
+// Aisle 4: Racks 23–27 (X = 8.68, faceX = -1 facing into Aisle 4) — 5 bays
+addRackRow([
+  [23, 'REFERENCE BOOK', 'संदर्भ ग्रंथ', '', 'Light/cream bound reference volumes facing the counter aisle.'],
+  [24, 'REFERENCE BOOK', 'संदर्भ ग्रंथ', '', ''],
+  [25, 'Birthday Gift Books from Students', 'विद्यार्थ्यांकडून वाढदिवस भेट पुस्तके', '', 'Books donated by students on their birthdays.'],
+  [26, 'XSEED REFERENCE BOOK', 'XSEED संदर्भ पुस्तके', '', ''],
+  [27, 'SAMPLE COPY', 'नमुना प्रत (Sample Copy)', '', 'Publisher sample copies & educator previews.'],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 23–27 (→)', aisle: 'Aisle 4 — Near Librarian Counter',
+  loc: `Walk left past counter toward Reading Hall, turn into Aisle 4, Bay ${i+1} of 5`,
+  x: 8.68, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 7.82, color: '#7c3aed', theme: 'reference'
+})));
+
+// Reading Hall Rack Row: Racks 28–32 (X = 9.16, back-to-back with 23–27, faceX = +1 facing Reading Hall!) — 5 bays
+addRackRow([
+  [28, 'NURSERY TO CLASS-6', 'नर्सरी ते इयत्ता ६वी', '', 'Located right behind the long row of beige reading chairs.'],
+  [29, 'CLASS-7 TO CLASS-12', 'इयत्ता ७वी ते १२वी', '', ''],
+  [30, 'REFERENCE BOOK-CLASS-11 & 12', 'इ. ११वी व १२वी संदर्भ ग्रंथ', '', ''],
+  [31, 'TEACHER REFERENCE', 'शिक्षक संदर्भ ग्रंथ', '', '1,260 teacher books recorded on yellow board.'],
+  [32, 'NURSERY BOOK', 'नर्सरी पुस्तके', '', 'Near the "Library" wall & glass display almirahs.'],
+].map((r, i) => ({
+  num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
+  board: 'Racks 28–32 (→)', aisle: 'Reading Hall — Behind Chair Row',
+  loc: `Enter Reading Hall past reception counter, directly behind beige chairs, Bay ${i+1} of 5`,
+  x: 9.16, z: 3.65 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.18,
+  aisleX: 9.78, color: '#e11d48', theme: 'classes'
+})));
+
+const AREAS = [
+  { name: 'Glass Entrance Door & Stairwell', desc: 'Entry point from stairwell with frosted glass push door & red runner path.', cam: 'door' },
+  { name: 'Librarian Issue/Return Counter', desc: 'Glass-topped reception desk with computer/monitor cables & borrower log.', cam: [5.4, 2.2, 1.3], target: [6.7, 1.0, 2.1] },
+  { name: 'Reading Hall (18 Chairs + Table)', desc: '5-panel Wood-Blue-Maroon-Blue-Wood study table with 2 rows of 9 beige chairs.', cam: 'reading' },
+  { name: 'Poster Collage Wall (Back End)', desc: 'Floor-to-ceiling colorful book cover & student exhibition collage wall with barred window.', cam: [10.4, 2.0, 6.2], target: [10.4, 1.35, 11.3] },
+  { name: 'Racks 11–16 / 17–22 (Aisle 1)', desc: 'Physics, Chem, Maths, Bio, MHT-CET, Computer, English Stories, Competitive Exams.', cam: 'aisle1' },
+  { name: 'Racks 6–10 (Aisle 2)', desc: 'बाल साहित्य, विज्ञान, धार्मिक, इंग्रजी, ऐतिहासिक साहित्य.', cam: 'aisle2' },
+  { name: 'Racks 1–5 (Aisle 3)', desc: 'नाटक, कविता, मानस मुक्तांगण, कथा/कादंबऱ्या.', cam: 'aisle3' },
+  { name: 'Racks 23–27 (Aisle 4)', desc: 'Reference Books, Student Birthday Gifts, XSEED, Sample Copies.', cam: 'aisle4' },
+  { name: 'Glass Display Almirahs & Bust Statue', desc: '3 grey glass-fronted steel cabinets topped by bronze bust & framed portrait beside "Library" letters.', cam: [11.2, 2.1, 4.4], target: [10.3, 1.35, 0.7] },
+  { name: 'Dark Wardrobe & Terracotta Pots', desc: 'Front-corner tall dark wooden cabinet with two display niches holding terracotta floral pots.', cam: [9.8, 2.0, 3.0], target: [11.78, 1.4, 0.7] },
+  { name: 'Metal Lock-Box Storage Rack', desc: 'Stacked grey & brown steel trunks facing the lobby/counter beside Aisle 4.', cam: [6.1, 2.1, 1.4], target: [8.05, 1.05, 2.5] },
+  { name: 'Blue 4-Tier Rack & Notice Boards', desc: 'Near frosted partition by entrance with yellow library boards, clock, CCTV & fire extinguisher.', cam: [5.5, 2.0, 2.8], target: [6.5, 1.4, 0.2] },
+];
+
+// =========================================================================
+// 2. THREE.JS SCENE SETUP
+// =========================================================================
+const wrap = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0c1524');
+scene.fog = new THREE.Fog('#0c1524', 30, 62);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 120);
+camera.position.set(-2.2, 11.4, -6.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(6.35, 1.0, 5.6);
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 1.2;
+controls.maxDistance = 38;
+
+const hemiLight = new THREE.HemisphereLight('#eef6ff', '#4b433b', 0.88);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight('#fff8ed', 1.05);
+dirLight.position.set(-10, 18, 6);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.left = -14;
+dirLight.shadow.camera.right = 14;
+dirLight.shadow.camera.top = 14;
+dirLight.shadow.camera.bottom = -14;
+dirLight.shadow.bias = -0.0005;
+scene.add(dirLight);
+
+const fillLight = new THREE.DirectionalLight('#cbe4ff', 0.45);
+fillLight.position.set(14, 9, 10);
+scene.add(fillLight);
+
+// Groups
+const gSolid = new THREE.Group(); scene.add(gSolid);
+const gRoof = new THREE.Group(); gSolid.add(gRoof);
+const gPipes = new THREE.Group(); gSolid.add(gPipes);
+const gLabels = new THREE.Group(); scene.add(gLabels);
+const gCad = new THREE.Group(); scene.add(gCad);
+const gRoute = new THREE.Group(); scene.add(gRoute);
+const wireframeLines = [];
+const allSolidMeshes = [];
+
+function registerMesh(m, isWall = false) {
+  allSolidMeshes.push({ mesh: m, origMat: m.material, isWall });
+  return m;
+}
+function addEdge(geo, parent, pos = null, rot = null, color = 0x38bdf8, opacity = 0.36) {
+  const edges = new THREE.EdgesGeometry(geo, 22);
+  const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+  if (pos) line.position.set(...pos);
+  if (rot) line.rotation.set(...rot);
+  line.visible = false;
+  parent.add(line);
+  wireframeLines.push(line);
+  return line;
+}
+
+// =========================================================================
+// 3. PROCEDURAL HIGH-RES CANVAS TEXTURES
+// =========================================================================
+function makeTileTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#dddcd5'; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const shade = 212 + ((x*7 + y*13) % 14);
+    ctx.fillStyle = `rgb(${shade},${shade-2},${shade-7})`;
+    ctx.fillRect(x*128+2, y*128+2, 124, 124);
+  }
+  ctx.strokeStyle = '#b4b1a6'; ctx.lineWidth = 3;
+  for (let i = 0; i <= 4; i++) {
+    ctx.beginPath(); ctx.moveTo(i*128, 0); ctx.lineTo(i*128, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i*128); ctx.lineTo(512, i*128); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(ROOM_W / 2.4, ROOM_L / 2.4);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeBoardTexture(board) {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 420;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8f9fa'; ctx.fillRect(0, 0, 640, 420);
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 624, 404);
+  ctx.fillStyle = '#991b1b';
+  ctx.font = 'bold 46px "Noto Sans Devanagari", "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('रँक नंबर', 320, 60);
+
+  const n = board.rows.length;
+  const startY = 82, rowH = Math.floor((398 - startY) / n);
+  board.rows.forEach(([num, text], idx) => {
+    const y = startY + idx * rowH;
+    ctx.fillStyle = '#991b1b';
+    ctx.font = 'bold 34px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${num}${board.arrow}`, 24, y + rowH * 0.68);
+    ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+    ctx.strokeRect(118, y + 4, 500, rowH - 8);
+    ctx.fillStyle = '#991b1b';
+    const fs = text.length > 26 ? 21 : text.length > 18 ? 25 : 29;
+    ctx.font = `bold ${fs}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(text, 368, y + rowH * 0.66, 482);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeMeeVachtoyTexture() {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 420;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 420);
+  g.addColorStop(0, '#312e81'); g.addColorStop(0.55, '#5b21b6'); g.addColorStop(1, '#be185d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 420);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, 628, 408);
+  ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+  ctx.font = 'bold 28px "Noto Sans Devanagari", sans-serif';
+  ctx.fillText('आर. जे. चवरे प्राथमिक शाळा व हायस्कूल', 320, 68);
+  ctx.font = 'bold 24px "Noto Sans Devanagari", sans-serif';
+  ctx.fillText('आर. जे. चवरे कॉन्व्हेंट, कारंजा (लाड)', 320, 108);
+  ctx.fillStyle = '#fde047';
+  ctx.font = 'bold 76px "Noto Sans Devanagari", sans-serif';
+  ctx.fillText('मी वाचतोय', 320, 232);
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath(); ctx.arc(140, 315, 34, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(470, 320, 30, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(535, 320, 30, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#bae6fd'; ctx.fillRect(102, 345, 76, 48);
+  ctx.fillStyle = '#4ade80'; ctx.fillRect(435, 345, 130, 46);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeKitaboPosterTexture() {
+  const c = document.createElement('canvas'); c.width = 400; c.height = 560;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 400, 560);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 392, 552);
+  ctx.fillStyle = '#be123c';
+  ctx.beginPath(); ctx.roundRect(28, 22, 344, 58, 28); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 34px "Noto Sans Devanagari", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('किताबों का रिश्ता', 200, 62);
+  ctx.fillStyle = '#1e293b'; ctx.textAlign = 'left'; ctx.font = '16px "Noto Sans Devanagari", sans-serif';
+  [
+    'हर किताब कुछ कहानी कहती है,',
+    'अनगिनत सपनों की बात बताती है।',
+    'पढ़ना सीखो, ज्ञान बढ़ाओ,',
+    'किताबें ही सच्ची दोस्त बनती हैं।',
+    'हर पन्ने पर नया संसार,',
+    'हर शब्द में अनमोल विचार।',
+    'मिलो किताबों से हर रोज़,',
+    'मिलेगा तुम्हें नई राहों का खोज।',
+    'खुशियाँ हों या ग़म का साया,',
+    'किताबों ने सदा साथ निभाया।',
+    'कभी शिक्षक, कभी मार्गदर्शन,',
+    'कभी सुकून, कभी नवजीवन।'
+  ].forEach((l, i) => ctx.fillText(l, 26, 128 + i * 31));
+  ['#ef4444','#3b82f6','#10b981','#f59e0b'].forEach((col, i) => {
+    ctx.fillStyle = col; ctx.fillRect(280, 470 - i*18, 90, 14);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeYellowStatsTexture() {
+  const c = document.createElement('canvas'); c.width = 480; c.height = 560;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fef9c3'; ctx.fillRect(0, 0, 480, 560);
+  ctx.strokeStyle = '#78716c'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 470, 550);
+  ctx.fillStyle = '#b91c1c'; ctx.fillRect(100, 20, 280, 46);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 26px "Noto Sans Devanagari", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ग्रंथ विभाग', 240, 52);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 18px "Noto Sans Devanagari", sans-serif';
+  [
+    ['१','संदर्भ ग्रंथ','६००'],['२','कथा/कादंबरी','३८००'],['३','बालसाहित्य','२५००'],
+    ['४','विज्ञान साहित्य','१३७०'],['५','इंग्रजी साहित्य','१००'],['६','ऐतिहासिक साहित्य','६२२'],
+    ['७','हिंदी साहित्य','१२५'],['८','शिक्षक ग्रंथ','१२६०'],['९','हस्तलिखिते','१५'],['१०','नियतकालिके','—']
+  ].forEach((r, i) => {
+    const y = 92 + i * 44;
+    ctx.strokeRect(24, y, 432, 44);
+    ctx.beginPath(); ctx.moveTo(74, y); ctx.lineTo(74, y+44); ctx.moveTo(334, y); ctx.lineTo(334, y+44); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(r[0], 49, y+29);
+    ctx.textAlign = 'left'; ctx.fillText(r[1], 86, y+29);
+    ctx.fillStyle = '#1d4ed8'; ctx.textAlign = 'center'; ctx.fillText(r[2], 395, y+29);
+    ctx.fillStyle = '#1e293b';
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeYellowActivitiesTexture() {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 420;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fef08a'; ctx.fillRect(0, 0, 640, 420);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 630, 410);
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 26px "Noto Sans Devanagari", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ग्रंथालयामार्फत राबविण्यात येणारे उपक्रम', 320, 48);
+  ctx.font = '18px "Noto Sans Devanagari", sans-serif'; ctx.textAlign = 'left';
+  ['१ बहुश्रृत वाचन स्पर्धा','२ मुक्तांगण (काव्यसंग्रह)','३ मानस (हस्तलिखित)','४ अंकुर (लेख व कवितासंग्रह)','५ विद्यार्थ्यांनी कॅलेंडर बनविणे','६ विद्यार्थी कथाकथन','७ ग्रंथ प्रदर्शन','८ वाढदिवस भेट पुस्तक'].forEach((s,i)=>ctx.fillText(s, 30, 96+i*38));
+  ['१० ग्रंथ वाचनावर प्रश्नमंजुषा','११ विविध विषयावर निबंध स्पर्धा','१२ विद्यार्थ्यांना संदर्भ ग्रंथ ओळख','१३ विद्यार्थी वाचन तासिका','१४ ग्रंथदिंडी','१५ वाचन कट्टा','१६ शिक्षक/विद्यार्थी वाचन','१७ पुस्तक पॅनल भेट'].forEach((s,i)=>ctx.fillText(s, 332, 96+i*38));
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(318, 66); ctx.lineTo(318, 396); ctx.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeCollageWallTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, 1024, 512);
+  const pal = ['#0284c7','#38bdf8','#f59e0b','#10b981','#e11d48','#7c3aed','#fef08a','#fb7185','#1e3a8a','#065f46','#92400e','#cbd5e1','#f8fafc','#14b8a6'];
+  let seed = 42;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let row = 0; row < 5; row++) {
+    let x = 0;
+    while (x < 1024) {
+      const w = 68 + Math.floor(rnd() * 68);
+      const h = 94 + Math.floor(rnd() * 14);
+      const y = row * 102;
+      ctx.fillStyle = pal[Math.floor(rnd() * pal.length)];
+      ctx.fillRect(x+2, y+2, w-4, h-4);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x+10, y+12, w-20, 14);
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      ctx.beginPath(); ctx.arc(x+w/2, y+h/2+8, Math.min(w,h)*0.22, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(x+2, y+2, w-4, h-4);
+      x += w;
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeLibraryLettersTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 160);
+  const letters = [['L','#ef4444'],['i','#3b82f6'],['b','#eab308'],['r','#15803d'],['a','#0284c7'],['r','#ec4899'],['y','#7e22ce']];
+  ctx.font = 'bold 104px "Trebuchet MS", "Segoe UI", sans-serif';
+  ctx.textBaseline = 'middle';
+  letters.forEach(([ch, col], i) => {
+    ctx.fillStyle = col;
+    ctx.save(); ctx.translate(42 + i*66, 84 + (i%2===0?-5:5)); ctx.rotate(i%2===0?-0.08:0.08);
+    ctx.fillText(ch, -22, 0); ctx.restore();
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeStickerTexture(text) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 48;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 256, 48);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, 254, 46);
+  ctx.fillStyle = '#111827'; ctx.font = 'bold 20px "Noto Sans Devanagari", "Segoe UI", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 25, 240);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeLabelSprite(text, bg = '#0f172a', fg = '#38bdf8', border = '#38bdf8', scale = 1.0, depthTest = true) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 72;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(6, 6, 244, 60, 14); ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = fg; ctx.font = 'bold 28px "Segoe UI", "Noto Sans Devanagari", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 37, 224);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest, transparent: true }));
+  sp.scale.set(0.95 * scale, 0.27 * scale, 1);
+  if (!depthTest) sp.renderOrder = 15;
+  return sp;
+}
+
+// =========================================================================
+// 4. ROOM SHELL, FLOOR, RED RUNNER, BEAMS, CEILING & PIPES
+// =========================================================================
+const wallMat = new THREE.MeshStandardMaterial({ color: '#ecebe4', roughness: 0.9, side: THREE.DoubleSide });
+const beamMat = new THREE.MeshStandardMaterial({ color: '#e2e0d8', roughness: 0.92 });
+const runnerMat = new THREE.MeshStandardMaterial({ color: '#9c4e3e', roughness: 0.65 });
+const steelMat = new THREE.MeshStandardMaterial({ color: '#374147', metalness: 0.55, roughness: 0.45 });
+const shelfMat = new THREE.MeshStandardMaterial({ color: '#455159', metalness: 0.48, roughness: 0.5 });
+const pipeMat = new THREE.MeshStandardMaterial({ color: '#7e1e2b', metalness: 0.4, roughness: 0.35 });
+const darkWoodMat = new THREE.MeshStandardMaterial({ color: '#3a2b22', roughness: 0.68 });
+const medWoodMat = new THREE.MeshStandardMaterial({ color: '#8f6241', roughness: 0.65 });
+const creamCounterMat = new THREE.MeshStandardMaterial({ color: '#d9cfb9', roughness: 0.55 });
+const chairMat = new THREE.MeshStandardMaterial({ color: '#d6c3ac', roughness: 0.55 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: '#c8e4ea', transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide });
+const frostedGlassMat = new THREE.MeshPhysicalMaterial({ color: '#d6e3e0', transparent: true, opacity: 0.62, roughness: 0.48, side: THREE.DoubleSide });
+
+function makeBox(w, h, d, mat, x, y, z, parent = gSolid, isWall = false, castShadow = true) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = castShadow; m.receiveShadow = true;
+  parent.add(m);
+  registerMesh(m, isWall);
+  addEdge(geo, parent, [x, y, z], null, isWall ? 0x0ea5e9 : 0x38bdf8, isWall ? 0.25 : 0.4);
+  return m;
+}
+
+// Floor
+const floorMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(ROOM_W, ROOM_L),
+  new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.55 })
+);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.position.set(ROOM_W/2, 0, ROOM_L/2);
+floorMesh.receiveShadow = true;
+gSolid.add(floorMesh); registerMesh(floorMesh, true);
+
+// Reddish-brown terracotta floor runner strip (entering glass door -> Aisle 1 left side + front cross-aisle!)
+makeBox(0.62, 0.008, 8.8, runnerMat, 2.02, 0.004, 4.75, gSolid, false, false);
+makeBox(6.8, 0.008, 0.64, runnerMat, 5.10, 0.004, 1.50, gSolid, false, false);
+makeBox(1.5, 0.008, 1.8, runnerMat, 1.35, 0.004, 0.90, gSolid, false, false);
+
+// Outer Walls
+makeBox(ROOM_W, ROOM_H, 0.16, wallMat, ROOM_W/2, ROOM_H/2, ROOM_L + 0.08, gSolid, true, false); // Back
+makeBox(0.16, ROOM_H, ROOM_L, wallMat, -0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false);         // East (Right Wall, Racks 11-16)
+makeBox(0.16, ROOM_H, ROOM_L, wallMat, ROOM_W + 0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false); // West (Reading Hall)
+// Front Wall (Z = 0) with doorway cutout (X = 0.60 -> 2.10)
+makeBox(0.60, ROOM_H, 0.16, wallMat, 0.30, ROOM_H/2, -0.08, gSolid, true, false);
+makeBox(10.6, ROOM_H, 0.16, wallMat, 7.40, ROOM_H/2, -0.08, gSolid, true, false);
+makeBox(1.5, 0.85, 0.16, wallMat, 1.35, ROOM_H - 0.425, -0.08, gSolid, true, false);
+
+// Outside stairwell behind glass entrance door (Z < 0)
+makeBox(2.8, 0.14, 2.2, new THREE.MeshStandardMaterial({ color: '#c4c2bb' }), 1.30, 0.07, -1.1, gSolid, true, false);
+for (let s = 0; s < 5; s++) {
+  makeBox(1.1, 0.18, 0.28, new THREE.MeshStandardMaterial({ color: '#a8a29e' }), 2.13, 0.18 + s*0.18, -0.5 - s*0.28, gSolid, true, false);
+}
+const rail = makeBox(0.05, 0.05, 1.5, steelMat, 1.62, 0.95, -1.15, gSolid, false, false);
+rail.rotation.x = 0.54;
+
+// Frosted Glass Entrance Double Door (X = 0.60 -> 2.10, Z = 0)
+makeBox(0.08, 2.38, 0.12, medWoodMat, 0.62, 1.19, 0.0, gSolid);
+makeBox(0.08, 2.38, 0.12, medWoodMat, 2.08, 1.19, 0.0, gSolid);
+makeBox(0.70, 2.28, 0.03, glassMat, 1.73, 1.15, 0.0, gSolid, false, false);
+makeBox(0.70, 0.18, 0.04, medWoodMat, 1.73, 0.10, 0.0, gSolid, false, false);
+// Open right leaf swung inward (looking in, hinged at X = 0.66)
+const openDoorGroup = new THREE.Group();
+openDoorGroup.position.set(0.66, 0, 0.02);
+openDoorGroup.rotation.y = -0.95;
+const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.28, 0.03), glassMat);
+leaf.position.set(0.36, 1.15, 0); openDoorGroup.add(leaf); registerMesh(leaf, true);
+const frostedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.75, 0.035), frostedGlassMat);
+frostedStrip.position.set(0.36, 1.15, 0); openDoorGroup.add(frostedStrip); registerMesh(frostedStrip, true);
+const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 8), new THREE.MeshStandardMaterial({ color: '#9ca3af', metalness: 0.9, roughness: 0.2 }));
+handle.position.set(0.62, 1.12, 0.05); openDoorGroup.add(handle);
+gSolid.add(openDoorGroup);
+
+// Wooden-Slatted Frosted Glass Partition Wall (X = 4.40 -> 7.30, Z = 0.06)
+makeBox(2.9, 2.35, 0.09, medWoodMat, 5.85, 1.175, 0.05, gSolid, true);
+for (let i = 0; i < 4; i++) {
+  makeBox(0.54, 1.75, 0.11, frostedGlassMat, 4.82 + i*0.68, 1.25, 0.05, gSolid, false, false);
+}
+
+// Structural Ceiling Beams & Roof (toggleable cutaway)
+makeBox(2.8, 0.46, 0.30, beamMat, 1.30, ROOM_H - 0.23, 2.42, gSolid, false, false);
+makeBox(9.8, 0.48, 0.32, beamMat, 7.20, ROOM_H - 0.24, 2.78, gSolid, false, false);
+makeBox(ROOM_W, 0.42, 0.28, beamMat, ROOM_W/2, ROOM_H - 0.21, 6.10, gRoof, false, false);
+makeBox(ROOM_W, 0.42, 0.28, beamMat, ROOM_W/2, ROOM_H - 0.21, 9.00, gRoof, false, false);
+
+const roofSlab = new THREE.Mesh(
+  new THREE.BoxGeometry(ROOM_W + 0.3, 0.14, ROOM_L + 0.3),
+  new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.9, side: THREE.DoubleSide })
+);
+roofSlab.position.set(ROOM_W/2, ROOM_H + 0.07, ROOM_L/2);
+gRoof.add(roofSlab);
+gRoof.visible = false;
+
+// Ceiling Fans & LED Panel Lights
+[[10.55, 5.5], [10.55, 8.8], [4.9, 1.4], [1.4, 5.5]].forEach(([fx, fz]) => {
+  const fan = new THREE.Group();
+  fan.position.set(fx, ROOM_H - 0.28, fz);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.28, 8), new THREE.MeshStandardMaterial({ color: '#e5e7eb' }));
+  rod.position.y = 0.14; fan.add(rod);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16), new THREE.MeshStandardMaterial({ color: '#f8fafc' }));
+  fan.add(hub);
+  for (let b = 0; b < 3; b++) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.012, 0.09), new THREE.MeshStandardMaterial({ color: '#f1f5f9' }));
+    blade.position.set(Math.cos(b*Math.PI*2/3)*0.31, 0, Math.sin(b*Math.PI*2/3)*0.31);
+    blade.rotation.y = -b*Math.PI*2/3;
+    fan.add(blade);
+  }
+  fan.userData.isFan = true; gRoof.add(fan);
+});
+
+[[10.55, 3.8], [10.55, 7.6], [6.5, 1.5], [1.4, 3.8], [1.4, 7.6], [5.8, 5.2], [3.7, 5.2]].forEach(([lx, lz]) => {
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.28), new THREE.MeshBasicMaterial({ color: '#fffef5' }));
+  lamp.position.set(lx, ROOM_H - 0.02, lz); gRoof.add(lamp);
+});
+
+// Maroon Red Fire-Sprinkler Pipe Grid
+function addPipe(x1, y1, z1, x2, y2, z2, r = 0.026) {
+  const p1 = new THREE.Vector3(x1, y1, z1), p2 = new THREE.Vector3(x2, y2, z2);
+  const dir = p2.clone().sub(p1);
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 10), pipeMat);
+  cyl.position.copy(p1).add(p2).multiplyScalar(0.5);
+  cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  gPipes.add(cyl); registerMesh(cyl);
+  return cyl;
+}
+function addSprinklerHead(x, y, z) {
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.024, 0.06, 8), new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.25 }));
+  head.position.set(x, y - 0.03, z); gPipes.add(head);
+}
+addPipe(0.6, ROOM_H - 0.16, 1.95, 11.7, ROOM_H - 0.16, 1.95, 0.032);
+[0.80, 1.88, 3.74, 5.82, 7.82, 9.48].forEach(px => {
+  const bz = px < 2.3 ? 2.18 : 2.54;
+  addPipe(px, ROOM_H - 0.16, 1.95, px, ROOM_H - 0.16, bz, 0.024);
+  addPipe(px, ROOM_H - 0.16, bz, px, 2.38, bz, 0.024);
+  addPipe(px, 2.38, bz, px, 2.38, bz + 0.55, 0.024);
+  addPipe(px, 2.38, bz + 0.55, px, ROOM_H - 0.16, bz + 0.55, 0.024);
+  addPipe(px, ROOM_H - 0.16, bz + 0.55, px, ROOM_H - 0.16, 9.2, 0.024);
+  addSprinklerHead(px, 2.38, bz + 0.28);
+  addSprinklerHead(px, ROOM_H - 0.16, 6.2);
+});
+addPipe(11.7, ROOM_H - 0.16, 1.95, 11.7, ROOM_H - 0.16, 10.5, 0.024);
+addPipe(0.9, ROOM_H - 0.16, 10.5, 11.7, ROOM_H - 0.16, 10.5, 0.022);
+
+// =========================================================================
+// 5. ALL 6 OVERHEAD BEAM SIGNBOARDS (EXACT VERBATIM FROM VIDEO 1)
+// =========================================================================
+BOARDS.forEach(b => {
+  const bw = b.rows.length === 6 ? 0.94 : 1.08;
+  const bh = 0.64;
+  const bMat = new THREE.MeshStandardMaterial({ map: makeBoardTexture(b), roughness: 0.4 });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.03), [
+    beamMat, beamMat, beamMat, beamMat, bMat, bMat
+  ]);
+  plate.position.set(b.pos[0], b.pos[1], b.pos[2]);
+  gSolid.add(plate); registerMesh(plate);
+  const sp = makeLabelSprite(b.title, '#7f1d1d', '#fef2f2', '#ef4444', 0.90, false);
+  sp.position.set(b.pos[0], b.pos[1] + 0.72, b.pos[2] - 0.14);
+  gLabels.add(sp);
+});
+
+// =========================================================================
+// 6. ALL 32 NUMBERED STEEL BOOK RACKS + COLORFUL INSTANCED BOOKS
+// =========================================================================
+const rackMeshes = [];
+const rackHighlightMeshes = {};
+const bookPaletteByTheme = {
+  science:   ['#1e3a8a','#b91c1c','#047857','#d9e2ec','#f3f4f6','#7f1d1d','#0284c7','#c4b59d'],
+  tech:      ['#0e7490','#334155','#b91c1c','#eab308','#e2e8f0','#1d4ed8','#d6c7b2','#0f172a'],
+  marathi:   ['#065f46','#b45309','#d6c7b2','#f5f5f4','#7c2d12','#9ca3af','#e7e5e4','#3f6212'],
+  novels:    ['#9a3412','#7c2d12','#d6c7b2','#f5f5f0','#881337','#a8a29e','#4d7c0f','#cbd5e1'],
+  reference: ['#e7e5d8','#d6d0bf','#c9b99b','#991b1b','#374151','#e5e5e5','#b59e7a','#a3b18a'],
+  classes:   ['#d6c9b8','#e5e7eb','#1e40af','#be123c','#047857','#d97706','#f1f5f9','#6d28d9'],
+};
+
+const bookRecords = [];
+const dummy = new THREE.Object3D();
+let rndSeed = 1337;
+const rnd = () => { rndSeed = (rndSeed * 1664525 + 1013904223) % 4294967296; return rndSeed / 4294967296; };
+
+RACK_DATA.forEach(rack => {
+  const grp = new THREE.Group();
+  grp.position.set(rack.x, 0, rack.z);
+  gSolid.add(grp);
+
+  const postGeo = new THREE.BoxGeometry(0.036, rack.h, 0.036);
+  const hw = rack.d/2 - 0.018, hl = rack.w/2 - 0.018;
+  [[-hw,-hl],[hw,-hl],[-hw,hl],[hw,hl]].forEach(([px,pz]) => {
+    const p = new THREE.Mesh(postGeo, steelMat);
+    p.position.set(px, rack.h/2, pz);
+    p.castShadow = true; p.receiveShadow = true;
+    grp.add(p); registerMesh(p);
+  });
+
+  [0.14, 0.56, 0.98, 1.40, 1.82, 2.16].forEach((sy, si) => {
+    const shGeo = new THREE.BoxGeometry(rack.d, 0.028, rack.w);
+    const sh = new THREE.Mesh(shGeo, shelfMat);
+    sh.position.set(0, sy, 0);
+    sh.castShadow = true; sh.receiveShadow = true;
+    grp.add(sh); registerMesh(sh);
+    addEdge(shGeo, grp, [0, sy, 0], null, 0x38bdf8, 0.35);
+
+    if (si < 5) {
+      const pal = bookPaletteByTheme[rack.theme] || bookPaletteByTheme.novels;
+      let cursor = -rack.w/2 + 0.05;
+      const maxZ = rack.w/2 - 0.05;
+      while (cursor < maxZ) {
+        if (rnd() < 0.04) { cursor += 0.04; continue; }
+        const bt = 0.024 + rnd() * 0.032;
+        if (cursor + bt > maxZ) break;
+        const bh = 0.24 + rnd() * 0.11;
+        const bd = 0.18 + rnd() * 0.10;
+        const bx = rack.faceX * (0.04 + rnd() * 0.04);
+        bookRecords.push({
+          x: rack.x + bx, y: sy + 0.014 + bh/2, z: rack.z + cursor + bt/2,
+          sx: bd, sy: bh, sz: bt * 0.92,
+          rotZ: rnd() < 0.08 ? (rnd()-0.5)*0.16 : 0,
+          color: new THREE.Color(pal[Math.floor(rnd()*pal.length)])
+        });
+        cursor += bt + 0.004;
+      }
+      if (si === 2 || si === 3) {
+        const tape = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.024, 0.16), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
+        tape.position.set(rack.faceX * (rack.d/2 + 0.002), sy, -rack.w/2 + 0.11);
+        grp.add(tape);
+      }
+    }
+  });
+
+  const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.014, rack.h - 0.16, rack.w - 0.04), new THREE.MeshStandardMaterial({ color: '#2b3438', roughness: 0.7 }));
+  backPanel.position.set(-rack.faceX * (rack.d/2 - 0.01), rack.h/2 + 0.06, 0);
+  grp.add(backPanel); registerMesh(backPanel);
+
+  if (rack.num === 17 || rack.num === 11 || rack.num === 6 || rack.num === 1 || rack.num === 23) {
+    const endMat = new THREE.MeshStandardMaterial({ color: '#d8d5ca', roughness: 0.8 });
+    [0.52, 1.38].forEach(py => {
+      const ep = new THREE.Mesh(new THREE.BoxGeometry(rack.d - 0.04, 0.62, 0.016), endMat);
+      ep.position.set(0, py, -rack.w/2 + 0.008);
+      grp.add(ep); registerMesh(ep);
+    });
+  }
+
+  if (rack.sticker) {
+    const st = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.072), new THREE.MeshBasicMaterial({ map: makeStickerTexture(rack.sticker) }));
+    st.position.set(rack.faceX * (rack.d/2 + 0.006), 1.82, 0);
+    st.rotation.y = rack.faceX > 0 ? Math.PI/2 : -Math.PI/2;
+    grp.add(st); registerMesh(st);
+  }
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(rack.d + 0.08, rack.h, rack.w), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.set(0, rack.h/2, 0);
+  hit.userData = { rackNum: rack.num };
+  grp.add(hit); rackMeshes.push(hit);
+
+  const hlBox = new THREE.Mesh(
+    new THREE.BoxGeometry(rack.d + 0.12, rack.h + 0.08, rack.w + 0.06),
+    new THREE.MeshBasicMaterial({ color: '#00e5ff', transparent: true, opacity: 0.24, depthWrite: false })
+  );
+  hlBox.position.set(0, rack.h/2, 0); hlBox.visible = false; grp.add(hlBox);
+  const hlEdge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(rack.d + 0.14, rack.h + 0.10, rack.w + 0.08)),
+    new THREE.LineBasicMaterial({ color: '#00f5ff' })
+  );
+  hlEdge.position.set(0, rack.h/2, 0); hlEdge.visible = false; grp.add(hlEdge);
+  rackHighlightMeshes[rack.num] = { box: hlBox, edge: hlEdge };
+
+  const lbl = makeLabelSprite(`#${rack.num}`, 'rgba(15,23,42,0.88)', '#7dd3fc', '#0ea5e9', 0.48, true);
+  lbl.position.set(rack.x + rack.faceX * 0.14, rack.h + 0.18, rack.z);
+  gLabels.add(lbl);
+});
+
+const bookIMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0.02 }), bookRecords.length);
+bookIMesh.castShadow = true; bookIMesh.receiveShadow = true;
+bookRecords.forEach((b, i) => {
+  dummy.position.set(b.x, b.y, b.z);
+  dummy.rotation.set(0, 0, b.rotZ);
+  dummy.scale.set(b.sx, b.sy, b.sz);
+  dummy.updateMatrix();
+  bookIMesh.setMatrixAt(i, dummy.matrix);
+  bookIMesh.setColorAt(i, b.color);
+});
+bookIMesh.instanceMatrix.needsUpdate = true;
+if (bookIMesh.instanceColor) bookIMesh.instanceColor.needsUpdate = true;
+gSolid.add(bookIMesh); registerMesh(bookIMesh);
+
+// Decorative indoor tree/plant rising from middle stack island (Video 2 f_138, f_161)
+const plantGrp = new THREE.Group();
+plantGrp.position.set(6.70, 2.18, 5.2);
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.65, 8), medWoodMat);
+trunk.position.y = 0.32; plantGrp.add(trunk); registerMesh(trunk);
+const leafMat = new THREE.MeshStandardMaterial({ color: '#2f6f3e', roughness: 0.75 });
+for (let i = 0; i < 16; i++) {
+  const lf = new THREE.Mesh(new THREE.BoxGeometry(0.18 + rnd()*0.18, 0.02, 0.09 + rnd()*0.06), leafMat);
+  const ang = i * 2.399;
+  lf.position.set(Math.cos(ang)*(0.12+rnd()*0.25), 0.35 + rnd()*0.42, Math.sin(ang)*(0.12+rnd()*0.25));
+  lf.rotation.set((rnd()-0.5)*0.6, ang, (rnd()-0.5)*0.5);
+  plantGrp.add(lf); registerMesh(lf);
+}
+gSolid.add(plantGrp);
+
+// =========================================================================
+// 7. POSTERS, BANNERS, CLOCK, CCTV, FIRE EXTINGUISHER, BLUE RACK, LOCK BOXES
+// =========================================================================
+// "किताबों का रिश्ता" poster facing entrance door on Rack 17 end-panel (LEFT side entering!)
+const kitaboPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.68, 0.96),
+  new THREE.MeshStandardMaterial({ map: makeKitaboPosterTexture(), roughness: 0.45 })
+);
+kitaboPlane.position.set(2.68, 1.50, 2.61);
+kitaboPlane.rotation.y = Math.PI;
+gSolid.add(kitaboPlane); registerMesh(kitaboPlane);
+
+// Purple/Blue "मी वाचतोय" Banner immediately left of glass door
+const banner = new THREE.Mesh(
+  new THREE.BoxGeometry(1.85, 1.18, 0.03),
+  new THREE.MeshStandardMaterial({ map: makeMeeVachtoyTexture(), roughness: 0.4 })
+);
+banner.position.set(3.25, 1.48, 0.04);
+gSolid.add(banner); registerMesh(banner);
+
+// Blue 4-tier display rack inside left of door/partition
+const blueRackGrp = new THREE.Group();
+blueRackGrp.position.set(4.65, 0, 0.62);
+const bluePostMat = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.4 });
+const shelfWhiteMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 });
+[[-0.36,-0.16],[0.36,-0.16],[-0.36,0.16],[0.36,0.16]].forEach(([px,pz]) => makeBox(0.03, 1.18, 0.03, bluePostMat, px, 0.59, pz, blueRackGrp));
+[0.14, 0.48, 0.82, 1.16].forEach(sy => {
+  makeBox(0.76, 0.025, 0.36, bluePostMat, 0, sy, 0, blueRackGrp);
+  makeBox(0.70, 0.015, 0.30, shelfWhiteMat, 0, sy+0.016, 0, blueRackGrp);
+  makeBox(0.22, 0.04, 0.18, new THREE.MeshStandardMaterial({ color: '#facc15' }), -0.16, sy+0.04, 0, blueRackGrp);
+  makeBox(0.20, 0.035, 0.17, new THREE.MeshStandardMaterial({ color: '#475569' }), 0.16, sy+0.038, 0, blueRackGrp);
+});
+gSolid.add(blueRackGrp);
+
+// Red Fire Extinguisher mounted on wall beside partition
+const extGrp = new THREE.Group();
+extGrp.position.set(7.42, 1.56, 0.16);
+const extBody = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.46, 16), new THREE.MeshStandardMaterial({ color: '#dc2626', metalness: 0.3, roughness: 0.3 }));
+extGrp.add(extBody); registerMesh(extBody);
+const extNoz = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.09, 10), new THREE.MeshStandardMaterial({ color: '#111827' }));
+extNoz.position.y = 0.27; extGrp.add(extNoz); registerMesh(extNoz);
+gSolid.add(extGrp);
+
+// Yellow "ग्रंथ विभाग" & "उपक्रम" boards + Wooden Wall Clock + CCTV
+const yellowStats = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.84, 0.03), new THREE.MeshStandardMaterial({ map: makeYellowStatsTexture(), roughness: 0.4 }));
+yellowStats.position.set(8.12, 1.56, 0.04); gSolid.add(yellowStats); registerMesh(yellowStats);
+const yellowActs = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.78, 0.03), new THREE.MeshStandardMaterial({ map: makeYellowActivitiesTexture(), roughness: 0.4 }));
+yellowActs.position.set(9.18, 1.56, 0.04); gSolid.add(yellowActs); registerMesh(yellowActs);
+makeBox(0.32, 0.36, 0.06, darkWoodMat, 9.40, 2.28, 0.05, gSolid);
+makeBox(0.22, 0.24, 0.07, new THREE.MeshStandardMaterial({ color: '#fef9c3' }), 9.40, 2.28, 0.055, gSolid);
+const cctv = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.14, 12), new THREE.MeshStandardMaterial({ color: '#cbd5e1' }));
+cctv.position.set(9.66, 2.28, 0.12); cctv.rotation.x = Math.PI/2 + 0.35; gSolid.add(cctv); registerMesh(cctv);
+
+// Steel Rack with Stacked Grey & Brown Metal Lock-Boxes / Trunks
+const boxRack = new THREE.Group();
+boxRack.position.set(8.05, 0, 2.45);
+makeBox(0.88, 1.72, 0.42, steelMat, 0, 0.86, 0, boxRack);
+const trunkGrey = new THREE.MeshStandardMaterial({ color: '#6b7a7c', metalness: 0.45, roughness: 0.55 });
+const trunkBrown = new THREE.MeshStandardMaterial({ color: '#8f6b47', metalness: 0.35, roughness: 0.6 });
+[0.24, 0.62, 1.00, 1.38].forEach((ty, ri) => {
+  [-0.22, 0.22].forEach((tx, ci) => {
+    makeBox(0.38, 0.30, 0.46, (ri===2 && ci===0) || (ri===1 && ci===1) ? trunkBrown : trunkGrey, tx, ty, -0.02, boxRack);
+    makeBox(0.10, 0.04, 0.04, new THREE.MeshStandardMaterial({ color: '#334155' }), tx, ty, -0.26, boxRack);
+  });
+});
+gSolid.add(boxRack);
+
+// =========================================================================
+// 8. LIBRARIAN COUNTER, DARK WARDROBE & BACK CUPBOARDS
+// =========================================================================
+const counterGrp = new THREE.Group();
+counterGrp.position.set(6.45, 0, 1.92);
+makeBox(1.85, 0.92, 0.66, creamCounterMat, 0, 0.46, 0, counterGrp);
+makeBox(1.78, 0.48, 0.04, darkWoodMat, 0, 0.26, -0.32, counterGrp);
+makeBox(1.72, 0.36, 0.04, glassMat, 0, 0.68, -0.32, counterGrp, false, false);
+makeBox(1.88, 0.025, 0.68, glassMat, 0, 0.935, 0, counterGrp, false, false);
+makeBox(0.34, 0.025, 0.24, new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.5 }), 0.45, 0.96, 0.04, counterGrp);
+makeBox(0.30, 0.14, 0.26, new THREE.MeshStandardMaterial({ color: '#1f2937' }), -0.22, 1.01, -0.05, counterGrp);
+makeBox(0.28, 0.04, 0.20, new THREE.MeshStandardMaterial({ color: '#fef3c7' }), -0.65, 0.96, 0.06, counterGrp);
+gSolid.add(counterGrp);
+
+// Dark tall wooden wardrobe behind Reading Hall front-left corner with 2 terracotta flower pots!
+const wardGrp = new THREE.Group();
+wardGrp.position.set(11.78, 0, 0.52);
+makeBox(1.48, 2.32, 0.62, darkWoodMat, 0, 1.16, 0, wardGrp);
+makeBox(0.50, 0.72, 0.65, new THREE.MeshStandardMaterial({ color: '#271e18' }), -0.42, 1.04, 0.02, wardGrp);
+makeBox(0.50, 0.72, 0.65, new THREE.MeshStandardMaterial({ color: '#271e18' }), -0.42, 1.82, 0.02, wardGrp);
+const potMat = new THREE.MeshStandardMaterial({ color: '#c47451', roughness: 0.65 });
+[0.86, 1.64].forEach((py, pi) => {
+  const pot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), potMat);
+  pot.scale.set(1, 0.85, 1); pot.position.set(-0.42, py, 0.16); wardGrp.add(pot); registerMesh(pot);
+  const flw = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.18, 1),
+    new THREE.MeshStandardMaterial({ color: pi === 0 ? '#e5e7eb' : '#a78bfa', roughness: 0.8 })
+  );
+  flw.position.set(-0.42, py + 0.22, 0.16); wardGrp.add(flw); registerMesh(flw);
+});
+gSolid.add(wardGrp);
+
+// Back-Aisle tall dark brown wooden cupboards behind Aisles 2 & 3
+makeBox(1.25, 2.40, 0.58, new THREE.MeshStandardMaterial({ color: '#5b4335', roughness: 0.7 }), 5.82, 1.20, 11.0, gSolid);
+makeBox(1.25, 2.40, 0.58, new THREE.MeshStandardMaterial({ color: '#5b4335', roughness: 0.7 }), 3.65, 1.20, 11.0, gSolid);
+for (let st = 0; st < 8; st++) {
+  makeBox(0.46, 0.09, 0.36, new THREE.MeshStandardMaterial({ color: st%2===0?'#cbd5e1':'#a8a29e' }), 4.55, 0.05 + st*0.11, 10.65, gSolid);
+}
+
+// =========================================================================
+// 9. READING HALL (5-PANEL TABLE + 18 CHAIRS + ALMIRAH + BUST + "Library" + COLLAGE)
+// =========================================================================
+const tblPanels = [
+  ['#c79a61', 1.15],
+  ['#8cb8d1', 1.15],
+  ['#7d4352', 1.35],
+  ['#8cb8d1', 1.15],
+  ['#c79a61', 1.15],
+];
+const tblGrp = new THREE.Group();
+let tz = 3.25;
+tblPanels.forEach(([col, len]) => {
+  const cz = tz + len/2;
+  makeBox(0.92, 0.038, len - 0.01, new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 }), 10.72, 0.76, cz, tblGrp);
+  [[-0.40,-len/2+0.12],[0.40,-len/2+0.12],[-0.40,len/2-0.12],[0.40,len/2-0.12]].forEach(([lx,lz]) => {
+    makeBox(0.032, 0.74, 0.032, new THREE.MeshStandardMaterial({ color: '#1f2937' }), 10.72+lx, 0.37, cz+lz, tblGrp);
+  });
+  tz += len;
+});
+makeBox(0.32, 0.24, 0.16, new THREE.MeshStandardMaterial({ color: '#1e293b', transparent: true, opacity: 0.65 }), 10.72, 0.89, 8.20, tblGrp);
+gSolid.add(tblGrp);
+
+function buildChairMesh(x, z, rotY) {
+  const ch = new THREE.Group();
+  ch.position.set(x, 0, z); ch.rotation.y = rotY;
+  makeBox(0.42, 0.04, 0.40, chairMat, 0, 0.44, 0, ch);
+  makeBox(0.40, 0.44, 0.04, chairMat, 0, 0.66, -0.19, ch);
+  [[-0.18,-0.17],[0.18,-0.17],[-0.18,0.17],[0.18,0.17]].forEach(([lx,lz]) => makeBox(0.042, 0.44, 0.042, chairMat, lx, 0.22, lz, ch));
+  gSolid.add(ch);
+}
+for (let i = 0; i < 9; i++) {
+  const cz = 3.55 + i * 0.62;
+  buildChairMesh(10.02, cz, Math.PI/2);  // Near Racks 28-32, facing table (+X)
+  buildChairMesh(11.40, cz, -Math.PI/2); // Near West wall/bench, facing table (-X)
+}
+for (let s = 0; s < 4; s++) buildChairMesh(9.85, 10.65, -Math.PI - 0.15);
+
+// 3 Grey Glass-Fronted Steel Display Almirahs at Reading Hall Front
+[9.30, 10.04, 10.78].forEach(ax => {
+  makeBox(0.68, 1.56, 0.42, new THREE.MeshStandardMaterial({ color: '#6b7c82', metalness: 0.4, roughness: 0.48 }), ax, 0.78, 0.68, gSolid);
+  [0.32, 0.80, 1.28].forEach(sy => makeBox(0.58, 0.36, 0.02, glassMat, ax, sy, 0.89, gSolid, false, false));
+});
+
+// Bronze Bust Statue on top of Almirah + Framed Portrait
+const bustGrp = new THREE.Group();
+bustGrp.position.set(10.78, 1.56, 0.68);
+const bronzeMat = new THREE.MeshStandardMaterial({ color: '#5c4b3b', metalness: 0.72, roughness: 0.32 });
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.28, 14), bronzeMat); torso.position.y = 0.14; bustGrp.add(torso); registerMesh(torso);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 12), bronzeMat); head.position.y = 0.36; bustGrp.add(head); registerMesh(head);
+gSolid.add(bustGrp);
+
+makeBox(0.56, 0.74, 0.04, new THREE.MeshStandardMaterial({ color: '#d4af7a' }), 9.84, 1.98, 0.12, gSolid);
+makeBox(0.46, 0.64, 0.05, new THREE.MeshStandardMaterial({ color: '#f3d7e3' }), 9.84, 1.98, 0.125, gSolid);
+
+// Colorful painted "Library" wall letters
+const libLetters = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.75, 0.54),
+  new THREE.MeshBasicMaterial({ map: makeLibraryLettersTexture(), transparent: true })
+);
+libLetters.position.set(12.66, 1.88, 2.05);
+libLetters.rotation.y = -Math.PI/2;
+gSolid.add(libLetters); registerMesh(libLetters);
+
+// Reading Hall West Wall: high strip window, 4 maroon plaques, slatted bench, white frame, V-stand
+makeBox(0.18, 0.62, 2.25, new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#60a5fa', emissiveIntensity: 0.22 }), 12.66, 2.18, 6.2, gSolid, false, false);
+makeBox(0.20, 0.08, 2.28, darkWoodMat, 12.66, 2.50, 6.2, gSolid);
+makeBox(0.20, 0.08, 2.28, darkWoodMat, 12.66, 1.86, 6.2, gSolid);
+
+[[4.55,1.50,0.52,0.68],[5.25,1.48,0.50,0.68],[8.25,1.62,0.52,0.72],[8.95,1.38,0.52,0.66]].forEach(([pz,py,pw,ph]) => {
+  makeBox(0.04, ph, pw, new THREE.MeshStandardMaterial({ color: '#7f2b33' }), 12.66, py, pz, gSolid);
+  makeBox(0.05, ph-0.10, pw-0.10, new THREE.MeshStandardMaterial({ color: '#e8dcd4' }), 12.655, py, pz, gSolid);
+});
+
+makeBox(0.76, 0.42, 4.6, medWoodMat, 12.28, 0.21, 6.2, gSolid);
+makeBox(0.56, 0.66, 0.56, new THREE.MeshStandardMaterial({ color: '#f1f5f9', wireframe: true }), 12.28, 0.75, 5.1, gSolid);
+const vStand = new THREE.Group(); vStand.position.set(12.28, 1.02, 5.8);
+makeBox(0.42, 0.025, 0.44, shelfWhiteMat, 0, 0, -0.14, vStand).rotation.x = 0.68;
+makeBox(0.42, 0.025, 0.44, shelfWhiteMat, 0, 0, 0.14, vStand).rotation.x = -0.68;
+gSolid.add(vStand);
+
+// Massive Colorful Poster Collage Wall at Back of Reading Hall (Z = 11.29)
+const collage = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.9, 2.45),
+  new THREE.MeshStandardMaterial({ map: makeCollageWallTexture(), roughness: 0.55 })
+);
+collage.position.set(10.15, 1.38, 11.29);
+collage.rotation.y = Math.PI;
+gSolid.add(collage); registerMesh(collage, true);
+
+// Barred Window in Back-West Corner
+makeBox(0.95, 1.25, 0.14, new THREE.MeshStandardMaterial({ color: '#dbeafe', emissive: '#93c5fd', emissiveIntensity: 0.25 }), 12.15, 1.65, 11.34, gSolid, false, false);
+for (let b = 0; b < 4; b++) makeBox(0.03, 1.25, 0.16, steelMat, 11.82 + b*0.22, 1.65, 11.34, gSolid);
+
+// =========================================================================
+// 10. CAD ARCHITECTURAL GRID & DIMENSION LINES
+// =========================================================================
+const cadGrid = new THREE.GridHelper(22, 22, 0x0ea5e9, 0x1e3a5f);
+cadGrid.position.set(ROOM_W/2, -0.015, ROOM_L/2);
+gCad.add(cadGrid);
+
+function addDimLine(x1, z1, x2, z2, label) {
+  const ln = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1, 0.04, z1), new THREE.Vector3(x2, 0.04, z2)]),
+    new THREE.LineBasicMaterial({ color: '#38bdf8' })
+  );
+  gCad.add(ln);
+  const sp = makeLabelSprite(label, 'rgba(12,74,110,0.92)', '#e0f2fe', '#38bdf8', 0.85, true);
+  sp.position.set((x1+x2)/2, 0.16, (z1+z2)/2);
+  gCad.add(sp);
+}
+addDimLine(0, -0.85, ROOM_W, -0.85, `WIDTH ≈ ${ROOM_W.toFixed(1)} m`);
+addDimLine(-0.85, 0, -0.85, ROOM_L, `LENGTH ≈ ${ROOM_L.toFixed(1)} m`);
+const doorLbl = makeLabelSprite('ENTRANCE DOOR', '#065f46', '#ecfdf5', '#10b981', 1.2, false);
+doorLbl.position.set(1.35, 3.05, -0.15); gLabels.add(doorLbl);
+const hallLbl = makeLabelSprite('READING HALL (18 Seats)', '#1e3a8a', '#eff6ff', '#60a5fa', 1.35, true);
+hallLbl.position.set(10.65, 2.72, 6.2); gLabels.add(hallLbl);
+
+// =========================================================================
+// 11. GAUSSIAN SPLAT / POINT-CLOUD PREVIEW GENERATOR
+// =========================================================================
+function createGaussianSplatSprite() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+  g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+  g.addColorStop(0.32, 'rgba(255,255,255,0.72)');
+  g.addColorStop(0.68, 'rgba(255,255,255,0.22)');
+  g.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function buildGaussianSplatCloud() {
+  const positions = [], colors = [];
+  const push = (x, y, z, hex) => {
+    positions.push(x, y, z);
+    const col = new THREE.Color(hex);
+    colors.push(col.r, col.g, col.b);
+  };
+  const sampleBox = (cx, cy, cz, w, h, d, hex, count) => {
+    for (let i = 0; i < count; i++) push(cx+(Math.random()-0.5)*w, cy+(Math.random()-0.5)*h, cz+(Math.random()-0.5)*d, hex);
+  };
+  sampleBox(ROOM_W/2, 0, ROOM_L/2, ROOM_W, 0.04, ROOM_L, '#9aa5b1', 4200);
+  sampleBox(2.02, 0.03, 4.75, 0.62, 0.03, 8.8, '#b85a49', 900);
+  sampleBox(5.10, 0.03, 1.50, 6.8, 0.03, 0.64, '#b85a49', 700);
+  sampleBox(ROOM_W/2, 1.6, ROOM_L, ROOM_W, ROOM_H, 0.14, '#cbd5e1', 1200);
+  sampleBox(0, 1.6, ROOM_L/2, 0.14, ROOM_H, ROOM_L, '#cbd5e1', 1200);
+  sampleBox(ROOM_W, 1.6, ROOM_L/2, 0.14, ROOM_H, ROOM_L, '#cbd5e1', 1200);
+  for (let i = 0; i < 1800; i++) {
+    const pal = ['#0284c7','#f59e0b','#10b981','#e11d48','#7c3aed','#fef08a','#38bdf8'];
+    push(7.7+Math.random()*4.9, 0.2+Math.random()*2.4, 11.28, pal[Math.floor(Math.random()*pal.length)]);
+  }
+  RACK_DATA.forEach(r => {
+    sampleBox(r.x, r.h/2, r.z, r.d, r.h, r.w, '#334155', 140);
+    const pal = bookPaletteByTheme[r.theme] || bookPaletteByTheme.novels;
+    for (let s = 0; s < 5; s++) {
+      const sy = 0.28 + s * 0.42;
+      for (let k = 0; k < 52; k++) {
+        push(r.x + r.faceX*(0.04+(Math.random()-0.5)*0.24), sy+(Math.random()-0.5)*0.24, r.z+(Math.random()-0.5)*(r.w-0.08), pal[Math.floor(Math.random()*pal.length)]);
+      }
+    }
+  });
+  let tzz = 3.25;
+  tblPanels.forEach(([col, len]) => { sampleBox(10.72, 0.76, tzz+len/2, 0.92, 0.08, len, col, 420); tzz += len; });
+  for (let i = 0; i < 9; i++) {
+    const cz = 3.55 + i * 0.62;
+    sampleBox(10.02, 0.55, cz, 0.42, 0.65, 0.40, '#e3ccb2', 75);
+    sampleBox(11.40, 0.55, cz, 0.42, 0.65, 0.40, '#e3ccb2', 75);
+  }
+  sampleBox(6.45, 0.52, 1.92, 1.85, 0.92, 0.66, '#d9cfb9', 420);
+  sampleBox(3.25, 1.48, 0.08, 1.85, 1.18, 0.08, '#6d28d9', 360);
+  sampleBox(11.78, 1.16, 0.52, 1.48, 2.32, 0.62, '#4a3525', 380);
+  sampleBox(4.65, 0.65, 0.62, 0.78, 1.18, 0.36, '#2563eb', 240);
+  sampleBox(8.05, 0.86, 2.45, 0.88, 1.72, 0.42, '#64748b', 320);
+  [0.80, 1.88, 3.74, 5.82, 7.82, 9.48].forEach(px => sampleBox(px, 3.05, 5.5, 0.08, 0.08, 7.2, '#e11d48', 110));
+  sampleBox(6.70, 2.65, 5.2, 0.55, 0.55, 0.55, '#22c55e', 180);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.24, map: createGaussianSplatSprite(), vertexColors: true,
+    transparent: true, opacity: 0.88, depthWrite: false, sizeAttenuation: true
+  }));
+  pts.visible = false; scene.add(pts); return pts;
+}
+const splatCloud = buildGaussianSplatCloud();
+
+// =========================================================================
+// 12. ROUTE PATH GUIDE FROM GLASS DOOR TO ANY SELECTED RACK
+// =========================================================================
+let selectedRackNum = null;
+let routePulseObj = null;
+
+function clearRoute() {
+  while (gRoute.children.length) gRoute.remove(gRoute.children[0]);
+  routePulseObj = null;
+  if (selectedRackNum && rackHighlightMeshes[selectedRackNum]) {
+    rackHighlightMeshes[selectedRackNum].box.visible = false;
+    rackHighlightMeshes[selectedRackNum].edge.visible = false;
+  }
+  selectedRackNum = null;
+  document.querySelectorAll('.rack-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('detail-card').classList.remove('show');
+}
+
+function selectRack(num, flyTo = true) {
+  const rack = RACK_DATA.find(r => r.num === num);
+  if (!rack) return;
+  clearRoute();
+  selectedRackNum = num;
+
+  const hl = rackHighlightMeshes[num];
+  if (hl) { hl.box.visible = true; hl.edge.visible = true; }
+
+  const pts = [new THREE.Vector3(1.35, 0.06, 0.25)];
+  if (rack.num >= 11 && rack.num <= 22) {
+    pts.push(new THREE.Vector3(1.35, 0.06, rack.z));
+  } else {
+    pts.push(new THREE.Vector3(1.35, 0.06, 1.50));
+    pts.push(new THREE.Vector3(rack.aisleX, 0.06, 1.50));
+    pts.push(new THREE.Vector3(rack.aisleX, 0.06, rack.z));
+  }
+  pts.push(new THREE.Vector3(rack.x + rack.faceX * 0.45, 0.06, rack.z));
+
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.08);
+  gRoute.add(new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 80, 0.075, 8, false),
+    new THREE.MeshBasicMaterial({ color: '#00e5ff', transparent: true, opacity: 0.92 })
+  ));
+
+  const pin = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: '#f43f5e' }));
+  pin.position.set(rack.x, rack.h + 0.50, rack.z);
+  gRoute.add(pin);
+  routePulseObj = pin;
+
+  document.getElementById('detail-badge').textContent = `Rack #${rack.num}`;
+  document.getElementById('detail-title').textContent = rack.en;
+  document.getElementById('detail-mr').textContent = rack.mr;
+  document.getElementById('detail-board').textContent = rack.board;
+  document.getElementById('detail-loc').textContent = rack.loc;
+  document.getElementById('detail-aisle').textContent = rack.aisle;
+  const noteEl = document.getElementById('detail-note');
+  if (rack.note) { noteEl.textContent = '⚠ ' + rack.note; noteEl.style.display = 'block'; }
+  else noteEl.style.display = 'none';
+  document.getElementById('detail-card').classList.add('show');
+
+  document.querySelectorAll('.rack-item').forEach(el => {
+    const isSel = Number(el.dataset.num) === num;
+    el.classList.toggle('selected', isSel);
+    if (isSel) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  if (flyTo) {
+    // Keep camera right inside the open aisle corridor so opposite racks never block the view!
+    const cx = rack.aisleX;
+    const cz = Math.max(0.85, rack.z - 2.65);
+    flyCamera([cx, 1.72, cz], [rack.x, 1.28, rack.z]);
+  }
+}
+
+// =========================================================================
+// 13. CAMERA PRESETS, SMOOTH FLY-TO & FIRST-PERSON WALK MODE
+// =========================================================================
+let flyState = null, walkMode = false;
+const walkKeys = {};
+
+const CAM_PRESETS = {
+  overview: { pos: [-2.2, 11.4, -6.4], target: [6.35, 1.0, 5.6] },
+  top:      { pos: [6.35, 22.8, 5.69], target: [6.35, 0, 5.70] },
+  door:     { pos: [1.35, 1.60, 0.35], target: [1.40, 1.48, 8.2] },
+  reading:  { pos: [10.65, 2.15, 11.05], target: [10.55, 1.02, 2.4] },
+  aisle1:   { pos: [1.35, 1.62, 1.45], target: [1.35, 1.45, 7.8] },
+  aisle2:   { pos: [3.74, 1.62, 1.65], target: [3.74, 1.45, 7.8] },
+  aisle3:   { pos: [5.82, 1.62, 1.65], target: [5.82, 1.45, 7.8] },
+  aisle4:   { pos: [7.82, 1.62, 1.65], target: [7.82, 1.45, 7.8] },
+};
+
+function flyCamera(posArr, targetArr, dur = 0.85) {
+  exitWalkMode();
+  flyState = {
+    startPos: camera.position.clone(), endPos: new THREE.Vector3(...posArr),
+    startTgt: controls.target.clone(), endTgt: new THREE.Vector3(...targetArr),
+    t: 0, dur
+  };
+}
+
+let yaw = Math.PI, pitch = -0.04, isDraggingWalk = false, lastX = 0, lastY = 0;
+function enterWalkMode() {
+  walkMode = true; flyState = null; controls.enabled = false;
+  camera.position.set(1.35, 1.60, 0.75); yaw = Math.PI; pitch = -0.04;
+  document.getElementById('btn-walk').classList.add('active');
+  document.getElementById('walk-hint').classList.add('show');
+}
+function exitWalkMode() {
+  if (!walkMode) return;
+  walkMode = false; controls.enabled = true;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), Math.sin(pitch), -Math.cos(yaw)).normalize();
+  controls.target.copy(camera.position).add(fwd.multiplyScalar(3));
+  document.getElementById('btn-walk').classList.remove('active');
+  document.getElementById('walk-hint').classList.remove('show');
+}
+
+window.addEventListener('keydown', e => { walkKeys[e.code] = true; if (e.code === 'Escape' && walkMode) exitWalkMode(); });
+window.addEventListener('keyup', e => { walkKeys[e.code] = false; });
+renderer.domElement.addEventListener('pointerdown', e => { if (walkMode) { isDraggingWalk = true; lastX = e.clientX; lastY = e.clientY; } });
+window.addEventListener('pointerup', () => { isDraggingWalk = false; });
+window.addEventListener('pointermove', e => {
+  if (walkMode && isDraggingWalk) {
+    yaw -= (e.clientX - lastX) * 0.004;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch - (e.clientY - lastY) * 0.004));
+    lastX = e.clientX; lastY = e.clientY; return;
+  }
+  handleHover(e);
+});
+
+// =========================================================================
+// 14. RAYCAST HOVER & CLICK
+// =========================================================================
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+const tooltip = document.getElementById('tooltip');
+let downPos = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (walkMode || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(rackMeshes);
+  if (hits.length) selectRack(hits[0].object.userData.rackNum, false);
+});
+
+function handleHover(e) {
+  if (e.target !== renderer.domElement) { tooltip.style.display = 'none'; return; }
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(rackMeshes);
+  if (hits.length) {
+    const r = RACK_DATA.find(x => x.num === hits[0].object.userData.rackNum);
+    renderer.domElement.style.cursor = 'pointer';
+    tooltip.innerHTML = `<b>Rack #${r.num}</b> · ${r.en}<br><span style="color:#94a3b8">${r.mr}</span>`;
+    tooltip.style.left = (e.clientX + 14) + 'px'; tooltip.style.top = (e.clientY + 14) + 'px';
+    tooltip.style.display = 'block';
+  } else {
+    renderer.domElement.style.cursor = 'grab'; tooltip.style.display = 'none';
+  }
+}
+
+// =========================================================================
+// 15. RENDER MODES: REALISTIC 3D / CAD BLUEPRINT / GAUSSIAN SPLAT
+// =========================================================================
+function setMode(mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  if (mode === 'realistic') {
+    scene.background.set('#0c1524'); scene.fog.color.set('#0c1524');
+    gSolid.visible = true; splatCloud.visible = false;
+    wireframeLines.forEach(l => l.visible = false);
+    allSolidMeshes.forEach(({ mesh, origMat }) => { mesh.material = origMat; });
+  } else if (mode === 'cad') {
+    scene.background.set('#06182c'); scene.fog.color.set('#06182c');
+    gSolid.visible = true; splatCloud.visible = false;
+    wireframeLines.forEach(l => l.visible = true);
+    const cadWallMat = new THREE.MeshBasicMaterial({ color: '#0d3b66', transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
+    const cadSolidMat = new THREE.MeshBasicMaterial({ color: '#0f4c81', transparent: true, opacity: 0.28, depthWrite: false });
+    allSolidMeshes.forEach(({ mesh, isWall }) => { mesh.material = isWall ? cadWallMat : cadSolidMat; });
+    gCad.visible = true;
+    document.getElementById('tog-dims').classList.add('toggle-on');
+  } else if (mode === 'splat') {
+    scene.background.set('#050814'); scene.fog.color.set('#050814');
+    gSolid.visible = false; splatCloud.visible = true;
+    wireframeLines.forEach(l => l.visible = false);
+  }
+}
+
+// =========================================================================
+// 16. SIDEBAR UI & SMART SEARCH
+// =========================================================================
+let activeTab = 'racks';
+const sideContent = document.getElementById('side-content');
+
+function renderSidebar(filter = '') {
+  const q = filter.trim().toLowerCase();
+  if (activeTab === 'racks') {
+    const groups = ['Racks 11–16 (→)', 'Racks 17–22 (←)', 'Racks 6–10 (→)', 'Racks 1–5 (→)', 'Racks 23–27 (→)', 'Racks 28–32 (→)'];
+    let html = '';
+    groups.forEach(gn => {
+      const items = RACK_DATA.filter(r => r.board === gn).filter(r => {
+        if (!q) return true;
+        return (`${r.num} ${r.en} ${r.mr} ${r.sticker} ${r.aisle} ${r.note}`).toLowerCase().includes(q);
+      });
+      if (!items.length) return;
+      html += `<div class="board-group"><div class="board-title" data-first="${items[0].num}"><span>${gn}</span><span>${items.length} bays</span></div>`;
+      items.forEach(r => {
+        html += `<div class="rack-item ${selectedRackNum===r.num?'selected':''}" data-num="${r.num}">
+          <div class="rack-num">${r.num}</div>
+          <div class="rack-meta">
+            <div class="rack-label">${r.en}${r.note ? ' ⚠' : ''}</div>
+            <div class="rack-sub">${r.mr}</div>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    sideContent.innerHTML = html || `<p style="padding:14px;color:#94a3b8;font-size:12px;">No matching racks for "${filter}".</p>`;
+    sideContent.querySelectorAll('.rack-item').forEach(el => el.addEventListener('click', () => selectRack(Number(el.dataset.num), true)));
+    sideContent.querySelectorAll('.board-title').forEach(el => el.addEventListener('click', () => selectRack(Number(el.dataset.first), true)));
+  } else if (activeTab === 'zones') {
+    let html = '';
+    AREAS.filter(a => !q || (a.name + a.desc).toLowerCase().includes(q)).forEach((a, i) => {
+      html += `<div class="rack-item" data-area="${i}">
+        <div class="rack-num" style="min-width:24px;color:#fbbf24">◎</div>
+        <div class="rack-meta"><div class="rack-label">${a.name}</div><div class="rack-sub">${a.desc}</div></div>
+      </div>`;
+    });
+    sideContent.innerHTML = html;
+    sideContent.querySelectorAll('[data-area]').forEach(el => el.addEventListener('click', () => {
+      const a = AREAS[Number(el.dataset.area)];
+      if (typeof a.cam === 'string') { const p = CAM_PRESETS[a.cam]; flyCamera(p.pos, p.target); }
+      else flyCamera(a.cam, a.target);
+    }));
+  } else {
+    let html = `<p style="font-size:10px;color:#94a3b8;margin-bottom:7px;line-height:1.4">From yellow <strong>ग्रंथ विभाग</strong> board (Video 1, 00:18):</p>`;
+    BOOK_STATS.forEach(s => { html += `<div class="stat-row"><span>${s.sr}. ${s.label}</span><span class="stat-val">${s.count}</span></div>`; });
+    html += `<div class="detail-note" style="margin-top:9px;">
+      <strong>Model Note:</strong> Precision <strong>3D CAD digital twin</strong> modeled from both walkthrough videos, with a simulated <strong>Gaussian Splat point-cloud</strong> preview mode. (True raw photogrammetry 3DGS requires COLMAP/GPU training.)<br>*Row 10 count was cropped at bottom of video frame.
+    </div>`;
+    sideContent.innerHTML = html;
+  }
+}
+renderSidebar();
+
+document.querySelectorAll('.side-tab').forEach(btn => btn.addEventListener('click', () => {
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.side-tab').forEach(b => b.classList.toggle('active', b === btn));
+  renderSidebar(document.getElementById('search-input').value);
+}));
+document.getElementById('search-input').addEventListener('input', e => renderSidebar(e.target.value));
+document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+  const q = ch.dataset.q.toLowerCase();
+  activeTab = 'racks';
+  document.querySelectorAll('.side-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'racks'));
+  document.getElementById('search-input').value = ch.dataset.q;
+  renderSidebar(ch.dataset.q);
+  // Prioritize direct title/Marathi match over sticker/note mention
+  const exact = RACK_DATA.find(r => (r.en + ' ' + r.mr).toLowerCase().includes(q));
+  const fallback = sideContent.querySelector('.rack-item');
+  if (exact) selectRack(exact.num, true);
+  else if (fallback) selectRack(Number(fallback.dataset.num), true);
+}));
+
+document.getElementById('toggle-sidebar').addEventListener('click', () => {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('collapsed');
+  document.getElementById('toggle-sidebar').textContent = sb.classList.contains('collapsed') ? '▶' : '◀';
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+document.querySelectorAll('.dock-btn[data-cam]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.dock-btn[data-cam]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const p = CAM_PRESETS[btn.dataset.cam]; flyCamera(p.pos, p.target);
+}));
+document.getElementById('btn-walk').addEventListener('click', () => walkMode ? exitWalkMode() : enterWalkMode());
+document.getElementById('detail-close').addEventListener('click', clearRoute);
+document.getElementById('btn-clear-route').addEventListener('click', clearRoute);
+document.getElementById('btn-focus-rack').addEventListener('click', () => { if (selectedRackNum) selectRack(selectedRackNum, true); });
+
+function bindToggle(id, obj) {
+  const btn = document.getElementById(id);
+  btn.addEventListener('click', () => { obj.visible = !obj.visible; btn.classList.toggle('toggle-on', obj.visible); });
+}
+bindToggle('tog-labels', gLabels);
+bindToggle('tog-pipes', gPipes);
+bindToggle('tog-roof', gRoof);
+bindToggle('tog-dims', gCad);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// =========================================================================
+// 17. ANIMATION LOOP
+// =========================================================================
+const clockObj = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clockObj.getDelta(), 0.05);
+  const elapsed = clockObj.elapsedTime;
+
+  gRoof.children.forEach(c => { if (c.userData.isFan) c.rotation.y += dt * 3.5; });
+  if (routePulseObj) {
+    routePulseObj.rotation.y += dt * 2.5;
+    routePulseObj.position.y = 2.66 + Math.sin(elapsed * 4.5) * 0.11;
+  }
+  if (flyState) {
+    flyState.t += dt / flyState.dur;
+    const u = Math.min(1, flyState.t);
+    const ease = 1 - Math.pow(1 - u, 3);
+    camera.position.lerpVectors(flyState.startPos, flyState.endPos, ease);
+    controls.target.lerpVectors(flyState.startTgt, flyState.endTgt, ease);
+    if (u >= 1) flyState = null;
+  }
+  if (walkMode) {
+    const spd = 3.2 * dt;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    if (walkKeys.KeyW || walkKeys.ArrowUp) camera.position.addScaledVector(fwd, spd);
+    if (walkKeys.KeyS || walkKeys.ArrowDown) camera.position.addScaledVector(fwd, -spd);
+    if (walkKeys.KeyA || walkKeys.ArrowLeft) camera.position.addScaledVector(right, -spd);
+    if (walkKeys.KeyD || walkKeys.ArrowRight) camera.position.addScaledVector(right, spd);
+    if (walkKeys.KeyE) camera.position.y += spd * 0.7;
+    if (walkKeys.KeyQ) camera.position.y -= spd * 0.7;
+    camera.position.x = Math.max(0.3, Math.min(ROOM_W - 0.3, camera.position.x));
+    camera.position.z = Math.max(0.3, Math.min(ROOM_L - 0.3, camera.position.z));
+    camera.position.y = Math.max(0.6, Math.min(ROOM_H - 0.25, camera.position.y));
+    camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch))));
+  } else {
+    controls.update();
+  }
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
