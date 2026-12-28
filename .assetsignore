@@ -7,6 +7,10 @@ scripts/**
 schema.sql
 worker.js
 .git/
+.github/
+.github/**
+backups/
+backups/**
 .gitignore
 .gitattributes
 .assetsignore

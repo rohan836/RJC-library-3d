@@ -1,0 +1,82 @@
+# Daily Automated Free Cloudflare D1 Backup (Zero Credit Card, Fully Transferable)
+# Exports tiny compressed JSON snapshot of all D1 tables to the dedicated `backups` branch.
+# Only needs 2 GitHub repo secrets if you want automated cloud runs:
+#   - CLOUDFLARE_API_TOKEN  (D1 Read permission only)
+#   - CLOUDFLARE_ACCOUNT_ID (01fb66070452fc0bd85990a4f69bf36c — replace on account transfer)
+# Optional override:
+#   - CLOUDFLARE_D1_DB_ID   (defaults to rjc-library-db ID below)
+
+name: Daily D1 Backup
+
+on:
+  schedule:
+    - cron: '0 20 * * *' # Daily at 01:30 AM IST (20:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets configured
+        id: check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACC" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Add CLOUDFLARE_API_TOKEN (D1 Read) and CLOUDFLARE_ACCOUNT_ID in GitHub repo Secrets to enable daily backups."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout backups branch (or create orphan)
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: backups
+          fetch-depth: 1
+        continue-on-error: true
+
+      - name: Export D1 tables to compressed JSON snapshot
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_DB: ${{ secrets.CLOUDFLARE_D1_DB_ID || '915b4be5-201e-44cc-9fbd-430431dc975e' }}
+        run: |
+          set -euo pipefail
+          git checkout -B backups
+          mkdir -p backups
+          DATE="$(date -u +%Y-%m-%d)"
+          python3 - <<'PY'
+          import gzip, json, os, urllib.request
+          acc = os.environ["CF_ACC"]
+          db = os.environ["CF_DB"]
+          tok = os.environ["CF_TOKEN"]
+          url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/d1/database/{db}/query"
+          tables = ["settings", "students", "book_overrides", "added_books", "loans", "holds", "custom_racks", "audit_log"]
+          dump = {"schema": "rjc-d1-v1", "tables": {}}
+          for t in tables:
+              req = urllib.request.Request(
+                  url,
+                  data=json.dumps({"sql": f"SELECT * FROM {t};"}).encode(),
+                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode())
+              dump["tables"][t] = data["result"][0]["results"]
+          out_path = f"backups/rjc_d1_{os.popen('date -u +%Y-%m-%d').read().strip()}.json.gz"
+          with gzip.open(out_path, "wt", encoding="utf-8") as f:
+              json.dump(dump, f, ensure_ascii=False, separators=(",", ":"))
+          print(f"Saved {out_path} ({os.path.getsize(out_path)} bytes)")
+          PY
+          # Keep only the latest 30 daily snapshots so repo stays tiny forever (<1 MB)
+          ls -1t backups/rjc_d1_*.json.gz 2>/dev/null | tail -n +31 | xargs -r rm -f
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backups/
+          git diff --cached --quiet || (git commit -m "chore(backup): daily D1 snapshot $(date -u +%Y-%m-%d)" && git push -u origin backups)
