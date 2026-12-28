@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta name="theme-color" content="#2D5A4C" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
 <title>R. J. Chavre School Library — Live Kiosk & Automation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1041,10 +1044,10 @@
 
 <!-- Offline-capable catalog seed (7,031 real books decoded from 28-Dec-26 PDF) -->
 <script src="./catalog_rjc.js"></script>
-<!-- Optional QR generator + cross-browser jsQR webcam CV fallback + SheetJS Excel (.xlsx) export -->
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<!-- Local offline-first vendor libs (QR generator + jsQR webcam CV + SheetJS Excel .xlsx) -->
+<script src="./vendor/qrcode.min.js" defer></script>
+<script src="./vendor/jsQR.min.js" defer></script>
+<script src="./vendor/xlsx.full.min.js" defer></script>
 
 <script>
 (() => {
@@ -1416,7 +1419,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261228d' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229a' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3282,14 +3285,48 @@ document.getElementById('btn-print-restore').onclick = () => {
 };
 
 // =========================================================================
-// 12. BOOT
+// 12. BOOT + OFFLINE PWA SERVICE WORKER + OPTIONAL CLOUD D1 BRIDGE
 // =========================================================================
+window.RJC_CLOUD = {
+  mode: 'local',
+  async checkHealth() {
+    if (!location.protocol.startsWith('http')) return this.mode;
+    try {
+      const r = await fetch('/api/health', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        this.mode = d.mode || 'local';
+        this.needsBootstrap = Boolean(d.needsBootstrap);
+      }
+    } catch (_) { this.mode = 'offline'; }
+    return this.mode;
+  },
+  async pushSync() {
+    if (this.mode !== 'd1') return { ok: false, reason: 'D1 not bound yet' };
+    const r = await fetch('/api/state/sync', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        overrides: state.overrides,
+        addedBooks: state.addedBooks,
+        members: state.members,
+        customRacks: (() => { try { return JSON.parse(localStorage.getItem('rjc_custom_layout_v1') || '[]'); } catch { return []; } })(),
+      }),
+    });
+    return r.json();
+  },
+};
+
 (async function boot() {
   await loadPersisted();
   rebuildBookIndex();
   populateRackSelects();
   renderFindCats();
   renderFindResults();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  window.RJC_CLOUD.checkHealth();
 })();
 })();
 </script>

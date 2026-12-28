@@ -1,7 +1,11 @@
-# Exclude immutable PDF vault & internal repo files from public Cloudflare deploy
+# Exclude immutable PDF vault, backend source, and internal repo files from public static deploy
 source_data/
 source_data/**
+scripts/
+scripts/**
 *.md
+schema.sql
+worker.js
 .git/
 .gitignore
 .gitattributes
