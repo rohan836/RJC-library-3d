@@ -396,26 +396,57 @@
     display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
     gap: 18px;
   }
+  /* Uniform geometric code hierarchy on every book card */
   .book-card {
     background: var(--surface);
-    border-radius: 20px;
-    padding: 16px;
-    min-height: 224px;
-    box-shadow: var(--shadow-sm);
-    position: relative;
-    z-index: 1;
-    display: flex; flex-direction: row; gap: 15px; align-items: stretch;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    perspective: 700px;
-    will-change: transform;
+    border-radius: 18px;
+    padding: 15px;
+    min-height: 228px;
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 30, 18, 0.05);
+    position: relative; z-index: 1;
+    display: flex; flex-direction: row; gap: 14px; align-items: stretch;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    perspective: 700px; will-change: transform;
   }
   .book-card:hover {
-    transform: translateY(-6px) scale(1.032);
-    box-shadow: 0 20px 44px rgba(42, 30, 18, 0.16);
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 22px 46px rgba(45, 90, 76, 0.16), inset 0 0 0 1.5px rgba(45, 90, 76, 0.34);
     z-index: 15;
   }
   .book-card:hover .book-author { -webkit-line-clamp: 5; }
   .book-card:hover .book-title { color: var(--sage); }
+  .book-card:hover .book-code { background: var(--sage); color: #FFFDF9; }
+  .book-code {
+    font-size: 11.5px; font-weight: 800; color: var(--sage);
+    background: var(--sage-soft); padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+    display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.05;
+    flex-shrink: 0; transition: all 0.2s var(--ease);
+  }
+  .book-code small { font-size: 8px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.72; text-transform: uppercase; }
+  .addr-strip {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    background: var(--surface-soft); padding: 5px 9px; border-radius: 8px;
+    font-size: 11px; font-weight: 700; color: var(--ink);
+    border: 1px solid rgba(42, 30, 18, 0.07); cursor: pointer;
+    transition: all 0.16s var(--ease);
+  }
+  .addr-strip:hover { background: var(--sage-soft); color: var(--sage); border-color: rgba(45, 90, 76, 0.24); }
+  .addr-strip em { font-style: normal; font-size: 9px; color: var(--ink-3); font-weight: 800; letter-spacing: 0.04em; }
+  .cat-click { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; transition: opacity 0.15s; }
+  .cat-click:hover { text-decoration: underline; opacity: 0.85; }
+  .rt-badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 8px;
+    background: var(--ochre-soft); color: #785310; font-size: 10px; font-weight: 700;
+    margin-left: 4px; vertical-align: middle; cursor: pointer;
+  }
+  .rt-badge:hover { background: #F4DFA8; }
+  /* Stable minimum height so switching filters (0 matches) NEVER jumps scroll position! */
+  #find-results-zone { min-height: 540px; }
+  .empty-state-box {
+    min-height: 360px; border-radius: 22px; background: var(--surface);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 40px 24px; text-align: center; box-shadow: var(--shadow-sm); margin-top: 12px;
+  }
   .real-book {
     width: 88px; min-width: 88px; height: 126px;
     border-radius: 4px 9px 9px 4px;
@@ -998,9 +1029,11 @@
       </div>
 
       <div class="alpha-rail" id="find-alpha-rail" aria-label="Quick letter jump"></div>
-      <div id="find-shelves-wrap"></div>
-      <div class="book-grid" id="find-grid"></div>
-      <div class="load-more-wrap" id="find-more-wrap"></div>
+      <div id="find-results-zone">
+        <div id="find-shelves-wrap"></div>
+        <div class="book-grid" id="find-grid"></div>
+        <div class="load-more-wrap" id="find-more-wrap"></div>
+      </div>
     </section>
 
     <!-- ==================== 1B. INTEGRATED 3D LIBRARY MAP (SAME PAGE) ==================== -->
@@ -1629,7 +1662,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229l' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229m' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -2091,15 +2124,20 @@ function buildBookCardHTML(b, titleCounts) {
       <div class="book-head">
         <div style="min-width:0;">
           <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
-          ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:600;margin-top:1px;">${esc(b._en)}</div>` : ''}
+          ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:700;margin-top:1px;">${esc(b._en)}</div>` : ''}
           <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.6;">Author unlisted</span>'}</div>
-          <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:2px;">${esc(cm.en)} · ${esc(cm.label)}${b.rt ? `<span class="rt-badge">${esc(b.rt)}</span>` : ''}</div>
+          <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
+            <span class="cat-click" data-f-cat="${esc(b.c)}" title="Filter by ${esc(cm.en)}">${esc(cm.en)} · ${esc(cm.label)}</span>
+            ${b.rt ? `<span class="rt-badge" data-f-rt="${esc(normPdfCat(b.rt))}" title="Filter by exact PDF category">${esc(b.rt)}</span>` : ''}
+          </div>
         </div>
-        <span class="book-code mono">${esc(b.no || b.id)}</span>
+        <span class="book-code mono" title="Book Number / Catalog Code"><small>BOOK</small>${esc(b.no || b.id)}</span>
       </div>
-      <div class="addr-strip" style="${isUnassigned ? 'background:var(--ochre-soft);color:#785310;' : ''}">
-        <span>${isUnassigned ? '⚠' : '▦'}</span><span>${isUnassigned ? 'Unassigned · Staging Box' : esc(fmtAddr(b))}</span>
-        ${copies > 1 ? `<span style="color:var(--sage);font-size:10.5px;">(${copies}x)</span>` : ''}
+      <div class="addr-strip" data-3d="${b.id}" title="Click to fly to this exact shelf in 3D Map" style="${isUnassigned ? 'background:var(--ochre-soft);color:#785310;' : ''}">
+        ${isUnassigned
+          ? `<span>⚠</span><span>UNASSIGNED · Staging Box</span>`
+          : `<em>RACK</em><span class="mono">R${String(b.r).padStart(2,'0')}</span><em>ROW</em><span class="mono">S${b.rw}</span><em>POS</em><span class="mono">P${String(b.ps||1).padStart(3,'0')}</span><span style="color:var(--ink-3);font-size:10px;">(${lineOf(b.r)})</span>`}
+        ${copies > 1 ? `<span style="color:var(--sage);font-size:10px;margin-left:auto;">${copies}x</span>` : ''}
       </div>
       <div class="card-foot">
         <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
@@ -2119,6 +2157,12 @@ function buildBookCardHTML(b, titleCounts) {
 
 function wireBookCards(root) {
   root.querySelectorAll('[data-preview]').forEach(el => el.addEventListener('click', () => openBookPreviewModal(el.dataset.preview)));
+  root.querySelectorAll('[data-f-cat]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation(); findCat = el.dataset.fCat; findPdfCat = ''; findPage = 1; renderFindCats(); renderFindResults();
+  }));
+  root.querySelectorAll('[data-f-rt]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation(); findPdfCat = el.dataset.fRt; findPage = 1; renderFindResults();
+  }));
   root.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
   root.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
   root.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
@@ -2205,7 +2249,7 @@ function renderFindResults() {
   const stagingBanner = unassignedCnt ? `<div class="staging-alert"><span>⚠ <strong>${unassignedCnt}</strong> book(s) are currently in the <strong>Unassigned / Staging Box</strong> waiting for a rack position.</span><button class="btn-soft" id="btn-show-staging">View Staging Books</button></div>` : '';
 
   if (isDefaultShelfMode) {
-    document.getElementById('find-count').innerHTML = `Browsing <strong>${books.length.toLocaleString()}</strong> books in sideways shelf rows — swipe, drag, or click <strong>‹ ›</strong>`;
+    document.getElementById('find-count').innerHTML = `Browsing <strong>${books.length.toLocaleString()}</strong> books — drag rows sideways or click <strong>‹ ›</strong> (mouse wheel scrolls page)`;
     grid.innerHTML = '';
     more.innerHTML = '';
     const shelfGroups = [
@@ -2265,8 +2309,20 @@ function renderFindResults() {
     : `Showing <strong>0</strong> books`;
 
   if (!slice.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--ink-3);">No matching books found. Try another spelling, author name, Marathi/English word, exact PDF category, or Book No.</div>`;
+    grid.innerHTML = `<div class="empty-state-box" style="grid-column:1/-1;">
+      <div style="font-size:32px;opacity:0.6;">📚</div>
+      <div style="font-size:16px;font-weight:800;color:var(--ink);">No matching books right now</div>
+      <div style="font-size:13px;color:var(--ink-2);max-width:440px;">No books match this status, category, or search filter yet. Your page position stays locked — reset filters anytime to browse all 7,031 books.</div>
+      <button class="btn-main" id="btn-empty-reset" style="margin-top:6px;">Reset Filters</button>
+    </div>`;
     more.innerHTML = '';
+    document.getElementById('btn-empty-reset')?.addEventListener('click', () => {
+      document.getElementById('find-q').value = '';
+      findCat = 'all'; findPdfCat = ''; findLetter = 'all'; findLang = 'all'; findStatusFilter = 'all'; findAvailOnly = false; findPage = 1;
+      document.querySelectorAll('#find-status-pills .sf-pill').forEach(x => x.classList.toggle('active', x.dataset.stf === 'all'));
+      document.querySelectorAll('#find-lang-pills .chip').forEach(x => { const act = x.dataset.lang === 'all'; x.classList.toggle('active', act); x.style.background = act ? '' : 'transparent'; });
+      renderFindCats(); renderFindResults();
+    });
     return;
   }
   grid.innerHTML = slice.map(b => buildBookCardHTML(b, titleCounts)).join('');
