@@ -246,6 +246,17 @@
   }
   #legend-pill span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
 
+  /* Seamless single-page embed mode (?embed=1 inside library_kiosk.html) */
+  body.embed #topbar .brand,
+  body.embed .kiosk-back-link { display: none !important; }
+  body.embed #topbar { justify-content: flex-end; top: 14px; right: 14px; left: 14px; }
+  body.embed #sidebar { top: 14px; bottom: 14px; }
+  body.embed #toggle-sidebar { top: 22px; }
+  body.embed #detail-card { top: 64px; right: 14px; }
+  body.embed #bottom-bar { bottom: 14px; }
+  body.embed #legend-pill { bottom: 64px; right: 14px; }
+  body.embed #walk-hint { bottom: 64px; }
+
   @media (max-width: 900px) {
     .brand p { display: none; }
     #legend-pill { display: none; }
@@ -264,7 +275,7 @@
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
-    <a href="./library_kiosk.html" target="rjc_kiosk" style="padding:8px 15px;border-radius:999px;background:var(--accent);color:#FFFDF9;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.01em;box-shadow:0 6px 18px rgba(45,90,76,0.24);white-space:nowrap;">← Live Kiosk</a>
+    <a class="kiosk-back-link" href="./library_kiosk.html" target="rjc_kiosk" style="padding:8px 15px;border-radius:999px;background:var(--accent);color:#FFFDF9;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.01em;box-shadow:0 6px 18px rgba(45,90,76,0.24);white-space:nowrap;">← Live Kiosk</a>
     <div class="mode-bar" role="group" aria-label="Render mode">
       <button class="mode-btn active" data-mode="realistic" id="btn-realistic">Realistic 3D</button>
       <button class="mode-btn cad" data-mode="cad" id="btn-cad">CAD Blueprint</button>
@@ -1685,6 +1696,19 @@ if ('BroadcastChannel' in window) {
   };
 }
 const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('embed') === '1') {
+  document.body.classList.add('embed');
+}
+window.addEventListener('message', (e) => {
+  if (!e.data) return;
+  if (e.data.type === 'locate_book') {
+    highlightBookFromKiosk(e.data);
+  } else if (e.data.type === 'resize_refresh') {
+    camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+});
 if (urlParams.has('rack')) {
   setTimeout(() => {
     highlightBookFromKiosk({

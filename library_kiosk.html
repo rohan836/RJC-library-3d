@@ -450,6 +450,21 @@
   }
   .arrange-bar .field { min-width: 120px; }
 
+  /* ===== EMBEDDED UNIFIED 3D MAP STAGE ===== */
+  .container.map-mode { max-width: 100%; padding: 4px 16px 0; }
+  .map-stage-wrap {
+    width: 100%; height: calc(100vh - 154px); min-height: 520px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-warm);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+  .map-stage-wrap iframe {
+    width: 100%; height: 100%; border: none; display: block;
+    background: var(--bg-warm);
+  }
+
   /* ===== SCANNER & PRINT ===== */
   .scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
   @media (max-width: 960px) { .scan-grid { grid-template-columns: 1fr; } }
@@ -542,7 +557,6 @@
     <div class="top-actions">
       <button class="icon-btn" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
       <button class="icon-btn" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
-      <button class="icon-btn primary" id="btn-open-3d" title="Open interactive 3D Library Digital Twin">Open 3D Twin ↗</button>
     </div>
   </header>
 
@@ -576,6 +590,13 @@
 
       <div class="book-grid" id="find-grid"></div>
       <div class="load-more-wrap" id="find-more-wrap"></div>
+    </section>
+
+    <!-- ==================== 1B. INTEGRATED 3D LIBRARY MAP (SAME PAGE) ==================== -->
+    <section class="view" id="view-map">
+      <div class="map-stage-wrap">
+        <iframe id="map-iframe" title="R. J. Chavre School Library 3D Map" loading="lazy"></iframe>
+      </div>
     </section>
 
     <!-- ==================== 2. LIBRARIAN DESK (ISSUE / RETURN / HOLDS) ==================== -->
@@ -791,6 +812,7 @@
   <nav class="dock-wrap no-print" aria-label="Primary navigation">
     <div class="dock">
       <button class="dock-btn active" data-view="find">⌕ Find Books</button>
+      <button class="dock-btn" data-view="map">◈ 3D Map</button>
       <button class="dock-btn locked" data-view="desk">⇄ Desk</button>
       <button class="dock-btn locked" data-view="catalog">▤ Catalog</button>
       <button class="dock-btn locked" data-view="studio">▥ Shelf Studio</button>
@@ -1080,9 +1102,32 @@ function rebuildBookIndex() {
 }
 
 // =========================================================================
-// 4. 3D DIGITAL TWIN SYNC (BROADCASTCHANNEL + URL DEEP LINK)
+// 4. INTEGRATED SAME-PAGE 3D MAP BRIDGE (postMessage + BroadcastChannel)
 // =========================================================================
-function locateIn3D(b, openTab = true) {
+let mapLoaded = false;
+let pendingMapPayload = null;
+
+function ensureMapMounted(initialQuery = '') {
+  const frame = document.getElementById('map-iframe');
+  if (!mapLoaded) {
+    mapLoaded = true;
+    const url = './rj_chavre_library_3d.html?embed=1' + (initialQuery ? '&' + initialQuery : '');
+    frame.addEventListener('load', () => {
+      if (pendingMapPayload) {
+        setTimeout(() => {
+          frame.contentWindow?.postMessage(pendingMapPayload, '*');
+          pendingMapPayload = null;
+        }, 250);
+      }
+      setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, '*'), 120);
+    }, { once: true });
+    frame.src = url;
+  } else {
+    setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, '*'), 80);
+  }
+}
+
+function locateIn3D(b, switchToMap = true) {
   const payload = {
     type: 'locate_book',
     rack: b.r,
@@ -1097,12 +1142,23 @@ function locateIn3D(b, openTab = true) {
     addr: fmtAddr(b),
   };
   if (syncBC) syncBC.postMessage(payload);
-  toast(`Sent ${b.no || b.id} → Rack #${b.r}, Row ${b.rw} to 3D Map`);
-  if (openTab) {
-    const qs = new URLSearchParams({
-      rack: b.r, row: b.rw, book: b.no || b.id, title: b.t, status: statusOf(b)
-    }).toString();
-    window.open(`./rj_chavre_library_3d.html?${qs}`, 'rjc_3d_twin');
+  toast(`Highlighted ${b.no || b.id} → Rack #${b.r}, Row ${b.rw} in 3D Map`);
+  const qs = new URLSearchParams({
+    rack: b.r, row: b.rw, book: b.no || b.id, title: b.t, status: statusOf(b)
+  }).toString();
+  const alreadyLoaded = mapLoaded;
+  pendingMapPayload = payload;
+  if (switchToMap) {
+    activeView = 'map';
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-map'));
+    document.querySelectorAll('.dock-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'map'));
+    document.querySelector('main.container').classList.toggle('map-mode', true);
+    window.scrollTo(0, 0);
+  }
+  ensureMapMounted(qs);
+  if (alreadyLoaded) {
+    const frame = document.getElementById('map-iframe');
+    setTimeout(() => frame.contentWindow?.postMessage(payload, '*'), 120);
   }
 }
 
@@ -1186,7 +1242,7 @@ function renderFindResults() {
         <div style="display:flex;gap:6px;">
           ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
           ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Issue'}</button>` : ''}
-          <button class="btn-soft sage" data-3d="${b.id}">3D Map ↗</button>
+          <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
         </div>
       </div>
     </article>`;
@@ -1977,16 +2033,19 @@ function setRole(newRole) {
   role = newRole;
   document.getElementById('mode-student').classList.toggle('active', role === 'student');
   document.getElementById('mode-librarian').classList.toggle('active', role === 'librarian');
-  document.querySelectorAll('.dock-btn.locked, .dock-btn[data-view="desk"], .dock-btn[data-view="catalog"], .dock-btn[data-view="studio"], .dock-btn[data-view="scan"]').forEach(b => {
-    if (b.dataset.view !== 'find') b.classList.toggle('locked', role !== 'librarian');
+  document.querySelectorAll('.dock-btn[data-view="desk"], .dock-btn[data-view="catalog"], .dock-btn[data-view="studio"], .dock-btn[data-view="scan"]').forEach(b => {
+    b.classList.toggle('locked', role !== 'librarian');
   });
-  if (role === 'student' && activeView !== 'find') switchView('find');
+  if (role === 'student' && !['find', 'map'].includes(activeView)) switchView('find');
   else renderCurrent();
 }
 function switchView(v) {
   activeView = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelector('main.container').classList.toggle('map-mode', v === 'map');
+  window.scrollTo(0, 0);
+  if (v === 'map') ensureMapMounted();
   renderCurrent();
 }
 function renderCurrent() {
@@ -2026,7 +2085,6 @@ document.getElementById('mode-librarian').onclick = () => role === 'librarian' ?
 document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('btn-undo').onclick = doUndo;
 document.getElementById('btn-backup').onclick = openBackupModal;
-document.getElementById('btn-open-3d').onclick = () => window.open('./rj_chavre_library_3d.html', 'rjc_3d_twin');
 
 let fqT;
 document.getElementById('find-q').addEventListener('input', () => { clearTimeout(fqT); fqT = setTimeout(() => { findLimit = 48; renderFindResults(); }, 90); });
@@ -2062,7 +2120,13 @@ document.getElementById('btn-auto-all-racks').onclick = () => {
 document.getElementById('btn-studio-3d').onclick = () => {
   const b = books.find(x => x.r === selectedRack);
   if (b) locateIn3D(b, true);
-  else window.open(`./rj_chavre_library_3d.html?rack=${selectedRack}`, 'rjc_3d_twin');
+  else {
+    switchView('map');
+    pendingMapPayload = { type: 'locate_book', rack: selectedRack, row: 1, title: RACK_BY_NUM[selectedRack]?.en || '' };
+    ensureMapMounted(`rack=${selectedRack}&row=1`);
+    const frame = document.getElementById('map-iframe');
+    if (frame.contentWindow && frame.src) frame.contentWindow.postMessage(pendingMapPayload, '*');
+  }
 };
 document.getElementById('btn-print-rack-labels').onclick = () => {
   switchView('scan');

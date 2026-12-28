@@ -14,8 +14,8 @@ python -m http.server 8765
 
 Then visit:
 
-- **Live Kiosk & Automation (7,031 Real Books):** `http://localhost:8765/library_kiosk.html` *(Student Find is open; click **Librarian Studio** with default demo PIN `1234` for Desk Issue/Return, Catalog, Drag-and-Drop Shelf Studio, CV Scanner & QR Label Printer)*
-- **Interactive 3D CAD & Splat Map:** `http://localhost:8765/rj_chavre_library_3d.html` *(Synced live with the kiosk via `BroadcastChannel` and URL params `?rack=&row=&book=`)*
+- **Unified Single-Page App (7,031 Real Books + Integrated 3D Map):** `http://localhost:8765/` *(opens `library_kiosk.html` via `index.html`; **Student Find** and **3D Map** are open immediately inside one page, and **Librarian Studio** with default demo PIN `1234` unlocks Desk Issue/Return, Catalog, Drag-and-Drop Shelf Studio, CV Scanner & QR Label Printer)*
+- **Standalone 3D View (optional):** `http://localhost:8765/rj_chavre_library_3d.html` *(same warm theme; embedded natively inside the app when `?embed=1`)*
 
 ## Features
 
