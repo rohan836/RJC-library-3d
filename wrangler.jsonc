@@ -11,13 +11,12 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "run_worker_first": ["/", "/api/*"]
-  }
-  // Phase 2 DB activation (after running: npx wrangler d1 create rjc-library-db):
-  // "d1_databases": [
-  //   {
-  //     "binding": "DB",
-  //     "database_name": "rjc-library-db",
-  //     "database_id": "<PASTE_REAL_D1_ID_HERE>"
-  //   }
-  // ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rjc-library-db",
+      "database_id": "915b4be5-201e-44cc-9fbd-430431dc975e"
+    }
+  ]
 }

@@ -755,6 +755,7 @@
     </div>
 
     <div class="top-actions">
+      <button class="icon-btn" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
       <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
       <button class="icon-btn" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
       <button class="icon-btn" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
@@ -1011,6 +1012,7 @@
             <button class="chip active" data-qr-kind="books" style="padding:7px 13px;font-size:12px;">Book QR Stickers</button>
             <button class="chip" data-qr-kind="shelves" style="padding:7px 13px;font-size:12px;">Shelf Edge Strips</button>
             <button class="chip" data-qr-kind="racks" style="padding:7px 13px;font-size:12px;">Line &amp; Rack Signs</button>
+            <button class="chip" data-qr-kind="members" style="padding:7px 13px;font-size:12px;">Student ID QR Cards</button>
             <select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;"></select>
             <select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;">
               <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
@@ -1198,6 +1200,7 @@ function persist() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
     }
     if (syncBC) syncBC.postMessage({ type: 'state_updated', ts: Date.now() });
+    if (window.RJC_CLOUD?.authenticated && window.RJC_CLOUD.mode === 'd1') window.RJC_CLOUD.queueSync();
   }, 160);
 }
 function snapshotUndo() {
@@ -1419,7 +1422,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229a' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229b' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -2094,6 +2097,7 @@ function renderDeskHydrated() {
       // Fulfill hold if same member had reserved
       state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mId));
       rebuildBookIndex(); persist();
+      if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.checkout(b.id, mId, '');
       renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
       toast(`Issued "${b.t}" to ${memObj.name} (due ${fmtDate(daysFromNow(days))})`);
     });
@@ -2110,6 +2114,7 @@ function returnLoan(loanId) {
   const b = bookById.get(loan.bookId);
   const holds = holdsFor(loan.bookId);
   rebuildBookIndex(); persist();
+  if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.returnBook(loan.bookId);
   renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
   if (holds.length) toast(`Returned! ⏳ Alert: ${memberById(holds[0].memberId).name} has a HOLD on "${b.t}".`);
   else toast(`Returned! Place "${b.t}" back on Rack #${b.r} · Row ${b.rw} · Pos ${b.ps}`);
@@ -2247,14 +2252,14 @@ function autoArrangeRack(rackNum, silent = false) {
   items.sort((a, b) => alphaCompare(field === 'author' ? (a.a || a.t) : a.t, field === 'author' ? (b.a || b.t) : b.t));
 
   // If rack has more books than 8 * effCap, stretch shelf capacity evenly so zero books vanish off rack!
-  const dynCap = Math.max(effCap, Math.ceil(items.length / 8));
+  const dynCap = Math.max(effCap, Math.ceil(items.length / 5));
   let row = 1, pos = 1, prevBucket = null;
   for (const b of items) {
     const bk = bucketOf(field === 'author' ? (b.a || b.t) : b.t);
-    if (mode === 'newrow' && prevBucket && bk !== prevBucket && pos > 1 && row < 8) {
+    if (mode === 'newrow' && prevBucket && bk !== prevBucket && pos > 1 && row < 5) {
       // Only jump to fresh row if remaining items still fit in remaining rows
       row++; pos = 1;
-    } else if (pos > dynCap && row < 8) {
+    } else if (pos > dynCap && row < 5) {
       row++; pos = 1;
     }
     const ov = state.overrides[b.id] || {};
@@ -2435,7 +2440,7 @@ function renderQRSheet() {
     const cards = [];
     for (const r of targetRacks) {
       const lc = lineOf(r.n);
-      for (let s = 1; s <= 8; s++) {
+      for (let s = 1; s <= 5; s++) {
         if (rw > 0 && rw !== s) continue;
         const rwi = books.filter(b => b.r === r.n && b.rw === s).sort((a, b) => a.ps - b.ps);
         const letters = [...new Set(rwi.map(x => x.b))].join(' → ') || 'Empty';
@@ -2453,6 +2458,22 @@ function renderQRSheet() {
       }
     }
     sheet.innerHTML = cards.join('');
+    return;
+  }
+
+  if (qrKind === 'members') {
+    sheet.className = 'shelf-strip-grid';
+    sheet.innerHTML = state.members.map(m => {
+      const payload = `RJC-MEM|${m.id}`;
+      return `<div class="shelf-strip">
+        <div class="qr-box">${makeQrSvg(payload)}</div>
+        <div class="st-main">
+          <div class="st-code mono">${esc(m.id)} · ${esc(m.role.toUpperCase())}</div>
+          <div class="st-range">${esc(m.name)}</div>
+          <div class="st-sub">Class: ${esc(m.cls || '—')} · Roll: ${esc(m.roll || '—')} · Limit: ${m.limit || 2} books</div>
+        </div>
+      </div>`;
+    }).join('') || '<p style="font-size:13px;color:var(--ink-3);">No members added yet.</p>';
     return;
   }
 
@@ -2534,6 +2555,15 @@ function handleAuditScan(raw) {
   const code = raw.trim();
   if (!code) return;
   const log = document.getElementById('audit-log');
+  // Recognize Student ID QR Card scan (RJC-MEM|<id>)
+  if (code.startsWith('RJC-MEM|')) {
+    const mid = code.split('|')[1];
+    const mem = memberById(mid);
+    beep(Boolean(mem));
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Student ID Scanned: ${esc(mem ? mem.name : mid)}</h4><p>${mem ? `${esc(mem.cls)} · Limit ${mem.limit||2} books · Ready to scan book QR` : 'ID not found in student register'}</p></div><span class="status-pill ${mem?'st-available':'st-overdue'}">${mem?'Verified':'Unknown'}</span></div>`);
+    if (mem) window._lastScannedMember = mem;
+    return;
+  }
   // Auto-lock webcam Shelf Audit when scanning a Shelf Edge Strip QR!
   if (code.startsWith('RJC-SHELF|')) {
     const parts = code.split('|'); // RJC-SHELF|L4|R03|S2
@@ -2543,7 +2573,7 @@ function handleAuditScan(raw) {
       document.getElementById('cam-mode').value = 'audit';
       document.getElementById('audit-target-row').style.display = 'grid';
       document.getElementById('audit-rack').value = String(rn);
-      document.getElementById('audit-row').value = String(sn >= 1 && sn <= 8 ? sn : 0);
+      document.getElementById('audit-row').value = String(sn >= 1 && sn <= 5 ? sn : 0);
       beep(true);
       log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Locked Shelf: ${esc(parts[1])} · Rack #${rn} · Row ${sn}</h4><p>Now scan books on this shelf to detect misplaced items!</p></div><span class="status-pill st-available">Shelf</span></div>`);
       return;
@@ -2759,6 +2789,7 @@ function openSelfBorrowModal(bookId) {
     });
     state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mem.id));
     rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
+    if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.checkout(b.id, mem.id, capturedPhoto);
     if (activeView === 'map') locateIn3D(b, false);
     toast(`Checked out "${b.t}" to ${nm}${capturedPhoto?' (📸 verified)':''}!`);
   };
@@ -2786,9 +2817,59 @@ function closeModal() { document.getElementById('modal-bg').classList.remove('sh
 document.getElementById('modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
 
 function openPinModal() {
+  const c = window.RJC_CLOUD;
+  if (c && c.mode === 'd1' && c.authConfigured) {
+    if (c.authenticated) { setRole('librarian'); return; }
+    if (c.needsBootstrap) {
+      openModal(`
+        <h3>Create First Cloud Admin</h3>
+        <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Cloudflare D1 is live! Enter your one-time <strong>SETUP_TOKEN</strong> (set in Cloudflare Worker Secrets) and create your permanent Librarian login.</p>
+        <div class="field" style="margin-top:12px;"><label>Setup Token (Worker Secret)</label><input id="su-tok" type="password" autocomplete="off" /></div>
+        <div class="field" style="margin-top:10px;"><label>Admin Username</label><input id="su-user" value="librarian" autocomplete="username" /></div>
+        <div class="field" style="margin-top:10px;"><label>Strong Password (min 8 chars)</label><input id="su-pass" type="password" autocomplete="new-password" /></div>
+        <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-setup">Create Admin</button></div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('m-setup').onclick = async () => {
+        const res = await fetch('/api/auth/setup', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ setupToken: document.getElementById('su-tok').value, username: document.getElementById('su-user').value, password: document.getElementById('su-pass').value })
+        });
+        const d = await res.json();
+        if (!res.ok) { beep(false); return toast(d.error || 'Setup failed'); }
+        c.needsBootstrap = false; c.updatePill(); toast('Admin created! Please sign in.'); openPinModal();
+      };
+      return;
+    }
+    openModal(`
+      <h3>Librarian Cloud Sign In</h3>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Sign in to unlock Desk, Shelf Studio, Catalog edits &amp; live Cloudflare D1 sync across all school PCs.</p>
+      <div class="field" style="margin-top:14px;"><label>Username</label><input id="cl-user" value="librarian" autocomplete="username" /></div>
+      <div class="field" style="margin-top:10px;"><label>Password</label><input id="cl-pass" type="password" autocomplete="current-password" /></div>
+      <div class="modal-actions">
+        <button class="btn-soft" id="m-cancel">Cancel</button>
+        <button class="btn-main" id="m-ok">Sign In</button>
+      </div>
+    `);
+    document.getElementById('m-cancel').onclick = closeModal;
+    const doLogin = async () => {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('cl-user').value, password: document.getElementById('cl-pass').value })
+      });
+      const d = await res.json();
+      if (!res.ok) { beep(false); return toast(d.error || 'Sign in failed'); }
+      c.authenticated = true; c.user = d.user; c.updatePill();
+      await c.pullState();
+      closeModal(); setRole('librarian'); toast(`Signed in as ${d.user.displayName} (Cloud D1 active)`);
+    };
+    document.getElementById('m-ok').onclick = doLogin;
+    document.getElementById('cl-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    return;
+  }
   openModal(`
     <h3>Unlock Librarian Studio</h3>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Students can freely search &amp; locate books. Enter librarian PIN to issue, return, edit, drag-and-drop shelves, or print QR labels. (Default demo PIN: <strong class="mono">1234</strong>)</p>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Students can freely search &amp; locate books. Enter librarian PIN to issue, return, edit, drag-and-drop shelves, or print QR labels. (Default offline demo PIN: <strong class="mono">1234</strong>)</p>
     <div class="field" style="margin-top:16px;"><label>Librarian PIN</label><input id="pin-in" type="password" inputmode="numeric" placeholder="••••" autofocus /></div>
     <div class="modal-actions">
       <button class="btn-soft" id="m-cancel">Cancel</button>
@@ -2952,7 +3033,12 @@ function openBackupModal() {
       <button class="btn-soft" id="bk-csv" style="justify-content:center;">↓ Export CSV (UTF-8 Marathi + L#·R##·S#·P##)</button>
       <button class="btn-soft" id="bk-json" style="justify-content:center;">↓ Download Full Kiosk Backup (.json)</button>
       <label class="btn-soft" style="justify-content:center;cursor:pointer;">↑ Restore From Backup (.json)<input type="file" id="bk-restore" accept=".json" style="display:none;" /></label>
-      <div class="field" style="margin-top:8px;"><label>Change Librarian PIN</label><input id="bk-pin" value="${esc(state.pin)}" maxlength="8" /></div>
+      ${window.RJC_CLOUD?.mode === 'd1' ? `
+        <button class="btn-soft sage" id="bk-cloud-push" style="justify-content:center;">☁ Push Local Data → Cloudflare D1</button>
+        <button class="btn-soft" id="bk-cloud-dl" style="justify-content:center;">☁ Download D1 Cloud Snapshot (.json)</button>
+        ${window.RJC_CLOUD.authenticated ? `<button class="btn-soft" id="bk-logout" style="justify-content:center;color:var(--terra);">Sign Out of Cloud Admin</button>` : ''}
+      ` : ''}
+      <div class="field" style="margin-top:8px;"><label>Change Offline Demo PIN</label><input id="bk-pin" value="${esc(state.pin)}" maxlength="8" /></div>
     </div>
     <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button><button class="btn-main" id="m-save-pin">Save PIN</button></div>
   `);
@@ -2961,6 +3047,23 @@ function openBackupModal() {
   document.getElementById('bk-pdf').onclick = exportPDFReport;
   document.getElementById('bk-json').onclick = () => downloadFile(`rjc_library_backup_${daysFromNow(0)}.json`, JSON.stringify(state, null, 2));
   document.getElementById('bk-csv').onclick = exportCatalogCSV;
+  const cp = document.getElementById('bk-cloud-push');
+  if (cp) cp.onclick = async () => {
+    if (!window.RJC_CLOUD.authenticated) { closeModal(); openPinModal(); return; }
+    const r = await window.RJC_CLOUD.pushSync();
+    toast(r.ok ? `Synced to Cloudflare D1 (${r.applied} records)` : (r.error || 'Sync failed'));
+  };
+  const cd = document.getElementById('bk-cloud-dl');
+  if (cd) cd.onclick = () => {
+    if (!window.RJC_CLOUD.authenticated) { closeModal(); openPinModal(); return; }
+    window.location.href = '/api/backup';
+  };
+  const lo = document.getElementById('bk-logout');
+  if (lo) lo.onclick = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.RJC_CLOUD.authenticated = false; window.RJC_CLOUD.user = null; window.RJC_CLOUD.updatePill();
+    closeModal(); setRole('student'); toast('Signed out of Cloud Admin');
+  };
   document.getElementById('m-save-pin').onclick = () => {
     const p = document.getElementById('bk-pin').value.trim();
     if (p.length >= 4) { state.pin = p; persist(); toast('PIN updated'); closeModal(); }
@@ -3289,33 +3392,130 @@ document.getElementById('btn-print-restore').onclick = () => {
 // =========================================================================
 window.RJC_CLOUD = {
   mode: 'local',
+  authConfigured: false,
+  needsBootstrap: false,
+  authenticated: false,
+  user: null,
+  syncTimer: null,
+  updatePill() {
+    const pill = document.getElementById('btn-cloud-status');
+    const dot = document.getElementById('sync-dot');
+    if (!pill) return;
+    if (this.mode === 'd1') {
+      pill.textContent = this.authenticated ? '☁ D1 Synced' : (this.needsBootstrap ? '☁ Setup Admin' : '☁ D1 Live');
+      if (dot) dot.style.background = this.authenticated ? '#2D5A4C' : '#B98624';
+    } else if (this.mode === 'offline') {
+      pill.textContent = '● Offline';
+      if (dot) dot.style.background = '#C46543';
+    } else {
+      pill.textContent = '● Local';
+    }
+  },
+  async sha256Hex(str) {
+    if (!str) return null;
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch { return null; }
+  },
   async checkHealth() {
-    if (!location.protocol.startsWith('http')) return this.mode;
+    if (!location.protocol.startsWith('http')) { this.updatePill(); return this.mode; }
     try {
       const r = await fetch('/api/health', { cache: 'no-store' });
       if (r.ok) {
         const d = await r.json();
         this.mode = d.mode || 'local';
+        this.authConfigured = Boolean(d.authConfigured);
         this.needsBootstrap = Boolean(d.needsBootstrap);
       }
+      if (this.mode === 'd1') {
+        const me = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (me.ok) {
+          const md = await me.json();
+          this.authenticated = Boolean(md.authenticated);
+          this.user = md.user || null;
+        }
+        await this.pullState();
+      }
     } catch (_) { this.mode = 'offline'; }
+    this.updatePill();
     return this.mode;
   },
+  async pullState() {
+    if (this.mode !== 'd1') return;
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.overrides && Object.keys(d.overrides).length) state.overrides = Object.assign({}, state.overrides, d.overrides);
+      if (Array.isArray(d.addedBooks) && d.addedBooks.length) {
+        const byId = new Map(state.addedBooks.map(x => [x.id, x]));
+        d.addedBooks.forEach(x => byId.set(x.id, x));
+        state.addedBooks = [...byId.values()];
+      }
+      if (Array.isArray(d.customRacks) && d.customRacks.length) {
+        try { localStorage.setItem('rjc_custom_layout_v1', JSON.stringify(d.customRacks)); } catch {}
+      }
+      if (d.authenticated) {
+        if (Array.isArray(d.members) && d.members.length) state.members = d.members;
+        if (Array.isArray(d.loans)) state.loans = d.loans;
+        if (Array.isArray(d.holds)) state.holds = d.holds;
+      }
+      rebuildBookIndex();
+      renderCurrent();
+    } catch (_) {}
+  },
+  queueSync() {
+    try { localStorage.setItem('rjc_sync_dirty_v1', '1'); } catch {}
+    clearTimeout(this.syncTimer);
+    this.syncTimer = setTimeout(() => this.pushSync(), 1200);
+  },
   async pushSync() {
-    if (this.mode !== 'd1') return { ok: false, reason: 'D1 not bound yet' };
-    const r = await fetch('/api/state/sync', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        overrides: state.overrides,
-        addedBooks: state.addedBooks,
-        members: state.members,
-        customRacks: (() => { try { return JSON.parse(localStorage.getItem('rjc_custom_layout_v1') || '[]'); } catch { return []; } })(),
-      }),
-    });
-    return r.json();
+    if (this.mode !== 'd1' || !this.authenticated) return { ok: false, reason: 'Sign in first' };
+    try {
+      const r = await fetch('/api/state/sync', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          overrides: state.overrides,
+          addedBooks: state.addedBooks,
+          members: state.members,
+          customRacks: (() => { try { return JSON.parse(localStorage.getItem('rjc_custom_layout_v1') || '[]'); } catch { return []; } })(),
+        }),
+      });
+      const d = await r.json();
+      if (r.ok) { try { localStorage.removeItem('rjc_sync_dirty_v1'); } catch {} }
+      return d;
+    } catch (e) { return { ok: false, error: 'Offline — queued for retry' }; }
+  },
+  async checkout(bookId, memberId, photoDataUrl) {
+    if (this.mode !== 'd1' || !this.authenticated) return;
+    try {
+      const photoSha256 = await this.sha256Hex(photoDataUrl || '');
+      const r = await fetch('/api/checkout', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ bookId, memberId, deviceLabel: navigator.userAgent.slice(0, 40), photoSha256 })
+      });
+      if (!r.ok) { const d = await r.json(); toast('Cloud check: ' + (d.error || 'rejected')); }
+    } catch (_) { this.queueSync(); }
+  },
+  async returnBook(bookId) {
+    if (this.mode !== 'd1' || !this.authenticated) return;
+    try {
+      await fetch('/api/return', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId }) });
+    } catch (_) { this.queueSync(); }
   },
 };
+
+document.getElementById('btn-cloud-status')?.addEventListener('click', () => {
+  if (window.RJC_CLOUD.mode === 'd1' && !window.RJC_CLOUD.authenticated) openPinModal();
+  else openBackupModal();
+});
+window.addEventListener('online', () => {
+  window.RJC_CLOUD.checkHealth().then(() => {
+    try { if (localStorage.getItem('rjc_sync_dirty_v1')) window.RJC_CLOUD.pushSync(); } catch {}
+  });
+});
 
 (async function boot() {
   await loadPersisted();
