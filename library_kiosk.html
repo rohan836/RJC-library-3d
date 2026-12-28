@@ -372,7 +372,10 @@
   .book-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
   .book-title { font-size: 14.8px; font-weight: 700; line-height: 1.28; color: var(--ink); cursor: pointer; }
   .book-title:hover { color: var(--sage); }
-  .book-author { font-size: 12.2px; color: var(--ink-2); font-weight: 500; margin-top: 2px; }
+  .book-author {
+    font-size: 12.2px; color: var(--ink-2); font-weight: 500; margin-top: 2px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   .book-code {
     font-size: 10.5px; font-weight: 700; color: var(--ink-3);
     background: var(--bg-warm); padding: 3px 7px; border-radius: 7px; white-space: nowrap;
@@ -614,13 +617,13 @@
   .shelf-carousel-wrap { position: relative; }
   .shelf-carousel {
     display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity;
-    padding: 6px 4px 14px; scrollbar-width: thin; cursor: grab;
+    align-items: flex-start;
+    padding: 6px 4px 10px; scrollbar-width: none; cursor: grab;
     -webkit-overflow-scrolling: touch;
   }
   .shelf-carousel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
-  .shelf-carousel::-webkit-scrollbar { height: 6px; }
-  .shelf-carousel::-webkit-scrollbar-thumb { background: rgba(42,30,18,0.16); border-radius: 99px; }
-  .shelf-carousel .book-card { min-width: 318px; max-width: 332px; flex-shrink: 0; scroll-snap-align: start; }
+  .shelf-carousel::-webkit-scrollbar { display: none; }
+  .shelf-carousel .book-card { min-width: 318px; max-width: 332px; flex-shrink: 0; scroll-snap-align: start; min-height: 186px; }
   .car-nav {
     position: absolute; top: 50%; transform: translateY(-56%); z-index: 5;
     width: 38px; height: 38px; border-radius: 50%;
@@ -1369,27 +1372,35 @@ function devToRom(str) {
 const WORD_EN = {
   'डॉ.':'Dr.','डॉ':'Dr.','श्री.':'Shri','श्री':'Shri','प्रा.':'Prof.','प्रा':'Prof.','सौ.':'Sau.','सौ':'Sau.',
   'आणि':'Ani','कथा':'Katha','कथासंग्रह':'Katha Sangrah','कादंबरी':'Kadambari','गोष्टी':'Goshti',
-  'कविता':'Kavita','विज्ञान':'Vidnyan','इतिहास':'Itihas','भारत':'Bharat','मराठी':'Marathi',
+  'कविता':'Kavita','विज्ञान':'Vidnyan','इतिहास':'Itihas','भारत':'Bharat','भारताचे':'Bharatache','संविधान':'Sanvidhan',
+  'आंबेडकर':'Ambedkar','बाबासाहेब':'Babasaheb','वाळके':'Walke','नरेशचंद्र':'Nareshchandra','राजा':'Raja','मराठी':'Marathi',
   'भाग':'Part','एक':'Ek','दोन':'Don','तीन':'Teen','धर्म':'Dharm','लोकसाहित्य':'Loksahitya',
   'पुस्तक':'Pustak','माझी':'Majhi','माझे':'Majhe','सालिम':'Salim','अली':'Ali','तुकाराम':'Tukaram',
   'वीणा':'Vina','गवाणकर':'Gavankar','आत्मचरित्र':'Atmacharitra','आत्मचरीत्र':'Atmacharitra',
   'बालसाहित्य':'Balsahitya','संदर्भ':'Sandarbha','माहितीपर':'Mahitipar','नाटक':'Natak',
   'दि':'The','द':'The','ऑफ':'Of','इन':'In','अँड':'And','अॅण्ड':'And','दिवाळी':'Diwali','विशेषांक':'Special',
 };
+const LABIAL_CONS = new Set(['प','फ','ब','भ','म']);
 function devWordToEn(w) {
   if (!w) return '';
   if (WORD_EN[w]) return WORD_EN[w];
   if (!/[\u0900-\u097F]/.test(w)) return w;
   let s = '';
   for (let i = 0; i < w.length; i++) {
-    const ch = w[i], nx = w[i + 1] || '';
+    const ch = w[i], nx = w[i + 1] || '', nx2 = w[i + 2] || '';
+    if (ch === 'ं') {
+      // Labial assimilation: ं before प/फ/ब/भ/म becomes 'm' (आंबेडकर -> Ambedkar, मुंबई -> Mumbai)
+      s += LABIAL_CONS.has(nx) ? 'm' : 'n';
+      continue;
+    }
     const r = DEV_ROM[ch];
     if (r !== undefined) {
       s += r;
-      // Add schwa 'a' between consonants except word-final consonant
-      if (DEV_CONS_SET.has(ch) && nx && !/[ािीुूृेैोौंँः्ॅॉ\s.,\-?!():"']/.test(nx)) {
-        const isLastCons = i === w.length - 1;
-        if (!isLastCons) s += 'a';
+      // Add schwa 'a' before another consonant OR before anusvara 'ं' (संविधान -> Sanvidhan)
+      if (DEV_CONS_SET.has(ch) && nx) {
+        if (nx === 'ं' || !/[ािीुूृेैोौंँः्ॅॉ\s.,\-?!():"']/.test(nx)) {
+          if (i !== w.length - 1 && !(nx === '्र' && !nx2)) s += 'a';
+        }
       }
     } else s += ch;
   }
@@ -1399,7 +1410,15 @@ function devWordToEn(w) {
 }
 function toEnglishText(str) {
   if (!str || !/[\u0900-\u097F]/.test(str)) return '';
-  return str.trim().split(/(\s+|\.)/).map(tok => /^\s+$|^\.$/.test(tok) ? tok : devWordToEn(tok)).join('').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/\s+\./g, '.').trim();
+  return str.trim()
+    .split(/(\s+|\.)/)
+    .map(tok => /^\s+$|^\.$/.test(tok) ? tok : devWordToEn(tok))
+    .join('')
+    .replace(/\.{2,}/g, '.')
+    .replace(/\b(Dr|Shri|Prof|Sau)\.(?=[A-Za-z])/g, '$1. ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+\./g, '.')
+    .trim();
 }
 function bucketLabel(bk) {
   if (!bk) return '?';
@@ -1451,7 +1470,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229g' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229h' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -2726,13 +2745,41 @@ function captureSnapshotFromVideo(videoEl) {
 function openSelfBorrowModal(bookId) {
   const b = bookById.get(bookId);
   if (!b) return;
-  let capturedPhoto = '';
-  let modalCam = null;
   const qrPayload = `RJC|${b.id}|${b.no||'NA'}|R${String(b.r).padStart(2,'0')}-S${b.rw}-P${b.ps}`;
   let qrSvg = '';
   if (typeof window.qrcode === 'function') {
     try { const qr = window.qrcode(0, 'M'); qr.addData(qrPayload); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (_) {}
   }
+
+  // Strict Student Mode Gate: students get a read-only QR Desk Pass so nobody can fake/bypass checkouts!
+  const isD1 = window.RJC_CLOUD?.mode === 'd1';
+  if (isD1 && role !== 'librarian') {
+    openModal(`
+      <div style="display:flex;gap:14px;align-items:center;">
+        <div style="width:78px;height:78px;border-radius:12px;background:#FFF;padding:5px;flex-shrink:0;box-shadow:var(--shadow-sm);">${qrSvg || '<div class="mono" style="font-size:10px;text-align:center;padding-top:24px;">QR</div>'}</div>
+        <div>
+          <div class="mono" style="font-size:11px;font-weight:700;color:var(--sage);">${esc(b.no||b.id)} · ${lineOf(b.r)} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps||1).padStart(3,'0')}</div>
+          <h3 style="margin-top:2px;font-size:18px;">${esc(b.t)}</h3>
+          <div style="font-size:12px;color:var(--ink-2);">${esc(b._en || '')}${b.a ? ' · ' + esc(b.a) : ''}</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--sage-soft);color:var(--sage);font-size:13px;line-height:1.45;">
+        <strong>Book QR Pass Ready:</strong> Pick this book from <strong>Rack #${b.r}, Row ${b.rw}</strong> and show this QR pass to the librarian at the desk to check it out securely.
+      </div>
+      <div class="modal-actions">
+        <button class="btn-soft" id="m-cancel">Close</button>
+        <button class="btn-main" id="m-3d">Show in 3D Map</button>
+      </div>
+    `);
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
+    return;
+  }
+
+  let capturedPhoto = '';
+  let modalCam = null;
+  const requirePhoto = Boolean(isD1 && (window.RJC_CLOUD?.settings?.require_consent_photo ?? true));
+  const defaultDays = Number(window.RJC_CLOUD?.settings?.loan_days || 14);
   openModal(`
     <div style="display:flex;gap:14px;align-items:center;">
       <div style="width:68px;height:68px;border-radius:12px;background:#FFF;padding:4px;flex-shrink:0;box-shadow:var(--shadow-sm);">${qrSvg || '<div class="mono" style="font-size:10px;text-align:center;padding-top:20px;">QR</div>'}</div>
@@ -2743,12 +2790,12 @@ function openSelfBorrowModal(bookId) {
       </div>
     </div>
     <div class="form-row" style="margin-top:14px;">
-      <div class="field"><label>Your Name (विद्यार्थ्याचे नाव)</label><input id="sb-name" placeholder="e.g. Aarav Kulkarni" autofocus /></div>
-      <div class="field"><label>Class / Roll No</label><input id="sb-cls" placeholder="e.g. 8A · Roll 14" /></div>
+      <div class="field"><label>Student Name (विद्यार्थ्याचे नाव) *</label><input id="sb-name" placeholder="e.g. Aarav Kulkarni" autofocus /></div>
+      <div class="field"><label>Class / Roll No *</label><input id="sb-cls" placeholder="e.g. 8A · Roll 14" /></div>
     </div>
     <div class="form-row" style="margin-top:10px;">
       <div class="field"><label>Phone (Optional)</label><input id="sb-ph" placeholder="Parent contact" /></div>
-      <div class="field"><label>Return In</label><select id="sb-days"><option value="7">7 Days</option><option value="14" selected>14 Days</option><option value="30">30 Days (Teacher)</option></select></div>
+      <div class="field"><label>Return In</label><select id="sb-days"><option value="7">7 Days</option><option value="${defaultDays}" selected>${defaultDays} Days</option><option value="30">30 Days (Teacher)</option></select></div>
     </div>
     <div style="margin-top:12px;background:var(--surface-soft);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:12px;">
       <div style="position:relative;width:96px;height:72px;border-radius:10px;background:#1D1A17;overflow:hidden;flex-shrink:0;display:grid;place-items:center;color:#FAF6F0;font-size:11px;">
@@ -2757,8 +2804,8 @@ function openSelfBorrowModal(bookId) {
         <span id="sb-ph-txt">📸</span>
       </div>
       <div style="flex:1;">
-        <div style="font-size:12px;font-weight:700;">Checkout Photo Proof (Local PC Only)</div>
-        <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">Saved offline in this school PC's IndexedDB — never uploaded online.</div>
+        <div style="font-size:12px;font-weight:700;">Checkout Consent Photo ${requirePhoto ? '(Required)' : '(Optional)'}</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">Loan syncs live to Cloudflare D1. Photo stays private in this browser; only its SHA-256 hash is recorded online.</div>
         <div style="display:flex;gap:6px;margin-top:6px;">
           <button type="button" class="btn-soft" id="sb-cam-btn" style="padding:5px 10px;font-size:11px;">Start Webcam</button>
           <button type="button" class="btn-soft sage" id="sb-snap-btn" style="padding:5px 10px;font-size:11px;display:none;">Snap Photo</button>
@@ -2767,14 +2814,13 @@ function openSelfBorrowModal(bookId) {
     </div>
     <div class="modal-actions">
       <button class="btn-soft" id="m-cancel">Cancel</button>
-      <button class="btn-main" id="m-ok">Confirm &amp; Borrow Book</button>
+      <button class="btn-main" id="m-ok">Confirm &amp; Issue Book</button>
     </div>
   `);
   const stopModalCam = () => { if (modalCam) { modalCam.getTracks().forEach(t => t.stop()); modalCam = null; } };
   document.getElementById('m-cancel').onclick = () => { stopModalCam(); closeModal(); };
   document.getElementById('sb-cam-btn').onclick = async () => {
     try {
-      // Reuse active scanner video if already running, otherwise open webcam!
       if (camStream) {
         capturedPhoto = captureSnapshotFromVideo(document.getElementById('cam-video'));
         document.getElementById('sb-img').src = capturedPhoto;
@@ -2789,7 +2835,7 @@ function openSelfBorrowModal(bookId) {
       v.style.display = 'block'; document.getElementById('sb-ph-txt').style.display = 'none';
       document.getElementById('sb-snap-btn').style.display = 'inline-flex';
       document.getElementById('sb-cam-btn').style.display = 'none';
-    } catch (err) { toast('Webcam unavailable — you can still borrow without photo.'); }
+    } catch (err) { toast('Webcam unavailable. Adjust photo rule in Settings if needed.'); }
   };
   document.getElementById('sb-snap-btn').onclick = () => {
     capturedPhoto = captureSnapshotFromVideo(document.getElementById('sb-vid'));
@@ -2800,11 +2846,13 @@ function openSelfBorrowModal(bookId) {
   };
   document.getElementById('m-ok').onclick = () => {
     const nm = document.getElementById('sb-name').value.trim();
+    const cls = document.getElementById('sb-cls').value.trim();
     if (!nm) return toast('Please enter student name');
-    const cls = document.getElementById('sb-cls').value.trim() || 'Student';
+    if (!cls) return toast('Please enter Class / Roll No');
     const ph = document.getElementById('sb-ph').value.trim();
     const days = Number(document.getElementById('sb-days').value);
     if (!capturedPhoto && modalCam) capturedPhoto = captureSnapshotFromVideo(document.getElementById('sb-vid'));
+    if (requirePhoto && !capturedPhoto) { beep(false); return toast('Consent photo required — click Start Webcam & Snap Photo.'); }
     stopModalCam();
     snapshotUndo();
     let mem = state.members.find(m => m.name.toLowerCase() === nm.toLowerCase() && m.cls.toLowerCase() === cls.toLowerCase());
