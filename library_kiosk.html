@@ -141,6 +141,16 @@
   .icon-btn.primary:hover { background: var(--sage-hover); color: #FFFDF9; }
   .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
+  /* Settings Center tabs & rows */
+  .set-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 12px; }
+  .set-tab { padding:7px 13px; border-radius:999px; background:var(--surface-soft); color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; border:1px solid transparent; }
+  .set-tab.active { background:var(--sage); color:#FFFDF9; }
+  .set-card { padding:13px; border-radius:14px; background:var(--surface-soft); display:flex; flex-direction:column; gap:9px; margin-bottom:10px; }
+  .set-card h4 { font-size:12.5px; font-weight:800; color:var(--ink); margin:0; }
+  .set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; }
+  .set-in { width:100%; padding:9px 12px; border-radius:10px; border:1px solid rgba(42,30,18,.13); background:var(--surface); font:inherit; font-size:13px; }
+  .audit-mini { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:6px; font-size:11.5px; }
+  .audit-item { padding:7px 10px; border-radius:10px; background:var(--surface); display:flex; justify-content:space-between; gap:8px; }
   /* ===== MAIN CONTENT CONTAINER ===== */
   .container { max-width: 1320px; margin: 0 auto; padding: 12px 26px 24px; }
   .view { display: none; animation: fadeUp 0.28s var(--ease); }
@@ -765,6 +775,7 @@
 
     <div class="top-actions">
       <button class="icon-btn" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
+      <button class="icon-btn" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
       <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
       <button class="icon-btn" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
       <button class="icon-btn" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
@@ -1431,7 +1442,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229c' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229d' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3032,6 +3043,217 @@ function downloadFile(name, content, type = 'application/json') {
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
+function openSettingsModal(startTab = 'security') {
+  const c = window.RJC_CLOUD;
+  const isD1 = Boolean(c && c.mode === 'd1');
+  if (isD1 && !c.authenticated) { openPinModal(); return; }
+  if (!isD1 && role !== 'librarian') { openPinModal(); return; }
+  let tab = startTab;
+  const prefs = (() => { try { return JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}'); } catch { return {}; } })();
+
+  const render = async () => {
+    const isAdmin = !isD1 || (c.user && c.user.role === 'admin');
+    const st = c.settings || { max_books_student: 2, max_books_teacher: 6, loan_days: 14, block_on_overdue: true, require_consent_photo: true };
+    let body = '';
+    if (tab === 'security') {
+      body = `
+        <div class="set-card">
+          <h4>Signed-In Session</h4>
+          <div class="set-row">
+            <span><strong>${esc(isD1 ? (c.user?.name || c.user?.displayName || 'Admin') : 'Offline Librarian')}</strong> · ${esc(isD1 ? (c.user?.role || 'admin').toUpperCase() : 'LOCAL')}</span>
+            <button class="btn-soft" id="st-lock" style="color:var(--terra);padding:6px 12px;font-size:12px;">${isD1 ? 'Sign Out & Lock' : 'Lock Studio'}</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">${isD1 ? 'Protected by a signed HttpOnly cookie (12h). Refreshing keeps your own browser signed in; other PCs must enter username &amp; password.' : 'Offline local mode. Click Lock Studio when stepping away.'}</p>
+        </div>
+        ${isD1 ? `
+          <div class="set-card">
+            <h4>Change Your Cloud Password</h4>
+            <input class="set-in" id="st-pw-cur" type="password" placeholder="Current password (required)" autocomplete="current-password" />
+            <input class="set-in" id="st-pw-new" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password" />
+            <input class="set-in" id="st-pw-cf" type="password" placeholder="Confirm new password" autocomplete="new-password" />
+            <button class="btn-main" id="st-pw-save" style="justify-content:center;">Update Cloud Password</button>
+          </div>
+          ${isAdmin ? `<div class="set-card">
+            <h4>Staff / Librarian Accounts</h4>
+            <div id="st-staff-list" style="font-size:12px;color:var(--ink-2);">Loading accounts…</div>
+            <div class="form-row">
+              <input class="set-in" id="st-u-name" placeholder="Username (e.g. desk2)" />
+              <input class="set-in" id="st-u-disp" placeholder="Display Name" />
+            </div>
+            <div class="form-row">
+              <input class="set-in" id="st-u-pw" type="password" placeholder="Password (min 8 chars)" />
+              <select class="set-in" id="st-u-role"><option value="librarian">Librarian</option><option value="admin">Admin</option></select>
+            </div>
+            <button class="btn-soft sage" id="st-u-add" style="justify-content:center;">+ Create Staff Account</button>
+          </div>` : ''}
+        ` : `
+          <div class="set-card">
+            <h4>Change Offline Local PIN</h4>
+            <input class="set-in" id="st-pin-old" type="password" inputmode="numeric" placeholder="Current PIN (required)" maxlength="8" />
+            <input class="set-in" id="st-pin-new" type="password" inputmode="numeric" placeholder="New PIN (min 4 characters)" maxlength="8" />
+            <button class="btn-main" id="st-pin-save" style="justify-content:center;">Update Offline PIN</button>
+          </div>
+        `}
+      `;
+    } else if (tab === 'rules') {
+      body = `
+        <div class="set-card">
+          <h4>Checkout &amp; Return Rules ${isD1 ? '(Live Cloudflare D1)' : '(Offline)'}</h4>
+          <div class="form-row">
+            <div class="field"><label>Max Books / Student</label><input class="set-in" id="st-max-stu" type="number" min="1" max="20" value="${st.max_books_student}" /></div>
+            <div class="field"><label>Max Books / Teacher</label><input class="set-in" id="st-max-tch" type="number" min="1" max="50" value="${st.max_books_teacher}" /></div>
+          </div>
+          <div class="field"><label>Loan Duration (Days)</label><input class="set-in" id="st-days" type="number" min="1" max="180" value="${st.loan_days}" /></div>
+          <label class="set-row" style="cursor:pointer;"><span>Block new checkout if student has overdue book</span><input type="checkbox" id="st-blk-od" ${st.block_on_overdue ? 'checked' : ''} /></label>
+          <label class="set-row" style="cursor:pointer;"><span>Require visible consent photo proof (stays local-only)</span><input type="checkbox" id="st-req-ph" ${st.require_consent_photo ? 'checked' : ''} /></label>
+          <button class="btn-main" id="st-rules-save" style="justify-content:center;" ${isD1 && !isAdmin ? 'disabled' : ''}>Save Library Rules</button>
+        </div>
+      `;
+    } else if (tab === 'data') {
+      body = `
+        <div class="set-card">
+          <h4>Cloud Sync, Backups &amp; Exports</h4>
+          <button class="btn-main" id="st-xlsx" style="justify-content:center;">↓ Export Excel Workbook (.xlsx — 3 Sheets)</button>
+          <button class="btn-soft sage" id="st-pdf" style="justify-content:center;">⎙ Print / Save A4 PDF Report</button>
+          <button class="btn-soft" id="st-csv" style="justify-content:center;">↓ Export CSV (UTF-8 Marathi)</button>
+          ${isD1 ? `
+            <button class="btn-soft sage" id="st-push" style="justify-content:center;">☁ Push Browser State → Cloudflare D1</button>
+            <button class="btn-soft" id="st-d1dl" style="justify-content:center;">☁ Download Live D1 Backup (.json)</button>
+          ` : ''}
+        </div>
+        ${isD1 ? `<div class="set-card"><h4>Recent Security &amp; Checkout Audit Log</h4><div class="audit-mini" id="st-audit">Loading log…</div></div>` : ''}
+      `;
+    } else {
+      body = `
+        <div class="set-card">
+          <h4>Display &amp; Kiosk Preferences</h4>
+          <div class="field"><label>Default Startup View</label><select class="set-in" id="st-def-view"><option value="find" ${prefs.defaultView!=='map'?'selected':''}>Student Find Books</option><option value="map" ${prefs.defaultView==='map'?'selected':''}>3D Library Map</option></select></div>
+          <label class="set-row" style="cursor:pointer;"><span>Play confirmation beep on QR scan &amp; checkout</span><input type="checkbox" id="st-beep" ${prefs.beep!==false?'checked':''} /></label>
+          <button class="btn-main" id="st-pref-save" style="justify-content:center;">Save Preferences</button>
+        </div>
+        <div class="set-card">
+          <h4>Quick Maintenance</h4>
+          <button class="btn-soft" id="st-clear-cache" style="justify-content:center;color:var(--terra);">Clear Browser Cache &amp; Hard Reload</button>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Safe: does <strong>not</strong> delete anything stored in Cloudflare D1.</p>
+        </div>
+      `;
+    }
+
+    openModal(`
+      <h3>⚙ Library Settings Center</h3>
+      <div class="set-tabs">
+        <button class="set-tab ${tab==='security'?'active':''}" data-st="security">Security &amp; Staff</button>
+        <button class="set-tab ${tab==='rules'?'active':''}" data-st="rules">Library Rules</button>
+        <button class="set-tab ${tab==='data'?'active':''}" data-st="data">Data &amp; Audit</button>
+        <button class="set-tab ${tab==='display'?'active':''}" data-st="display">Display</button>
+      </div>
+      ${body}
+      <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>
+    `);
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.querySelectorAll('.set-tab').forEach(b => b.onclick = () => { tab = b.dataset.st; render(); });
+
+    const lock = document.getElementById('st-lock');
+    if (lock) lock.onclick = async () => {
+      if (isD1) {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        c.authenticated = false; c.user = null; c.updatePill();
+      }
+      closeModal(); setRole('student'); toast('Signed out & locked!');
+    };
+    const pwBtn = document.getElementById('st-pw-save');
+    if (pwBtn) pwBtn.onclick = async () => {
+      const cur = document.getElementById('st-pw-cur').value, nw = document.getElementById('st-pw-new').value, cf = document.getElementById('st-pw-cf').value;
+      if (!cur || !nw) return toast('Enter current and new password');
+      if (nw.length < 8) return toast('New password must be at least 8 characters');
+      if (nw !== cf) return toast('Passwords do not match');
+      const r = await fetch('/api/auth/change-password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ currentPassword: cur, newPassword: nw }) });
+      const d = await r.json();
+      if (!r.ok) { beep(false); return toast(d.error || 'Failed'); }
+      beep(true); toast('Cloud Admin password updated!'); render();
+    };
+    const pinBtn = document.getElementById('st-pin-save');
+    if (pinBtn) pinBtn.onclick = () => {
+      if (document.getElementById('st-pin-old').value !== state.pin) { beep(false); return toast('Current PIN incorrect'); }
+      const np = document.getElementById('st-pin-new').value.trim();
+      if (np.length < 4) return toast('Min 4 characters');
+      state.pin = np; persist(); beep(true); toast('Offline PIN updated');
+    };
+    const sl = document.getElementById('st-staff-list');
+    if (sl) {
+      fetch('/api/users', { cache: 'no-store' }).then(r => r.json()).then(d => {
+        sl.innerHTML = (d.users || []).map(u => `
+          <div class="audit-item">
+            <span><strong>${esc(u.username)}</strong> (${esc(u.displayName)}) · ${esc(u.role.toUpperCase())}</span>
+            <span>${u.active ? 'Active' : 'Disabled'} ${u.id !== c.user?.uid ? `<button class="btn-soft" data-tog-u="${esc(u.id)}" data-act="${u.active?0:1}" style="padding:2px 8px;font-size:10.5px;margin-left:6px;">${u.active?'Disable':'Enable'}</button>` : ''}</span>
+          </div>`).join('') || 'No users';
+        sl.querySelectorAll('[data-tog-u]').forEach(btn => btn.onclick = async () => {
+          const r = await fetch('/api/users/' + btn.dataset.togU, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ active: btn.dataset.act === '1' }) });
+          if (r.ok) { toast('Updated staff status'); render(); }
+        });
+      }).catch(() => { sl.textContent = 'Could not load staff list.'; });
+    }
+    const ua = document.getElementById('st-u-add');
+    if (ua) ua.onclick = async () => {
+      const r = await fetch('/api/users', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('st-u-name').value,
+          displayName: document.getElementById('st-u-disp').value,
+          password: document.getElementById('st-u-pw').value,
+          role: document.getElementById('st-u-role').value,
+        })
+      });
+      const d = await r.json();
+      if (!r.ok) { beep(false); return toast(d.error || 'Could not create user'); }
+      beep(true); toast(`Created ${d.user.username}!`); render();
+    };
+    const rs = document.getElementById('st-rules-save');
+    if (rs) rs.onclick = async () => {
+      const payload = {
+        max_books_student: Number(document.getElementById('st-max-stu').value),
+        max_books_teacher: Number(document.getElementById('st-max-tch').value),
+        loan_days: Number(document.getElementById('st-days').value),
+        block_on_overdue: document.getElementById('st-blk-od').checked,
+        require_consent_photo: document.getElementById('st-req-ph').checked,
+      };
+      if (isD1) {
+        const r = await fetch('/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+        const d = await r.json();
+        if (!r.ok) { beep(false); return toast(d.error || 'Save failed'); }
+        c.settings = d.settings;
+      } else {
+        c.settings = payload;
+      }
+      beep(true); toast('Library rules saved!');
+    };
+    if (document.getElementById('st-xlsx')) document.getElementById('st-xlsx').onclick = exportExcelWorkbook;
+    if (document.getElementById('st-pdf')) document.getElementById('st-pdf').onclick = exportPDFReport;
+    if (document.getElementById('st-csv')) document.getElementById('st-csv').onclick = exportCatalogCSV;
+    if (document.getElementById('st-push')) document.getElementById('st-push').onclick = async () => {
+      const r = await c.pushSync(); toast(r.ok ? `Synced to D1 (${r.applied} records)` : (r.error || 'Failed'));
+    };
+    if (document.getElementById('st-d1dl')) document.getElementById('st-d1dl').onclick = () => { window.location.href = '/api/backup'; };
+    const al = document.getElementById('st-audit');
+    if (al) {
+      fetch('/api/audit', { cache: 'no-store' }).then(r => r.json()).then(d => {
+        al.innerHTML = (d.events || []).map(e => `<div class="audit-item"><span><strong>${esc(e.action)}</strong> · ${esc(e.actor)} (${esc(e.entityId)})</span><span class="mono" style="color:var(--ink-3);">${esc((e.ts||'').slice(5,16).replace('T',' '))}</span></div>`).join('') || 'No events yet.';
+      }).catch(() => { al.textContent = 'Could not load audit log.'; });
+    }
+    const ps = document.getElementById('st-pref-save');
+    if (ps) ps.onclick = () => {
+      localStorage.setItem('rjc_prefs_v1', JSON.stringify({ defaultView: document.getElementById('st-def-view').value, beep: document.getElementById('st-beep').checked }));
+      toast('Preferences saved!');
+    };
+    const cc = document.getElementById('st-clear-cache');
+    if (cc) cc.onclick = async () => {
+      if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      location.reload();
+    };
+  };
+  render();
+}
+
 function openBackupModal() {
   const c = window.RJC_CLOUD;
   const isD1 = Boolean(c && c.mode === 'd1');
@@ -3268,6 +3490,11 @@ function setRole(newRole) {
   else renderCurrent();
 }
 function switchView(v) {
+  const protectedViews = ['desk', 'catalog', 'studio', 'scan'];
+  if (protectedViews.includes(v) && role !== 'librarian') {
+    openPinModal();
+    return;
+  }
   activeView = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
@@ -3326,6 +3553,7 @@ document.getElementById('mode-librarian').onclick = () => role === 'librarian' ?
 document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('btn-undo').onclick = doUndo;
 document.getElementById('btn-backup').onclick = openBackupModal;
+document.getElementById('btn-settings').onclick = () => openSettingsModal('security');
 document.getElementById('btn-zen-ui').onclick = () => {
   const on = document.body.classList.toggle('zen-ui');
   document.getElementById('btn-zen-ui').textContent = on ? '◎ Show UI' : '◎ Full View';
@@ -3509,6 +3737,7 @@ window.RJC_CLOUD = {
       if (Array.isArray(d.customRacks) && d.customRacks.length) {
         try { localStorage.setItem('rjc_custom_layout_v1', JSON.stringify(d.customRacks)); } catch {}
       }
+      if (d.settings) this.settings = d.settings;
       if (d.authenticated) {
         if (Array.isArray(d.members) && d.members.length) state.members = d.members;
         if (Array.isArray(d.loans)) state.loans = d.loans;
@@ -3562,7 +3791,7 @@ window.RJC_CLOUD = {
 
 document.getElementById('btn-cloud-status')?.addEventListener('click', () => {
   if (window.RJC_CLOUD.mode === 'd1' && !window.RJC_CLOUD.authenticated) openPinModal();
-  else openBackupModal();
+  else openSettingsModal('security');
 });
 window.addEventListener('online', () => {
   window.RJC_CLOUD.checkHealth().then(() => {

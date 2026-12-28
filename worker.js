@@ -256,6 +256,110 @@ async function handleApi(request, env) {
     return json({ ok: true });
   }
 
+  // Admin-only: update live library policy settings in D1
+  if (path === '/api/settings' && method === 'PUT') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    if (sess.role !== 'admin') return json({ error: 'Admin permission required.' }, 403);
+    const body = await readJson(request);
+    if (!body || typeof body !== 'object') return json({ error: 'Invalid JSON.' }, 400);
+    const clamp = (v, min, max, def) => {
+      const n = Math.round(Number(v));
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def;
+    };
+    const entries = [
+      ['max_books_student', String(clamp(body.max_books_student, 1, 20, 2))],
+      ['max_books_teacher', String(clamp(body.max_books_teacher, 1, 50, 6))],
+      ['loan_days', String(clamp(body.loan_days, 1, 180, 14))],
+      ['block_on_overdue', body.block_on_overdue ? '1' : '0'],
+      ['require_consent_photo', body.require_consent_photo ? '1' : '0'],
+    ];
+    const nowIso = new Date().toISOString();
+    const stmts = entries.map(([k, v]) =>
+      env.DB.prepare(
+        'INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at'
+      ).bind(k, v, nowIso)
+    );
+    stmts.push(
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid,
+        'update_settings',
+        'settings',
+        'default',
+        JSON.stringify(Object.fromEntries(entries))
+      )
+    );
+    await env.DB.batch(stmts);
+    return json({ ok: true, settings: await getSettings(env.DB) });
+  }
+
+  // Admin-only: list staff accounts (never returns password_hash)
+  if (path === '/api/users' && method === 'GET') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    if (sess.role !== 'admin') return json({ error: 'Admin permission required.' }, 403);
+    const { results } = await env.DB.prepare(
+      'SELECT id, username, display_name AS displayName, role, active, created_at AS createdAt FROM users ORDER BY created_at ASC'
+    ).all();
+    return json({ users: results || [] });
+  }
+
+  // Admin-only: create additional librarian/admin staff account
+  if (path === '/api/users' && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    if (sess.role !== 'admin') return json({ error: 'Admin permission required.' }, 403);
+    const body = await readJson(request);
+    const username = String(body?.username || '').trim().toLowerCase();
+    const displayName = String(body?.displayName || username).trim();
+    const role = body?.role === 'admin' ? 'admin' : 'librarian';
+    const password = String(body?.password || '');
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) return json({ error: 'Username must be 3–32 letters/numbers (._- allowed).' }, 400);
+    if (password.length < 8) return json({ error: 'Password must be at least 8 characters.' }, 400);
+    const exists = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind(username).first();
+    if (exists) return json({ error: 'Username already exists.' }, 409);
+    const id = 'U-' + crypto.randomUUID().slice(0, 8);
+    const hash = await hashPassword(password);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO users (id, username, display_name, role, password_hash) VALUES (?, ?, ?, ?, ?)').bind(
+        id, username, displayName, role, hash
+      ),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'create_user', 'user', id, JSON.stringify({ username, role })
+      ),
+    ]);
+    return json({ ok: true, user: { id, username, displayName, role, active: 1 } }, 201);
+  }
+
+  // Admin-only: enable/disable staff account (cannot disable yourself)
+  if (path.startsWith('/api/users/') && method === 'PATCH') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    if (sess.role !== 'admin') return json({ error: 'Admin permission required.' }, 403);
+    const targetId = path.slice('/api/users/'.length).trim();
+    if (!targetId) return json({ error: 'User ID required.' }, 400);
+    if (targetId === sess.uid) return json({ error: 'You cannot disable your own active admin account.' }, 400);
+    const body = await readJson(request);
+    const active = body?.active ? 1 : 0;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET active = ? WHERE id = ?').bind(active, targetId),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, active ? 'enable_user' : 'disable_user', 'user', targetId, '{}'
+      ),
+    ]);
+    return json({ ok: true, id: targetId, active });
+  }
+
+  // Admin-only: recent security & checkout audit log
+  if (path === '/api/audit' && method === 'GET') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    const { results } = await env.DB.prepare(
+      'SELECT id, ts, actor, action, entity_type AS entityType, entity_id AS entityId, detail_json AS detail FROM audit_log ORDER BY id DESC LIMIT 50'
+    ).all();
+    return json({ events: (results || []).map(e => ({ ...e, detail: JSON.parse(e.detail || '{}') })) });
+  }
+
   // Read state: public gets non-sensitive catalog availability & custom racks; librarians get full records
   if (path === '/api/state' && method === 'GET') {
     const sess = await getSession(request, env);
