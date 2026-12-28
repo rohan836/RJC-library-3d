@@ -1,0 +1,12 @@
+# Exclude immutable PDF vault & internal repo files from public Cloudflare deploy
+source_data/
+source_data/**
+*.md
+.git/
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler/
+wrangler.jsonc
+wrangler.toml
+node_modules/
