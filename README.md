@@ -14,9 +14,8 @@ python -m http.server 8765
 
 Then visit:
 
-```text
-http://localhost:8765/rj_chavre_library_3d.html
-```
+- **Live Kiosk & Automation (7,031 Real Books):** `http://localhost:8765/library_kiosk.html` *(Student Find is open; click **Librarian Studio** with default demo PIN `1234` for Desk Issue/Return, Catalog, Drag-and-Drop Shelf Studio, CV Scanner & QR Label Printer)*
+- **Interactive 3D CAD & Splat Map:** `http://localhost:8765/rj_chavre_library_3d.html` *(Synced live with the kiosk via `BroadcastChannel` and URL params `?rack=&row=&book=`)*
 
 ## Features
 
@@ -66,7 +65,9 @@ Other modeled landmarks: glass entrance door & exterior stairwell, red floor run
 
 ## Project Files
 
-- `rj_chavre_library_3d.html` — Complete standalone 3D viewer (HTML, CSS, Three.js scene, procedural Canvas textures, search, routing, CAD Blueprint, Gaussian Splat mode).
+- `library_kiosk.html` — Warm, modern, borderless Student Find + Librarian Automation Kiosk (Issue/Return/Holds/Overdue slips, USB 1D barcode + webcam QR/CV scanning, Drag-and-Drop Dynamic Alphabetical Overflow Shelf Studio, printable QR spine labels, Master Restore Map, offline `IndexedDB` persistence + Undo/Backup, and live sync to the 3D viewer).
+- `catalog_rjc.json` & `catalog_rjc.js` — All **7,031 real books** cleanly extracted in Unicode Marathi/English from the `28-Dec-26` Crystal Reports PDF (207 pages, 0 dropped rows) with canonical categories, anomaly flags, and initial R01–R32 shelf addresses.
+- `rj_chavre_library_3d.html` — Complete standalone 3D viewer (HTML, CSS, Three.js scene, procedural Canvas textures, search, routing, CAD Blueprint, Gaussian Splat mode, live shelf-row highlight bridge).
 - `README.md` — Project overview and usage guide.
 - `LIBRARIES.md` — Runtime dependencies, offline setup options, and optional video-processing tools.
 - `AGENTS.md` — Guidelines for AI coding agents and contributors modifying the 3D scene.

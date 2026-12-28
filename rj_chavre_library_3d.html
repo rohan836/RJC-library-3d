@@ -235,10 +235,13 @@
       <p>32 Numbered Racks · Reading Hall (18 Seats) · Overhead Boards · Interactive Digital Twin</p>
     </div>
   </div>
-  <div class="mode-bar" role="group" aria-label="Render mode">
-    <button class="mode-btn active" data-mode="realistic" id="btn-realistic">Realistic 3D</button>
-    <button class="mode-btn cad" data-mode="cad" id="btn-cad">CAD Blueprint</button>
-    <button class="mode-btn splat" data-mode="splat" id="btn-splat">Gaussian Splat</button>
+  <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
+    <a href="./library_kiosk.html" target="rjc_kiosk" style="padding:8px 14px;border-radius:999px;background:rgba(45,90,76,0.92);color:#FAF6F0;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.01em;border:1px solid rgba(110,231,183,0.35);white-space:nowrap;">← Live Kiosk</a>
+    <div class="mode-bar" role="group" aria-label="Render mode">
+      <button class="mode-btn active" data-mode="realistic" id="btn-realistic">Realistic 3D</button>
+      <button class="mode-btn cad" data-mode="cad" id="btn-cad">CAD Blueprint</button>
+      <button class="mode-btn splat" data-mode="splat" id="btn-splat">Gaussian Splat</button>
+    </div>
   </div>
 </div>
 
@@ -1613,6 +1616,57 @@ function selectRack(num, flyTo = true) {
     const cz = Math.max(0.85, rack.z - 2.65);
     flyCamera([cx, 1.72, cz], [rack.x, 1.28, rack.z]);
   }
+}
+
+// =========================================================================
+// 12B. LIVE KIOSK BRIDGE (BroadcastChannel + URL ?rack=&row=&book=&title=)
+// =========================================================================
+function highlightBookFromKiosk(payload) {
+  const rackNum = Number(payload.rack);
+  const rack = RACK_DATA.find(r => r.num === rackNum);
+  if (!rack) return;
+  selectRack(rackNum, true);
+  // Add glowing golden shelf-row bar at the exact row height (Row 1 top -> Row 8 bottom)
+  const row = Math.max(1, Math.min(8, Number(payload.row) || 1));
+  const rowFrac = 1 - (row - 0.5) / 8;
+  const ry = 0.22 + rowFrac * (rack.h - 0.36);
+  const bar = new THREE.Mesh(
+    new THREE.BoxGeometry(rack.d + 0.14, 0.085, rack.w - 0.04),
+    new THREE.MeshBasicMaterial({ color: '#f59e0b', transparent: true, opacity: 0.90 })
+  );
+  bar.position.set(rack.x + rack.faceX * 0.04, ry, rack.z);
+  gRoute.add(bar);
+
+  const badge = payload.bookNo || payload.bookId || `Rack #${rackNum}`;
+  document.getElementById('detail-badge').textContent = `${badge} · Row ${row}`;
+  if (payload.title) document.getElementById('detail-title').textContent = payload.title;
+  if (payload.author) document.getElementById('detail-mr').textContent = payload.author;
+  const stLine = payload.status ? `Live Status: ${payload.status.toUpperCase()}` : '';
+  const addrLine = payload.addr ? `Address: ${payload.addr}` : `Rack #${rackNum}, Row ${row}`;
+  const noteEl = document.getElementById('detail-note');
+  noteEl.textContent = [addrLine, stLine].filter(Boolean).join(' · ');
+  noteEl.style.display = 'block';
+}
+
+if ('BroadcastChannel' in window) {
+  const rjcBC = new BroadcastChannel('rjc_library_sync');
+  rjcBC.onmessage = (e) => {
+    if (e.data && e.data.type === 'locate_book') {
+      highlightBookFromKiosk(e.data);
+    }
+  };
+}
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.has('rack')) {
+  setTimeout(() => {
+    highlightBookFromKiosk({
+      rack: urlParams.get('rack'),
+      row: urlParams.get('row') || 1,
+      bookNo: urlParams.get('book') || '',
+      title: urlParams.get('title') || '',
+      status: urlParams.get('status') || '',
+    });
+  }, 450);
 }
 
 // =========================================================================
