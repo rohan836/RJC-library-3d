@@ -229,6 +229,33 @@ async function handleApi(request, env) {
     return json({ authenticated: true, user: sess });
   }
 
+  // Secure password change: requires active session + verified CURRENT password
+  if (path === '/api/auth/change-password' && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Sign in required.' }, 401);
+    const body = await readJson(request);
+    const currentPassword = String(body?.currentPassword || '');
+    const newPassword = String(body?.newPassword || '');
+    if (!currentPassword || !newPassword) return json({ error: 'Current and new passwords are required.' }, 400);
+    if (newPassword.length < 8) return json({ error: 'New password must be at least 8 characters.' }, 400);
+    const user = await env.DB.prepare('SELECT id, username, password_hash FROM users WHERE id = ?').bind(sess.uid).first();
+    if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
+      return json({ error: 'Current password is incorrect.' }, 403);
+    }
+    const newHash = await hashPassword(newPassword);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, user.id),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        user.username,
+        'change_password',
+        'user',
+        user.id,
+        '{}'
+      ),
+    ]);
+    return json({ ok: true });
+  }
+
   // Read state: public gets non-sensitive catalog availability & custom racks; librarians get full records
   if (path === '/api/state' && method === 'GET') {
     const sess = await getSession(request, env);

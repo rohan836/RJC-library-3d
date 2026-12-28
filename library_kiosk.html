@@ -116,16 +116,25 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .top-actions { display: flex; align-items: center; gap: 7px; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
   .icon-btn {
-    padding: 8px 13px; border-radius: var(--radius-pill);
+    padding: 7px 12px; border-radius: var(--radius-pill);
     background: rgba(255, 253, 249, 0.82);
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     color: var(--ink-2);
-    font-size: 12.5px; font-weight: 600;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
     box-shadow: var(--shadow-sm);
-    display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 5px;
     transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .mode-pill { white-space: nowrap; }
+  @media (max-width: 1080px) {
+    .topbar { padding: 8px 12px; gap: 8px; }
+    .brand { padding: 4px 10px 4px 5px; }
+    .brand-name { font-size: 13px; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; white-space: nowrap; }
+    .mode-pill { padding: 6px 11px; font-size: 11.5px; }
+    .icon-btn { padding: 6px 9px; font-size: 11px; }
   }
   .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); color: var(--ink); }
   .icon-btn.primary { background: var(--sage); color: #FFFDF9; box-shadow: 0 6px 18px rgba(45, 90, 76, 0.22); }
@@ -1422,7 +1431,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229b' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229c' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3024,52 +3033,96 @@ function downloadFile(name, content, type = 'application/json') {
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 function openBackupModal() {
+  const c = window.RJC_CLOUD;
+  const isD1 = Boolean(c && c.mode === 'd1');
+  const isCloudAdmin = Boolean(isD1 && c.authenticated);
+  const desc = isD1
+    ? (isCloudAdmin
+      ? 'Live data is saved automatically in Cloudflare D1. Use these options to download spreadsheet/PDF/JSON archive snapshots or update your admin password.'
+      : 'Live catalog is served from Cloudflare D1. Exports below are read-only; sign in as Cloud Admin for restore, cloud snapshots, and password settings.')
+    : 'Running in offline local mode (IndexedDB). Download a snapshot anytime to keep on USB / Google Drive.';
+
   openModal(`
-    <h3>Backup, Restore &amp; Export</h3>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">All changes save automatically in offline IndexedDB. Download a snapshot anytime to keep on USB / Google Drive.</p>
+    <h3>Backup, Restore &amp; Security</h3>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">${desc}</p>
     <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px;">
       <button class="btn-main" id="bk-xlsx" style="justify-content:center;">↓ Export Excel Workbook (.xlsx — 3 Sheets)</button>
       <button class="btn-soft sage" id="bk-pdf" style="justify-content:center;">⎙ Print / Save Formatted PDF Report (A4)</button>
       <button class="btn-soft" id="bk-csv" style="justify-content:center;">↓ Export CSV (UTF-8 Marathi + L#·R##·S#·P##)</button>
-      <button class="btn-soft" id="bk-json" style="justify-content:center;">↓ Download Full Kiosk Backup (.json)</button>
-      <label class="btn-soft" style="justify-content:center;cursor:pointer;">↑ Restore From Backup (.json)<input type="file" id="bk-restore" accept=".json" style="display:none;" /></label>
-      ${window.RJC_CLOUD?.mode === 'd1' ? `
-        <button class="btn-soft sage" id="bk-cloud-push" style="justify-content:center;">☁ Push Local Data → Cloudflare D1</button>
-        <button class="btn-soft" id="bk-cloud-dl" style="justify-content:center;">☁ Download D1 Cloud Snapshot (.json)</button>
-        ${window.RJC_CLOUD.authenticated ? `<button class="btn-soft" id="bk-logout" style="justify-content:center;color:var(--terra);">Sign Out of Cloud Admin</button>` : ''}
-      ` : ''}
-      <div class="field" style="margin-top:8px;"><label>Change Offline Demo PIN</label><input id="bk-pin" value="${esc(state.pin)}" maxlength="8" /></div>
+      <button class="btn-soft" id="bk-json" style="justify-content:center;">↓ Download Browser Snapshot (.json)</button>
+      ${isD1 ? (isCloudAdmin ? `
+        <button class="btn-soft sage" id="bk-cloud-push" style="justify-content:center;">☁ Push Browser State → Cloudflare D1</button>
+        <button class="btn-soft" id="bk-cloud-dl" style="justify-content:center;">☁ Download Live D1 Cloud Backup (.json)</button>
+        <label class="btn-soft" style="justify-content:center;cursor:pointer;">↑ Restore From Backup (.json)<input type="file" id="bk-restore" accept=".json" style="display:none;" /></label>
+        <div style="margin-top:8px;padding:12px;border-radius:14px;background:var(--surface-soft);display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ink);">Change Cloud Admin Password</div>
+          <input id="pw-cur" type="password" placeholder="Current password (required)" autocomplete="current-password" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);" />
+          <input id="pw-new" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);" />
+          <input id="pw-cf" type="password" placeholder="Confirm new password" autocomplete="new-password" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);" />
+          <button class="btn-main" id="m-save-pw" style="justify-content:center;">Update Cloud Password</button>
+        </div>
+        <button class="btn-soft" id="bk-logout" style="justify-content:center;color:var(--terra);">Sign Out of Cloud Admin</button>
+      ` : `
+        <button class="btn-soft sage" id="bk-signin" style="justify-content:center;">🔒 Sign In as Cloud Admin for Restore &amp; Password</button>
+      `) : `
+        <label class="btn-soft" style="justify-content:center;cursor:pointer;">↑ Restore From Backup (.json)<input type="file" id="bk-restore" accept=".json" style="display:none;" /></label>
+        <div style="margin-top:8px;padding:12px;border-radius:14px;background:var(--surface-soft);display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ink);">Change Offline Local PIN</div>
+          <input id="bk-pin-old" type="password" inputmode="numeric" placeholder="Current PIN (required)" maxlength="8" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);" />
+          <input id="bk-pin" type="password" inputmode="numeric" placeholder="New PIN (min 4 characters)" maxlength="8" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);" />
+          <button class="btn-main" id="m-save-pin" style="justify-content:center;">Update Offline PIN</button>
+        </div>
+      `}
     </div>
-    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button><button class="btn-main" id="m-save-pin">Save PIN</button></div>
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
   document.getElementById('bk-xlsx').onclick = exportExcelWorkbook;
   document.getElementById('bk-pdf').onclick = exportPDFReport;
   document.getElementById('bk-json').onclick = () => downloadFile(`rjc_library_backup_${daysFromNow(0)}.json`, JSON.stringify(state, null, 2));
   document.getElementById('bk-csv').onclick = exportCatalogCSV;
+
+  const si = document.getElementById('bk-signin');
+  if (si) si.onclick = () => { closeModal(); openPinModal(); };
   const cp = document.getElementById('bk-cloud-push');
   if (cp) cp.onclick = async () => {
-    if (!window.RJC_CLOUD.authenticated) { closeModal(); openPinModal(); return; }
-    const r = await window.RJC_CLOUD.pushSync();
+    const r = await c.pushSync();
     toast(r.ok ? `Synced to Cloudflare D1 (${r.applied} records)` : (r.error || 'Sync failed'));
   };
   const cd = document.getElementById('bk-cloud-dl');
-  if (cd) cd.onclick = () => {
-    if (!window.RJC_CLOUD.authenticated) { closeModal(); openPinModal(); return; }
-    window.location.href = '/api/backup';
-  };
+  if (cd) cd.onclick = () => { window.location.href = '/api/backup'; };
   const lo = document.getElementById('bk-logout');
   if (lo) lo.onclick = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    window.RJC_CLOUD.authenticated = false; window.RJC_CLOUD.user = null; window.RJC_CLOUD.updatePill();
+    c.authenticated = false; c.user = null; c.updatePill();
     closeModal(); setRole('student'); toast('Signed out of Cloud Admin');
   };
-  document.getElementById('m-save-pin').onclick = () => {
-    const p = document.getElementById('bk-pin').value.trim();
-    if (p.length >= 4) { state.pin = p; persist(); toast('PIN updated'); closeModal(); }
-    else toast('PIN must be at least 4 characters');
+  const spw = document.getElementById('m-save-pw');
+  if (spw) spw.onclick = async () => {
+    const cur = document.getElementById('pw-cur').value;
+    const nw = document.getElementById('pw-new').value;
+    const cf = document.getElementById('pw-cf').value;
+    if (!cur || !nw) return toast('Enter current and new password');
+    if (nw.length < 8) return toast('New password must be at least 8 characters');
+    if (nw !== cf) return toast('New passwords do not match');
+    const res = await fetch('/api/auth/change-password', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ currentPassword: cur, newPassword: nw })
+    });
+    const d = await res.json();
+    if (!res.ok) { beep(false); return toast(d.error || 'Password update failed'); }
+    beep(true); closeModal(); toast('Cloud Admin password updated securely!');
   };
-  document.getElementById('bk-restore').onchange = e => {
+  const spin = document.getElementById('m-save-pin');
+  if (spin) spin.onclick = () => {
+    const oldP = document.getElementById('bk-pin-old').value;
+    const newP = document.getElementById('bk-pin').value.trim();
+    if (oldP !== state.pin) { beep(false); return toast('Current PIN is incorrect'); }
+    if (newP.length < 4) return toast('New PIN must be at least 4 characters');
+    state.pin = newP; persist(); beep(true); toast('Offline PIN updated'); closeModal();
+  };
+  const br = document.getElementById('bk-restore');
+  if (br) br.onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const fr = new FileReader();
     fr.onload = () => {
