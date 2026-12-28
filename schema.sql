@@ -98,3 +98,15 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_log(ts DESC);
+
+CREATE TABLE IF NOT EXISTS book_notes (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  author_role TEXT NOT NULL DEFAULT 'student' CHECK (author_role IN ('student', 'librarian', 'admin')),
+  note_type TEXT NOT NULL DEFAULT 'comment' CHECK (note_type IN ('comment', 'missing', 'damaged', 'request')),
+  note_text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_notes_book ON book_notes(book_id, created_at DESC);

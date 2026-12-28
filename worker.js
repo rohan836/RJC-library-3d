@@ -360,6 +360,60 @@ async function handleApi(request, env) {
     return json({ events: (results || []).map(e => ({ ...e, detail: JSON.parse(e.detail || '{}') })) });
   }
 
+  // Book notes / comments / missing & damaged issue reports
+  if (path === '/api/notes' && method === 'GET') {
+    const bookId = (url.searchParams.get('bookId') || '').trim();
+    if (bookId) {
+      const { results } = await env.DB.prepare(
+        'SELECT id, book_id AS bookId, author_name AS authorName, author_role AS authorRole, note_type AS noteType, note_text AS noteText, created_at AS createdAt FROM book_notes WHERE book_id = ? ORDER BY created_at DESC LIMIT 50'
+      ).bind(bookId).all();
+      return json({ notes: results || [] });
+    }
+    const { results } = await env.DB.prepare(
+      'SELECT book_id AS bookId, COUNT(*) AS cnt FROM book_notes GROUP BY book_id'
+    ).all();
+    const counts = {};
+    for (const r of results || []) counts[r.bookId] = r.cnt;
+    return json({ counts });
+  }
+
+  if (path === '/api/notes' && method === 'POST') {
+    const sess = await getSession(request, env);
+    const body = await readJson(request);
+    const bookId = String(body?.bookId || '').trim();
+    const noteText = String(body?.noteText || '').trim().slice(0, 320);
+    const allowedTypes = ['comment', 'missing', 'damaged', 'request'];
+    const noteType = allowedTypes.includes(body?.noteType) ? body.noteType : 'comment';
+    const authorName = sess ? (sess.name || 'Librarian') : String(body?.authorName || 'Student').trim().slice(0, 48);
+    if (!bookId || noteText.length < 2) return json({ error: 'Book ID and note text (min 2 chars) required.' }, 400);
+    const id = 'N-' + crypto.randomUUID().slice(0, 10);
+    const role = sess ? sess.role : 'student';
+    const createdAt = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare(
+        'INSERT INTO book_notes (id, book_id, author_name, author_role, note_type, note_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, bookId, authorName || 'Student', role, noteType, noteText, createdAt),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        authorName || 'Student', `note_${noteType}`, 'book', bookId, JSON.stringify({ id, preview: noteText.slice(0, 60) })
+      ),
+    ]);
+    return json({ ok: true, note: { id, bookId, authorName: authorName || 'Student', authorRole: role, noteType, noteText, createdAt } }, 201);
+  }
+
+  if (path.startsWith('/api/notes/') && method === 'DELETE') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const noteId = path.slice('/api/notes/'.length).trim();
+    if (!noteId) return json({ error: 'Note ID required.' }, 400);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM book_notes WHERE id = ?').bind(noteId),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'delete_note', 'note', noteId, '{}'
+      ),
+    ]);
+    return json({ ok: true });
+  }
+
   // Read state: public gets non-sensitive catalog availability & custom racks; librarians get full records
   if (path === '/api/state' && method === 'GET') {
     const sess = await getSession(request, env);
