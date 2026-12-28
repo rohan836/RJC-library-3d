@@ -1,0 +1,81 @@
+# Automated Integrity Check & Live Production Smoke Test
+# Runs on every push/PR to main:
+#  1. Verifies immutable source_data/ PDF SHA-256, JSON/JSONC validity, JS syntax (node --check), and vendor/PWA assets.
+#  2. On pushes to main, waits briefly for Cloudflare auto-deploy and smoke-tests key routes, D1 health, auth 401 guards, and vault 404 locks.
+
+name: Verify & Live Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run scripts/verify.py
+        run: python scripts/verify.py
+
+  smoke-test:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Cloudflare auto-deploy
+        run: sleep 35
+      - name: Smoke test live endpoints & security locks
+        run: |
+          python3 - <<'PY'
+          import json, sys, urllib.request, urllib.error
+
+          BASE = "https://rjc-library-3d.colossas895.workers.dev"
+          checks = [
+              ("/", 200),
+              ("/library_kiosk.html", 200),
+              ("/rj_chavre_library_3d.html?embed=1", 200),
+              ("/catalog_rjc.js", 200),
+              ("/rjc_logo.png", 200),
+              ("/api/health", 200),
+              ("/api/notes", 200),
+              ("/api/users", 401),
+              ("/api/audit", 401),
+              ("/api/backup", 401),
+              ("/source_data/RJC_Library_Catalog_Original_2026-12-28.pdf", 404),
+              ("/worker.js", 404),
+              ("/schema.sql", 404),
+          ]
+          fails = []
+          for path, expected in checks:
+              try:
+                  req = urllib.request.Request(BASE + path, headers={"User-Agent": "RJC-CI-Smoke/1.0"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      code = resp.status
+                      body = resp.read().decode("utf-8", "ignore") if path == "/api/health" else ""
+              except urllib.error.HTTPError as e:
+                  code = e.code
+                  body = ""
+              except Exception as exc:
+                  fails.append(f"{path}: ERROR {exc}")
+                  continue
+              ok = code == expected
+              if path == "/api/health" and ok:
+                  d = json.loads(body)
+                  ok = bool(d.get("ok") and d.get("mode") == "d1" and d.get("db"))
+              print(f"[{'OK' if ok else 'FAIL'}] {path} -> HTTP {code} (expected {expected})")
+              if not ok:
+                  fails.append(f"{path}: got {code}, expected {expected}")
+          if fails:
+              print("SMOKE TEST FAILED:", fails)
+              sys.exit(1)
+          print("ALL LIVE SMOKE CHECKS PASSED.")
+          PY
