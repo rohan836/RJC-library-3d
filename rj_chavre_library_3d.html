@@ -345,7 +345,7 @@
   </div>
 </div>
 
-<div id="walk-hint">WASD / ↑↓←→ Move · Z/C Turn · Q/E Up-Down · Shift Fast · Drag Look · Esc Orbit</div>
+<div id="walk-hint">WASD Move · ↑↓←→ Look / Tilt · Q/E Up-Down · Shift Fast · Pad Look · Esc Orbit</div>
 
 <div id="legend-pill">
   <div><span class="dot" style="background:#9c4e3e"></span>Red Runner Path</div>
@@ -2402,18 +2402,23 @@ function animate() {
     if (u >= 1) flyState = null;
   }
   const sprint = (walkKeys.ShiftLeft || walkKeys.ShiftRight) ? 2.2 : 1.0;
-  const moveF = (walkKeys.KeyW || walkKeys.ArrowUp ? 1 : 0) - (walkKeys.KeyS || walkKeys.ArrowDown ? 1 : 0);
-  const moveR = (walkKeys.KeyD || walkKeys.ArrowRight ? 1 : 0) - (walkKeys.KeyA || walkKeys.ArrowLeft ? 1 : 0);
+  // Left side (WASD) = Move position · Right side (Arrow Keys) = Look / Turn / Tilt in 3D space (like trackpad)
+  const moveF = (walkKeys.KeyW ? 1 : 0) - (walkKeys.KeyS ? 1 : 0);
+  const moveR = (walkKeys.KeyD ? 1 : 0) - (walkKeys.KeyA ? 1 : 0);
   const moveU = (walkKeys.KeyE || walkKeys.PageUp ? 1 : 0) - (walkKeys.KeyQ || walkKeys.PageDown ? 1 : 0);
+  const lookX = (walkKeys.ArrowRight ? 1 : 0) - (walkKeys.ArrowLeft ? 1 : 0);
+  const lookY = (walkKeys.ArrowUp ? 1 : 0) - (walkKeys.ArrowDown ? 1 : 0);
   const turn  = (walkKeys.KeyZ ? 1 : 0) - (walkKeys.KeyC ? 1 : 0);
 
-  if (moveF || moveR || moveU || turn) {
+  if (moveF || moveR || moveU || lookX || lookY || turn) {
     flyState = null; // User always takes instant manual control!
   }
 
   if (walkMode) {
     const spd = 3.2 * sprint * dt;
-    if (turn) yaw += turn * 1.9 * dt;
+    const lookSpd = (walkKeys.ShiftLeft || walkKeys.ShiftRight ? 2.2 : 1.5) * dt;
+    if (lookX || turn) yaw += (turn - lookX) * lookSpd;
+    if (lookY) pitch = Math.max(-1.2, Math.min(1.2, pitch + lookY * lookSpd));
     const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     if (moveF) camera.position.addScaledVector(fwd, moveF * spd);
@@ -2422,7 +2427,11 @@ function animate() {
     resolveCollisions(camera.position, 0.24);
     camera.lookAt(camera.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch))));
   } else {
-    // Universal video-game WASD + Arrow keys even in Orbit mode!
+    const isInside = camera.position.x > 0 && camera.position.x < ROOM_W && camera.position.z > 0 && camera.position.z < ROOM_L && camera.position.y < ROOM_H;
+    // Allow looking upward at ceiling/boards inside the room, while keeping outside Overview above the floor
+    controls.maxPolarAngle = isInside ? Math.PI * 0.92 : Math.PI * 0.495;
+
+    // Left hand (WASD + Q/E) = Video-game movement in Orbit mode
     if (moveF || moveR || moveU) {
       const spd = 4.6 * sprint * dt;
       const fwd = new THREE.Vector3();
@@ -2440,11 +2449,35 @@ function animate() {
       camera.position.z = Math.max(-14, Math.min(ROOM_L + 14, camera.position.z));
       camera.position.y = Math.max(0.45, Math.min(26, camera.position.y));
     }
-    if (turn) {
-      const off = camera.position.clone().sub(controls.target);
-      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), -turn * 1.6 * dt);
-      camera.position.copy(controls.target).add(off);
+
+    // Right hand (Arrow keys) = Free 3D look/tilt inside the room, or trackpad-style orbit outside
+    if (lookX || lookY || turn) {
+      const lookSpd = (walkKeys.ShiftLeft || walkKeys.ShiftRight ? 2.1 : 1.45) * dt;
+      if (isInside) {
+        // Rotate camera head/target around camera position (turn left/right, tilt up/down cleanly without hitting walls)
+        const dir = controls.target.clone().sub(camera.position);
+        const dist = Math.max(0.5, dir.length());
+        let curYaw = Math.atan2(-dir.x, -dir.z);
+        let curPitch = Math.asin(Math.max(-0.98, Math.min(0.98, dir.y / dist)));
+        curYaw += (turn - lookX) * lookSpd;
+        curPitch = Math.max(-1.2, Math.min(1.2, curPitch + lookY * lookSpd));
+        dir.set(
+          -Math.sin(curYaw) * Math.cos(curPitch),
+           Math.sin(curPitch),
+          -Math.cos(curYaw) * Math.cos(curPitch)
+        ).multiplyScalar(dist);
+        controls.target.copy(camera.position).add(dir);
+      } else {
+        // Outside Overview/Top Plan: mirror trackpad OrbitControls rotation around target
+        const off = camera.position.clone().sub(controls.target);
+        const sph = new THREE.Spherical().setFromVector3(off);
+        sph.theta += (turn - lookX) * lookSpd;
+        sph.phi = Math.max(0.08, Math.min(Math.PI * 0.495, sph.phi - lookY * lookSpd));
+        off.setFromSpherical(sph);
+        camera.position.copy(controls.target).add(off);
+      }
     }
+
     controls.update();
     // Inside the room height, keep Orbit camera from accidentally stopping inside a steel rack box!
     if (camera.position.y < 2.25 && camera.position.x > 0 && camera.position.x < ROOM_W && camera.position.z > 0 && camera.position.z < ROOM_L) {
