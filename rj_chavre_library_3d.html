@@ -1804,7 +1804,7 @@ function makeBackQRTex(bk, accentHex) {
   ctx.fillStyle = '#FFFDF9'; ctx.beginPath(); ctx.roundRect(46, 56, 420, 608, 26); ctx.fill();
   ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('SMART LIBRARY QR PASS', 256, 114);
-  const qrPayload = `RJC|${bk.bookId||bk.id||'NA'}|${bk.bookNo||bk.no||'NA'}|R${String(bk.rack||bk.r).padStart(2,'0')}-S${bk.row||bk.rw}-P${bk.pos||bk.ps||1}`;
+  const qrPayload = bk.qrAlias || `RJC|${bk.bookId||bk.id||'NA'}`;
   if (typeof window.qrcode === 'function') {
     try {
       const qr = window.qrcode(0, 'M'); qr.addData(qrPayload); qr.make();
@@ -1820,12 +1820,12 @@ function makeBackQRTex(bk, accentHex) {
     ctx.fillStyle = '#231F1B'; ctx.font = 'bold 28px "JetBrains Mono", monospace';
     ctx.fillText(bk.bookNo || bk.no || 'QR', 256, 300);
   }
-  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 24px "JetBrains Mono", monospace';
-  ctx.fillText(qrPayload, 256, 492, 380);
-  ctx.fillStyle = '#574F46'; ctx.font = '600 21px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Put Back: Rack #${bk.rack||bk.r} · Row ${bk.row||bk.rw} · Pos ${bk.pos||bk.ps||1}`, 256, 548);
-  ctx.fillStyle = '#83786C'; ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Scan with PC Webcam to Borrow, Return or Audit', 256, 598);
+  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 28px "JetBrains Mono", monospace';
+  ctx.fillText(`${bk.bookNo||bk.no||''}  ·  ${qrPayload}`, 256, 488, 400);
+  ctx.fillStyle = '#574F46'; ctx.font = '600 20px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Permanent ID — edit title/shelf without re-printing`, 256, 540, 400);
+  ctx.fillStyle = '#2D5A4C'; ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Current Home: Rack #${bk.rack||bk.r} · Row ${bk.row||bk.rw} · Pos ${bk.pos||bk.ps||1}`, 256, 594);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 

@@ -525,6 +525,28 @@
   }
   .toast.show { transform: translateY(0); opacity: 1; }
 
+  /* Shelf & Rack Printable Sticker Variants */
+  .shelf-strip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-top: 14px; }
+  .shelf-strip {
+    background: var(--surface-soft); border-radius: 14px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: inset 4px 0 0 var(--sage);
+  }
+  .shelf-strip .st-main { flex: 1; min-width: 0; }
+  .shelf-strip .st-code { font-size: 15px; font-weight: 800; color: var(--sage); letter-spacing: 0.01em; }
+  .shelf-strip .st-range { font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+  .shelf-strip .st-sub { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+  .rack-plate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+  .rack-plate {
+    background: var(--surface); border-radius: 18px; padding: 16px;
+    box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px;
+    border-top: 6px solid var(--sage);
+  }
+  .rack-plate.line-plate { border-top-color: var(--terra); background: var(--terra-soft); }
+  .rp-code { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.05; }
+  .rp-title { font-size: 13px; font-weight: 700; color: var(--sage); margin-top: 3px; }
+  .rp-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+
   /* Print Stylesheet (A4 QR Labels, Slips, Restore Map) */
   @media print {
     .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
@@ -532,8 +554,10 @@
     .view { display: none !important; }
     .view.active { display: block !important; }
     .label-sheet { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
-    .qr-card { box-shadow: none !important; border: 0.5px solid #CCC !important; break-inside: avoid; }
-    .panel { box-shadow: none !important; padding: 8px !important; }
+    .shelf-strip-grid { grid-template-columns: 1fr !important; gap: 6px !important; }
+    .rack-plate-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+    .qr-card, .shelf-strip, .rack-plate { box-shadow: none !important; border: 0.8px dashed #888 !important; break-inside: avoid; background: #FFF !important; }
+    .panel { box-shadow: none !important; padding: 4px !important; }
   }
 </style>
 </head>
@@ -793,19 +817,23 @@
       <div class="panel" style="margin-top:20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;" class="no-print">
           <div>
-            <h3 style="font-size:16px;font-weight:800;">Smart QR Label Generator</h3>
-            <p style="font-size:12.5px;color:var(--ink-2);margin-top:2px;">Encodes <span class="mono">RJC|ID|BookNo|Rack-Row-Pos</span> — prints crisp title, author &amp; shelf badge so manual flashcards are retired forever.</p>
+            <h3 style="font-size:16px;font-weight:800;">Printable QR Sticker Studio (A4 Ready)</h3>
+            <p style="font-size:12.5px;color:var(--ink-2);margin-top:2px;"><strong>Permanent QR (<span class="mono">RJC|ID</span>):</strong> rename or move any book in the database without ever re-printing stickers. Book Name, Code &amp; <span class="mono">L#·R##·S#·P##</span> stay readable beside the QR.</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button class="chip active" data-qr-kind="books" style="padding:7px 13px;font-size:12px;">Book QR Stickers</button>
+            <button class="chip" data-qr-kind="shelves" style="padding:7px 13px;font-size:12px;">Shelf Edge Strips</button>
+            <button class="chip" data-qr-kind="racks" style="padding:7px 13px;font-size:12px;">Line &amp; Rack Signs</button>
             <select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;"></select>
             <select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;">
-              <option value="1">Row 1</option><option value="2">Row 2</option><option value="3">Row 3</option><option value="4">Row 4</option>
-              <option value="5">Row 5</option><option value="6">Row 6</option><option value="7">Row 7</option><option value="8">Row 8</option>
-              <option value="0">Whole Rack (first 48)</option>
+              <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
+              <option value="5">Row 5 (S5)</option><option value="6">Row 6 (S6)</option><option value="7">Row 7 (S7)</option><option value="8">Row 8 (S8 Bottom)</option>
+              <option value="0">All Rows of Rack</option>
+              <option value="-1">All 32 Racks</option>
             </select>
           </div>
         </div>
-        <div class="label-sheet" id="qr-sheet"></div>
+        <div id="qr-sheet" class="label-sheet"></div>
       </div>
     </section>
   </main>
@@ -829,9 +857,10 @@
 
 <!-- Offline-capable catalog seed (7,031 real books decoded from 28-Dec-26 PDF) -->
 <script src="./catalog_rjc.js"></script>
-<!-- Optional QR generator + cross-browser jsQR webcam CV fallback -->
+<!-- Optional QR generator + cross-browser jsQR webcam CV fallback + SheetJS Excel (.xlsx) export -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 
 <script>
 (() => {
@@ -1027,8 +1056,20 @@ function alphaCompare(aStr, bStr) {
   if (aEn !== bEn) return aEn ? -1 : 1;
   return aEn ? enCollator.compare(a, b) : marathiCollator.compare(a, b);
 }
+// Exact 6 physical Rack Lines matching R. J. Chavre's room walkthrough videos!
+const LINES = [
+  { code: 'L1', name: 'Line 1 · Aisle 1 Right Wall', racks: [11,12,13,14,15,16], desc: 'Right side entering glass door' },
+  { code: 'L2', name: 'Line 2 · Aisle 1 Left Row',   racks: [17,18,19,20,21,22], desc: 'Left side entering glass door' },
+  { code: 'L3', name: 'Line 3 · Aisle 2',            racks: [6,7,8,9,10],        desc: 'Center-right stack line' },
+  { code: 'L4', name: 'Line 4 · Aisle 3',            racks: [1,2,3,4,5],         desc: 'Center stack line' },
+  { code: 'L5', name: 'Line 5 · Aisle 4',            racks: [23,24,25,26,27],    desc: 'Near Reading Hall partition' },
+  { code: 'L6', name: 'Line 6 · Reading Hall Wall',  racks: [28,29,30,31,32],    desc: 'Inside Reading Hall behind chairs' },
+];
+const LINE_BY_RACK = {};
+for (const ln of LINES) for (const rn of ln.racks) LINE_BY_RACK[rn] = ln;
+function lineOf(rackNum) { return (LINE_BY_RACK[rackNum] || LINES[0]).code; }
 function fmtAddr(b) {
-  return `R${String(b.r).padStart(2,'0')} · Row ${b.rw} · P${String(b.ps).padStart(3,'0')} · ${b.b}`;
+  return `${lineOf(b.r)} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps).padStart(3,'0')} · ${b.b}`;
 }
 function activeLoanFor(bookId) {
   return state.loans.find(l => l.bookId === bookId && !l.returnedAt) || null;
@@ -1142,6 +1183,7 @@ function locateIn3D(b, switchToMap = true) {
     cat: b.c,
     bookId: b.id,
     bookNo: b.no,
+    qrAlias: b.qrAlias || '',
     title: b.t,
     author: b.a,
     status: statusOf(b),
@@ -1309,10 +1351,10 @@ function renderDeskKPIs() {
 function lookupDeskQuery(raw) {
   const q = raw.trim();
   if (!q) return;
-  // Support Smart QR payload format RJC|ID|BookNo|...
+  // Support permanent opaque QR (`RJC|<id>`) + legacy multi-field `RJC|<id>|...` + optional custom qrAlias!
   if (q.startsWith('RJC|')) {
-    const parts = q.split('|');
-    const byId = bookById.get(parts[1]);
+    const token = q.split('|')[1];
+    const byId = bookById.get(token) || books.find(x => (x.qrAlias || '') === q || (x.qrAlias || '') === token);
     if (byId) { deskSelectedBookId = byId.id; renderDeskHydrated(); beep(true); return; }
   }
   const byExactId = bookById.get(q.toUpperCase());
@@ -1736,42 +1778,151 @@ function renderInsights() {
   </div>`;
 }
 
+let qrKind = 'books'; // 'books' | 'shelves' | 'racks'
+function makeQrSvg(payload) {
+  if (typeof window.qrcode === 'function') {
+    try {
+      const qr = window.qrcode(0, 'M'); qr.addData(payload); qr.make();
+      return qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
+    } catch (_) {}
+  }
+  return `<div class="mono" style="font-size:8px;text-align:center;color:#231F1B;line-height:1.15;">QR<br>${esc(payload.slice(0,12))}</div>`;
+}
+
 function renderQRSheet() {
   const rn = Number(document.getElementById('qr-rack-pick').value || selectedRack);
   const rw = Number(document.getElementById('qr-row-pick').value || 1);
-  const list = books.filter(b => b.r === rn && (rw === 0 || b.rw === rw)).slice(0, 48);
   const sheet = document.getElementById('qr-sheet');
+
+  if (qrKind === 'shelves') {
+    sheet.className = 'shelf-strip-grid';
+    const targetRacks = rw === -1 ? RACKS : [RACK_BY_NUM[rn]].filter(Boolean);
+    const cards = [];
+    for (const r of targetRacks) {
+      const lc = lineOf(r.n);
+      for (let s = 1; s <= 8; s++) {
+        if (rw > 0 && rw !== s) continue;
+        const rwi = books.filter(b => b.r === r.n && b.rw === s).sort((a, b) => a.ps - b.ps);
+        const letters = [...new Set(rwi.map(x => x.b))].join(' → ') || 'Empty';
+        const firstNo = rwi.length ? (rwi[0].no || rwi[0].id) : '—';
+        const lastNo = rwi.length ? (rwi[rwi.length - 1].no || rwi[rwi.length - 1].id) : '—';
+        const payload = `RJC-SHELF|${lc}|R${String(r.n).padStart(2,'0')}|S${s}`;
+        cards.push(`<div class="shelf-strip">
+          <div class="qr-box">${makeQrSvg(payload)}</div>
+          <div class="st-main">
+            <div class="st-code mono">${lc} · R${String(r.n).padStart(2,'0')} · S${s} <span style="font-size:11px;font-weight:600;color:var(--ink-3);">(${esc(r.en)})</span></div>
+            <div class="st-range">Letters: ${esc(letters)}</div>
+            <div class="st-sub">${rwi.length} books · ${esc(firstNo)} → ${esc(lastNo)} · Scan to lock Shelf Audit</div>
+          </div>
+        </div>`);
+      }
+    }
+    sheet.innerHTML = cards.join('');
+    return;
+  }
+
+  if (qrKind === 'racks') {
+    sheet.className = 'rack-plate-grid';
+    const lineCards = LINES.map(ln => `<div class="rack-plate line-plate">
+      <div class="qr-box">${makeQrSvg(`RJC-LINE|${ln.code}|R${ln.racks[0]}-${ln.racks[ln.racks.length-1]}`)}</div>
+      <div>
+        <div class="rp-code mono">${ln.code}</div>
+        <div class="rp-title" style="color:var(--terra);">${esc(ln.name)}</div>
+        <div class="rp-sub">Racks #${ln.racks[0]}–#${ln.racks[ln.racks.length-1]} · ${esc(ln.desc)}</div>
+      </div>
+    </div>`);
+    const rackCards = (rw === -1 ? RACKS : RACKS.filter(r => LINE_BY_RACK[r.n].code === LINE_BY_RACK[rn].code)).map(r => {
+      const lc = lineOf(r.n);
+      const cnt = books.filter(b => b.r === r.n).length;
+      return `<div class="rack-plate">
+        <div class="qr-box">${makeQrSvg(`RJC-RACK|${lc}|R${String(r.n).padStart(2,'0')}`)}</div>
+        <div>
+          <div class="rp-code mono">${lc} · R${String(r.n).padStart(2,'0')}</div>
+          <div class="rp-title">${esc(r.en)}</div>
+          <div class="rp-sub">${esc(r.mr)} · ${cnt} books · S1–S8</div>
+        </div>
+      </div>`;
+    });
+    sheet.innerHTML = lineCards.concat(rackCards).join('');
+    return;
+  }
+
+  sheet.className = 'label-sheet';
+  const list = rw === -1 ? books.slice(0, 60) : books.filter(b => b.r === rn && (rw === 0 || b.rw === rw)).slice(0, 120);
   if (!list.length) { sheet.innerHTML = `<p style="color:var(--ink-3);font-size:13px;">No books placed on Rack #${rn}, Row ${rw}.</p>`; return; }
   sheet.innerHTML = list.map(b => {
-    const payload = `RJC|${b.id}|${b.no || 'NA'}|R${String(b.r).padStart(2,'0')}-S${b.rw}-P${b.ps}`;
-    let qrMarkup = `<div class="mono" style="font-size:8px;text-align:center;color:#231F1B;line-height:1.15;">QR<br>${esc(b.no||b.id)}</div>`;
-    if (typeof window.qrcode === 'function') {
-      try {
-        const qr = window.qrcode(0, 'M'); qr.addData(payload); qr.make();
-        qrMarkup = qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
-      } catch (_) {}
-    }
+    const lc = lineOf(b.r);
+    // Permanent opaque QR ID — NEVER breaks when title, author, Book No or shelf changes!
+    const payload = b.qrAlias || `RJC|${b.id}`;
     return `<div class="qr-card">
-      <div class="qr-box">${qrMarkup}</div>
+      <div class="qr-box">${makeQrSvg(payload)}</div>
       <div class="qr-meta">
-        <div class="q-no mono">${esc(b.no || b.id)}</div>
-        <div class="q-ti">${esc(b.t)}</div>
-        <div class="q-ad">R${String(b.r).padStart(2,'0')} · Row ${b.rw} · ${esc(b.b)}</div>
+        <div class="q-no mono">${esc(b.no || b.id)} <span style="opacity:.6;font-size:9.5px;">· ${esc(b.id)}</span></div>
+        <div class="q-ti" title="${esc(b.t)}">${esc(b.t)}</div>
+        <div class="q-ad">${esc(b.a || '—')}</div>
+        <div class="q-ad mono" style="color:var(--sage);">${lc} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps).padStart(2,'0')} · ${esc(b.b)}</div>
       </div>
     </div>`;
   }).join('');
 }
 
+function openRelinkQRModal(qrCode) {
+  openModal(`
+    <h3>Re-link Mismatched QR Sticker</h3>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Sticker code <strong class="mono">${esc(qrCode)}</strong> can be permanently re-assigned to a different book in the database — zero re-printing or peeling stickers needed!</p>
+    <div class="field" style="margin-top:14px;"><label>Target Book No or Title</label><input id="rl-q" placeholder="Type Book No (e.g. JC8585) or Title…" autofocus /></div>
+    <div id="rl-res" class="list-stack" style="max-height:200px;overflow-y:auto;"></div>
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  const run = () => {
+    const q = document.getElementById('rl-q').value.trim().toLowerCase();
+    const hits = q ? books.filter(x => x._q.includes(q)).slice(0, 8) : [];
+    document.getElementById('rl-res').innerHTML = hits.map(x => `<div class="loan-row"><div class="loan-meta"><h4>${esc(x.t)}</h4><p class="mono">${esc(x.no||x.id)} · ${fmtAddr(x)}</p></div><button class="btn-soft sage" data-rl-pick="${x.id}">Link Here</button></div>`).join('') || (q ? '<p style="font-size:12px;color:var(--ink-3);">No matching book.</p>' : '');
+    document.querySelectorAll('[data-rl-pick]').forEach(btn => btn.addEventListener('click', () => {
+      const targetId = btn.dataset.rlPick;
+      snapshotUndo();
+      // Remove alias from any previous owner
+      for (const id of Object.keys(state.overrides)) {
+        if (state.overrides[id].qrAlias === qrCode) delete state.overrides[id].qrAlias;
+      }
+      state.overrides[targetId] = Object.assign({}, state.overrides[targetId] || {}, { qrAlias: qrCode });
+      rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
+      toast(`Permanent QR ${qrCode} re-linked to "${bookById.get(targetId).t}"!`);
+    }));
+  };
+  document.getElementById('rl-q').addEventListener('input', run);
+}
+
 function handleAuditScan(raw) {
   const code = raw.trim();
   if (!code) return;
-  let b = null;
-  if (code.startsWith('RJC|')) b = bookById.get(code.split('|')[1]);
-  if (!b) b = bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
   const log = document.getElementById('audit-log');
+  // Auto-lock webcam Shelf Audit when scanning a Shelf Edge Strip QR!
+  if (code.startsWith('RJC-SHELF|')) {
+    const parts = code.split('|'); // RJC-SHELF|L4|R03|S2
+    const rn = parseInt((parts[2] || '').replace(/\D/g, ''), 10);
+    const sn = parseInt((parts[3] || '').replace(/\D/g, ''), 10);
+    if (rn >= 1 && rn <= 32) {
+      document.getElementById('cam-mode').value = 'audit';
+      document.getElementById('audit-target-row').style.display = 'grid';
+      document.getElementById('audit-rack').value = String(rn);
+      document.getElementById('audit-row').value = String(sn >= 1 && sn <= 8 ? sn : 0);
+      beep(true);
+      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Locked Shelf: ${esc(parts[1])} · Rack #${rn} · Row ${sn}</h4><p>Now scan books on this shelf to detect misplaced items!</p></div><span class="status-pill st-available">Shelf</span></div>`);
+      return;
+    }
+  }
+  let b = null;
+  if (code.startsWith('RJC|')) {
+    const tok = code.split('|')[1];
+    b = books.find(x => (x.qrAlias || '') === code || (x.qrAlias || '') === tok) || bookById.get(tok);
+  }
+  if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
   if (!b) {
     beep(false);
-    log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Unknown Code: ${esc(code)}</h4><p>Not found in catalog.</p></div></div>`);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Unknown / Mismatched QR: ${esc(code)}</h4><p>Not linked yet — link this permanent sticker to any book in 1 click.</p></div><button class="btn-soft sage" data-relink="${esc(code)}">Re-link</button></div>`);
+    log.querySelector('[data-relink]')?.addEventListener('click', ev => openRelinkQRModal(ev.currentTarget.dataset.relink));
     return;
   }
   const mode = document.getElementById('cam-mode').value;
@@ -2062,6 +2213,7 @@ function openEditBookModal(bookId = null) {
       <div class="field"><label>Rack (1–32)</label><input id="eb-r" type="number" min="1" max="32" value="${b.r}" /></div>
       <div class="field"><label>Row (1–8)</label><input id="eb-rw" type="number" min="1" max="8" value="${b.rw}" /></div>
     </div>
+    <div class="field" style="margin-top:10px;"><label>Permanent QR Tag (never needs re-printing when edited)</label><input id="eb-qr" class="mono" value="${esc(b.qrAlias || 'RJC|' + b.id)}" /></div>
     <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">Save Book</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
@@ -2078,6 +2230,7 @@ function openEditBookModal(bookId = null) {
       r: Math.max(1, Math.min(32, Number(document.getElementById('eb-r').value) || 1)),
       rw: Math.max(1, Math.min(8, Number(document.getElementById('eb-rw').value) || 1)),
       st: document.getElementById('eb-st').value,
+      qrAlias: document.getElementById('eb-qr').value.trim(),
       b: bucketOf(title),
     };
     if (isNew) {
@@ -2150,14 +2303,18 @@ function openBackupModal() {
     <h3>Backup, Restore &amp; Export</h3>
     <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">All changes save automatically in offline IndexedDB. Download a snapshot anytime to keep on USB / Google Drive.</p>
     <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px;">
-      <button class="btn-main" id="bk-json" style="justify-content:center;">↓ Download Full Kiosk Backup (.json)</button>
-      <button class="btn-soft sage" id="bk-csv" style="justify-content:center;">↓ Export All 7,031 Books with Shelf Addresses (.csv)</button>
+      <button class="btn-main" id="bk-xlsx" style="justify-content:center;">↓ Export Excel Workbook (.xlsx — 3 Sheets)</button>
+      <button class="btn-soft sage" id="bk-pdf" style="justify-content:center;">⎙ Print / Save Formatted PDF Report (A4)</button>
+      <button class="btn-soft" id="bk-csv" style="justify-content:center;">↓ Export CSV (UTF-8 Marathi + L#·R##·S#·P##)</button>
+      <button class="btn-soft" id="bk-json" style="justify-content:center;">↓ Download Full Kiosk Backup (.json)</button>
       <label class="btn-soft" style="justify-content:center;cursor:pointer;">↑ Restore From Backup (.json)<input type="file" id="bk-restore" accept=".json" style="display:none;" /></label>
       <div class="field" style="margin-top:8px;"><label>Change Librarian PIN</label><input id="bk-pin" value="${esc(state.pin)}" maxlength="8" /></div>
     </div>
     <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button><button class="btn-main" id="m-save-pin">Save PIN</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
+  document.getElementById('bk-xlsx').onclick = exportExcelWorkbook;
+  document.getElementById('bk-pdf').onclick = exportPDFReport;
   document.getElementById('bk-json').onclick = () => downloadFile(`rjc_library_backup_${daysFromNow(0)}.json`, JSON.stringify(state, null, 2));
   document.getElementById('bk-csv').onclick = exportCatalogCSV;
   document.getElementById('m-save-pin').onclick = () => {
@@ -2179,13 +2336,111 @@ function openBackupModal() {
     fr.readAsText(f);
   };
 }
+function exportExcelWorkbook() {
+  if (typeof window.XLSX === 'undefined') {
+    toast('Offline mode: exporting UTF-8 CSV for Excel instead.');
+    exportCatalogCSV(); return;
+  }
+  const wb = window.XLSX.utils.book_new();
+  const catRows = books.map(b => ({
+    'Permanent QR': b.qrAlias || `RJC|${b.id}`,
+    'Book No': b.no || '',
+    'Title': b.t,
+    'Author': b.a || '',
+    'Category': (CATS[b.c] || CATS.other).label,
+    'Line': lineOf(b.r),
+    'Rack': `R${String(b.r).padStart(2,'0')}`,
+    'Shelf Row': `S${b.rw}`,
+    'Position': b.ps,
+    'Letter': b.b,
+    'Address': fmtAddr(b),
+    'Price (INR)': b.pr ?? '',
+    'Status': statusOf(b),
+  }));
+  const loanRows = state.loans.map(l => {
+    const b = bookById.get(l.bookId) || {};
+    const m = memberById(l.memberId);
+    return {
+      'Loan ID': l.id,
+      'Permanent QR': b.qrAlias || `RJC|${b.id || ''}`,
+      'Book No': b.no || '',
+      'Title': b.t || '',
+      'Author': b.a || '',
+      'Home Address': b.r ? fmtAddr(b) : '',
+      'Borrower': m.name,
+      'Class / Roll': `${m.cls || ''} ${m.roll || ''}`.trim(),
+      'Phone': m.phone || '',
+      'Issued': l.issuedAt,
+      'Due': l.dueAt,
+      'Returned': l.returnedAt || '',
+      'Overdue': isOverdue(l) ? 'YES' : 'NO',
+    };
+  });
+  const rackRows = RACKS.map(r => {
+    const rb = books.filter(b => b.r === r.n);
+    const letters = [...new Set(rb.map(x => x.b))].slice(0, 16).join(' ');
+    return {
+      'Line': lineOf(r.n),
+      'Rack': `R${String(r.n).padStart(2,'0')}`,
+      'Board (English)': r.en,
+      'Board (Marathi)': r.mr,
+      'Total Books': rb.length,
+      'Shelves': 'S1–S8',
+      'Sample Letters': letters,
+    };
+  });
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(catRows), 'Catalog 7031');
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(loanRows.length ? loanRows : [{ Note: 'No loans recorded yet' }]), 'Loans Register');
+  window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(rackRows), 'Rack & Line Map');
+  window.XLSX.writeFile(wb, `RJC_School_Library_${daysFromNow(0)}.xlsx`);
+  toast('Downloaded 3-sheet Excel workbook (.xlsx)!');
+}
+
+function exportPDFReport() {
+  const active = state.loans.filter(l => !l.returnedAt);
+  const w = window.open('', '_blank', 'width=960,height=780');
+  if (!w) { toast('Popup blocked — allow popups to open printable PDF report.'); return; }
+  const rackRowsHtml = RACKS.map(r => {
+    const rb = books.filter(b => b.r === r.n);
+    const sSummary = [1,2,3,4,5,6,7,8].map(s => {
+      const cnt = rb.filter(x => x.rw === s).length;
+      return cnt ? `S${s}:${cnt}` : '';
+    }).filter(Boolean).join(' · ');
+    return `<tr><td><b>${lineOf(r.n)} · R${String(r.n).padStart(2,'0')}</b></td><td>${esc(r.en)}<br><small style="color:#666">${esc(r.mr)}</small></td><td style="text-align:right"><b>${rb.length}</b></td><td><small>${sSummary || 'Empty'}</small></td></tr>`;
+  }).join('');
+  const loanHtml = active.length ? active.map(l => {
+    const b = bookById.get(l.bookId) || {};
+    const m = memberById(l.memberId);
+    return `<tr><td>${esc(b.no||b.id)}</td><td>${esc(b.t)}</td><td>${b.r?fmtAddr(b):'—'}</td><td>${esc(m.name)} (${esc(m.cls)})</td><td>${fmtDate(l.dueAt)}${isOverdue(l)?' <b style="color:#b91c1c">OVERDUE</b>':''}</td></tr>`;
+  }).join('') : `<tr><td colspan="5" style="text-align:center;color:#777">No active issued books right now.</td></tr>`;
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>RJC Library Report ${daysFromNow(0)}</title>
+    <style>body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;padding:28px;color:#231F1B}h1{margin:0 0 4px;color:#2D5A4C}h2{margin:22px 0 8px;font-size:15px;border-bottom:2px solid #2D5A4C;padding-bottom:4px}.kpis{display:flex;gap:14px;margin:14px 0}.kpi{flex:1;background:#FAF6F0;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #DDD;padding:6px 8px;text-align:left;vertical-align:top}th{background:#F3EDE3}@media print{.nopr{display:none}}</style>
+    </head><body>
+    <div class="nopr" style="text-align:right;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 16px;background:#2D5A4C;color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer">Print / Save as PDF</button></div>
+    <h1>R. J. Chavre School Library — Official Report</h1>
+    <div style="color:#666;font-size:12px">Generated ${daysFromNow(0)} · Permanent QR Schema: RJC|ID · Location Schema: L# · R## · S# · P##</div>
+    <div class="kpis">
+      <div class="kpi"><small>Total Books</small><div style="font-size:22px;font-weight:800">${books.length.toLocaleString()}</div></div>
+      <div class="kpi"><small>Active Loans</small><div style="font-size:22px;font-weight:800">${active.length}</div></div>
+      <div class="kpi"><small>Overdue</small><div style="font-size:22px;font-weight:800;color:#C46543">${active.filter(isOverdue).length}</div></div>
+      <div class="kpi"><small>Physical Layout</small><div style="font-size:22px;font-weight:800">6 Lines · 32 Racks</div></div>
+    </div>
+    <h2>Active Loans Register</h2>
+    <table><thead><tr><th>Book No</th><th>Title</th><th>Home Shelf</th><th>Borrower</th><th>Due</th></tr></thead><tbody>${loanHtml}</tbody></table>
+    <h2>Master 6-Line / 32-Rack Distribution (S1 Top → S8 Bottom)</h2>
+    <table><thead><tr><th>Line · Rack</th><th>Section Board</th><th style="text-align:right">Books</th><th>Shelf Breakdown</th></tr></thead><tbody>${rackRowsHtml}</tbody></table>
+    </body></html>`);
+  w.document.close();
+  toast('Opened formatted A4 report — click "Print / Save as PDF"!');
+}
+
 function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
 function exportCatalogCSV() {
-  const head = ['ID','Book No','Title','Author','Category','Raw Type','Price','Rack','Row','Pos','Letter','Status'];
+  const head = ['Permanent QR','ID','Book No','Title','Author','Category','Raw Type','Price','Line','Rack','Row','Pos','Letter','Address','Status'];
   const lines = [head.join(',')];
-  for (const b of books) lines.push([b.id,b.no,b.t,b.a,(CATS[b.c]||CATS.other).en,b.rt||'',b.pr??'',b.r,b.rw,b.ps,b.b,statusOf(b)].map(csvCell).join(','));
+  for (const b of books) lines.push([b.qrAlias||`RJC|${b.id}`,b.id,b.no,b.t,b.a,(CATS[b.c]||CATS.other).en,b.rt||'',b.pr??'',lineOf(b.r),b.r,b.rw,b.ps,b.b,fmtAddr(b),statusOf(b)].map(csvCell).join(','));
   downloadFile(`rjc_catalog_mapped_${daysFromNow(0)}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
-  toast('Exported CSV with UTF-8 Marathi + Shelf Addresses');
+  toast('Exported CSV with UTF-8 Marathi + Line/Rack/Shelf Addresses');
 }
 function exportLoansCSV() {
   const head = ['LoanID','Book No','Title','Author','Rack','Row','Borrower','Class','Issued','Due','Returned'];
@@ -2318,6 +2573,11 @@ document.getElementById('audit-manual').addEventListener('keydown', e => {
 });
 document.getElementById('qr-rack-pick').addEventListener('change', renderQRSheet);
 document.getElementById('qr-row-pick').addEventListener('change', renderQRSheet);
+document.querySelectorAll('[data-qr-kind]').forEach(btn => btn.addEventListener('click', () => {
+  qrKind = btn.dataset.qrKind;
+  document.querySelectorAll('[data-qr-kind]').forEach(x => x.classList.toggle('active', x === btn));
+  renderQRSheet();
+}));
 document.getElementById('btn-print-sheet').onclick = () => window.print();
 document.getElementById('btn-print-restore').onclick = () => {
   const lines = ['R. J. CHAVRE SCHOOL LIBRARY — MASTER RESTORE MAP (' + daysFromNow(0) + ')', '============================================================'];
