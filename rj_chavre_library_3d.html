@@ -317,11 +317,27 @@
     </div>
     <button class="detail-close" id="detail-close" title="Close">✕</button>
   </div>
+  <div id="detail-photo-wrap" style="display:none;margin-bottom:8px;align-items:center;gap:8px;background:var(--surface-soft);padding:6px 8px;border-radius:12px;">
+    <img id="detail-photo" alt="Borrower snapshot" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+    <div id="detail-photo-meta" style="font-size:10.5px;color:var(--text);font-weight:600;line-height:1.3;"></div>
+  </div>
   <div class="detail-row"><strong>Overhead Board:</strong> <span id="detail-board"></span></div>
   <div class="detail-row"><strong>From Entrance Door:</strong> <span id="detail-loc"></span></div>
   <div class="detail-row"><strong>Aisle / Side:</strong> <span id="detail-aisle"></span></div>
-  <div class="detail-row"><strong>Est. Bay Size:</strong> 1.00 m W × 0.44 m D × 2.18 m H</div>
+  <div class="detail-row"><strong>Shelf Config:</strong> 8 Rows (S01 top → S08 bottom) · 1.00 m W</div>
   <div class="detail-note" id="detail-note" style="display:none"></div>
+  <div id="vr-book-controls" style="display:none;margin-top:9px;flex-direction:column;gap:5px;">
+    <div class="btn-row" style="margin-top:0;">
+      <button class="btn-sm" id="vr-btn-open">Open Cover</button>
+      <button class="btn-sm sec" id="vr-btn-flip">Flip QR Back</button>
+    </div>
+    <div class="btn-row" style="margin-top:0;">
+      <button class="btn-sm sec" id="vr-btn-prev">← Prev</button>
+      <button class="btn-sm sec" id="vr-btn-next">Next →</button>
+      <button class="btn-sm sec" id="vr-btn-putback">Put Back</button>
+    </div>
+    <button class="btn-sm" id="vr-btn-borrow" style="width:100%;background:#C46543;box-shadow:0 4px 12px rgba(196,101,67,0.28);">Borrow / Return Book</button>
+  </div>
   <div class="btn-row">
     <button class="btn-sm" id="btn-focus-rack">Zoom to Rack</button>
     <button class="btn-sm sec" id="btn-clear-route">Clear Path</button>
@@ -354,6 +370,10 @@
 </div>
 
 <div id="tooltip"></div>
+
+<!-- Real 7,031-book catalog & QR generator for VR physical shelves + book back covers -->
+<script src="./catalog_rjc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
 <script type="importmap">
 {
@@ -1055,8 +1075,25 @@ BOARDS.forEach(b => {
 });
 
 // =========================================================================
-// 6. ALL 32 NUMBERED STEEL BOOK RACKS + COLORFUL INSTANCED BOOKS
+// 6. ALL 32 NUMBERED STEEL BOOK RACKS + REAL 7,031-BOOK INSTANCED SPINES
 // =========================================================================
+const CAT_COLORS = {
+  children:'#3E8267', stories:'#B86240', english:'#316A84', science:'#2D6F7E',
+  pcmb:'#4B5E94', mhtcet:'#9C4F67', maths:'#4F774B', computer:'#3B6F8F',
+  competitive:'#C0832D', reference:'#705A48', history:'#8A5038', hindi:'#A34E55',
+  religious:'#9F7428', drama:'#6E5075', poetry:'#7C5A82', manuscript:'#8D6E63',
+  teacher:'#2D5A4C', magazine:'#5D707F', other:'#78716C',
+};
+const SHELF_YS = [1.89, 1.64, 1.39, 1.14, 0.89, 0.64, 0.39, 0.14]; // Row 1 (top) -> Row 8 (bottom)
+const RACK_CATALOG = Array.isArray(window.RJC_CATALOG) ? window.RJC_CATALOG : [];
+const BOOKS_BY_RACK_ROW = new Map();
+for (const b of RACK_CATALOG) {
+  const key = `${b.r}-${b.rw}`;
+  if (!BOOKS_BY_RACK_ROW.has(key)) BOOKS_BY_RACK_ROW.set(key, []);
+  BOOKS_BY_RACK_ROW.get(key).push(b);
+}
+for (const arr of BOOKS_BY_RACK_ROW.values()) arr.sort((a, b) => (a.ps || 0) - (b.ps || 0));
+
 const rackMeshes = [];
 const rackHighlightMeshes = {};
 const bookPaletteByTheme = {
@@ -1069,6 +1106,7 @@ const bookPaletteByTheme = {
 };
 
 const bookRecords = [];
+const spinePickMeta = []; // maps bookIMesh instanceId -> real catalog book!
 const dummy = new THREE.Object3D();
 let rndSeed = 1337;
 const rnd = () => { rndSeed = (rndSeed * 1664525 + 1013904223) % 4294967296; return rndSeed / 4294967296; };
@@ -1087,35 +1125,47 @@ RACK_DATA.forEach(rack => {
     grp.add(p); registerMesh(p);
   });
 
-  [0.14, 0.56, 0.98, 1.40, 1.82, 2.16].forEach((sy, si) => {
-    const shGeo = new THREE.BoxGeometry(rack.d, 0.028, rack.w);
+  // Top cap shelf + 8 logical shelf ledges (Row 1 top = 1.89 .. Row 8 bottom = 0.14)
+  [2.16, ...SHELF_YS].forEach((sy, idx) => {
+    const shGeo = new THREE.BoxGeometry(rack.d, 0.022, rack.w);
     const sh = new THREE.Mesh(shGeo, shelfMat);
     sh.position.set(0, sy, 0);
     sh.castShadow = true; sh.receiveShadow = true;
     grp.add(sh); registerMesh(sh);
-    addEdge(shGeo, grp, [0, sy, 0], null, 0x38bdf8, 0.35);
+    if (idx % 2 === 0) addEdge(shGeo, grp, [0, sy, 0], null, 0x38bdf8, 0.32);
 
-    if (si < 5) {
-      const pal = bookPaletteByTheme[rack.theme] || bookPaletteByTheme.novels;
-      let cursor = -rack.w/2 + 0.05;
-      const maxZ = rack.w/2 - 0.05;
-      while (cursor < maxZ) {
-        if (rnd() < 0.04) { cursor += 0.04; continue; }
-        const bt = 0.024 + rnd() * 0.032;
-        if (cursor + bt > maxZ) break;
-        const bh = 0.24 + rnd() * 0.11;
-        const bd = 0.18 + rnd() * 0.10;
-        const bx = rack.faceX * (0.04 + rnd() * 0.04);
-        bookRecords.push({
-          x: rack.x + bx, y: sy + 0.014 + bh/2, z: rack.z + cursor + bt/2,
-          sx: bd, sy: bh, sz: bt * 0.92,
-          rotZ: rnd() < 0.08 ? (rnd()-0.5)*0.16 : 0,
-          color: new THREE.Color(pal[Math.floor(rnd()*pal.length)])
-        });
-        cursor += bt + 0.004;
+    if (idx >= 1) {
+      const rw = idx; // 1..8
+      const rowBooks = BOOKS_BY_RACK_ROW.get(`${rack.num}-${rw}`) || [];
+      const usableW = rack.w - 0.09;
+      const startZ = -usableW / 2;
+      if (rowBooks.length) {
+        // Render real catalog books (capped visually at 36 crisp spines per shelf if dense, evenly mapping position!)
+        const visCount = Math.min(rowBooks.length, 36);
+        const step = Math.min(0.032, usableW / Math.max(visCount, 1));
+        for (let vi = 0; vi < visCount; vi++) {
+          const srcIdx = visCount === rowBooks.length ? vi : Math.floor((vi / visCount) * rowBooks.length);
+          const bk = rowBooks[srcIdx];
+          const bt = Math.max(0.015, step * 0.88);
+          const bh = 0.165 + ((srcIdx * 37) % 10) * 0.0055;
+          const bd = 0.19 + ((srcIdx * 19) % 5) * 0.016;
+          const baseHex = CAT_COLORS[bk.c] || '#78716C';
+          const cObj = new THREE.Color(baseHex);
+          cObj.offsetHSL(((srcIdx % 7) - 3) * 0.012, 0, ((srcIdx % 5) - 2) * 0.035);
+          bookRecords.push({
+            x: rack.x + rack.faceX * (0.04 + ((srcIdx % 3) * 0.012)),
+            y: sy + 0.011 + bh / 2,
+            z: rack.z + startZ + vi * step + step * 0.5,
+            sx: bd, sy: bh, sz: bt,
+            rotZ: 0,
+            color: cObj,
+            book: bk,
+          });
+          spinePickMeta.push(bk);
+        }
       }
-      if (si === 2 || si === 3) {
-        const tape = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.024, 0.16), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
+      if (rw === 3 || rw === 5) {
+        const tape = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.020, 0.14), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
         tape.position.set(rack.faceX * (rack.d/2 + 0.002), sy, -rack.w/2 + 0.11);
         grp.add(tape);
       }
@@ -1598,6 +1648,7 @@ function clearRoute() {
     rackHighlightMeshes[selectedRackNum].edge.visible = false;
   }
   selectedRackNum = null;
+  clearVRBook();
   document.querySelectorAll('.rack-item').forEach(el => el.classList.remove('selected'));
   document.getElementById('detail-card').classList.remove('show');
 }
@@ -1658,20 +1709,296 @@ function selectRack(num, flyTo = true) {
 }
 
 // =========================================================================
-// 12B. LIVE KIOSK BRIDGE (BroadcastChannel + URL ?rack=&row=&book=&title=)
+// 12B. VR REAL 3D BOOK PULL-OUT, SHELF DIVIDERS & LIVE KIOSK BRIDGE
 // =========================================================================
+let vrState = null; // { group, coverPivot, book, rack, row, slotPos, targetPos, homePos, openAmt, targetOpen, spinAmt, targetSpin, pullAmt, targetPull, spinMode }
+let vrDividers = [];
+
+function clearVRBook() {
+  if (vrState && vrState.group) gRoute.remove(vrState.group);
+  vrState = null;
+  vrDividers.forEach(m => gRoute.remove(m));
+  vrDividers = [];
+  document.getElementById('vr-book-controls').style.display = 'none';
+  document.getElementById('detail-photo-wrap').style.display = 'none';
+}
+
+function makeDividerTabTex(letter) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FAF6F0'; ctx.fillRect(0, 0, 96, 96);
+  ctx.strokeStyle = '#2D5A4C'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 88, 88);
+  ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 46px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(letter || '?').slice(0, 2), 48, 50);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function wrapTextCanvas(ctx, text, x, y, maxW, lineH, maxLines = 4) {
+  const words = String(text || '').split(/\s+/);
+  let line = '', lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, x, y + lines * lineH);
+      line = words[i]; lines++;
+      if (lines >= maxLines - 1) break;
+    } else line = test;
+  }
+  ctx.fillText(line, x, y + lines * lineH);
+}
+
+function makeCoverTex(bk, accentHex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 720;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 512, 720);
+  // Soft cloth-grain diagonal highlight
+  const gr = ctx.createLinearGradient(0, 0, 512, 720);
+  gr.addColorStop(0, 'rgba(255,255,255,0.16)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.03)'); gr.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 512, 720);
+  // Embossed cream/gold library frame
+  ctx.strokeStyle = 'rgba(250, 246, 240, 0.78)'; ctx.lineWidth = 6; ctx.strokeRect(30, 30, 452, 660);
+  ctx.strokeStyle = 'rgba(232, 198, 120, 0.65)'; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 428, 636);
+  // Header school stamp
+  ctx.fillStyle = 'rgba(250,246,240,0.88)'; ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('R. J. CHAVRE SCHOOL LIBRARY', 256, 86);
+  // Big Title
+  ctx.fillStyle = '#FFFDF9'; ctx.font = 'bold 42px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  wrapTextCanvas(ctx, bk.title || bk.t || 'Book', 256, 230, 380, 54, 4);
+  // Author
+  ctx.fillStyle = 'rgba(250,246,240,0.9)'; ctx.font = '600 26px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(bk.author || bk.a || 'Author unlisted', 256, 480, 390);
+  // Bottom Shelf & Code Badge
+  ctx.fillStyle = 'rgba(250,246,240,0.94)';
+  ctx.beginPath(); ctx.roundRect(76, 558, 360, 82, 16); ctx.fill();
+  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 28px "JetBrains Mono", monospace';
+  ctx.fillText(bk.bookNo || bk.no || bk.bookId || bk.id || '', 256, 594);
+  ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 19px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`RACK #${bk.rack || bk.r} · ROW ${bk.row || bk.rw} · LETTER ${bk.bucket || bk.b || ''}`, 256, 624);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeSpineTex(bk, accentHex) {
+  const c = document.createElement('canvas'); c.width = 140; c.height = 720;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 140, 720);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(0, 0, 16, 720); ctx.fillRect(124, 0, 16, 720);
+  ctx.save(); ctx.translate(70, 350); ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = '#FFFDF9'; ctx.font = 'bold 30px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText((bk.title || bk.t || '').slice(0, 26), 0, 0, 520);
+  ctx.restore();
+  ctx.fillStyle = '#FAF6F0'; ctx.fillRect(14, 620, 112, 68);
+  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 19px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+  ctx.fillText((bk.bookNo || bk.no || '').slice(0, 8), 70, 650);
+  ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`R${bk.rack||bk.r}·S${bk.row||bk.rw}`, 70, 676);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeBackQRTex(bk, accentHex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 720;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 512, 720);
+  ctx.fillStyle = '#FFFDF9'; ctx.beginPath(); ctx.roundRect(46, 56, 420, 608, 26); ctx.fill();
+  ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('SMART LIBRARY QR PASS', 256, 114);
+  const qrPayload = `RJC|${bk.bookId||bk.id||'NA'}|${bk.bookNo||bk.no||'NA'}|R${String(bk.rack||bk.r).padStart(2,'0')}-S${bk.row||bk.rw}-P${bk.pos||bk.ps||1}`;
+  if (typeof window.qrcode === 'function') {
+    try {
+      const qr = window.qrcode(0, 'M'); qr.addData(qrPayload); qr.make();
+      const cnt = qr.getModuleCount();
+      const size = 288, ox = (512 - size) / 2, oy = 152, cell = size / cnt;
+      ctx.fillStyle = '#1C1916';
+      for (let r = 0; r < cnt; r++) for (let cl = 0; cl < cnt; cl++) {
+        if (qr.isDark(r, cl)) ctx.fillRect(ox + cl * cell, oy + r * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+    } catch (_) {}
+  } else {
+    ctx.strokeStyle = '#231F1B'; ctx.lineWidth = 4; ctx.strokeRect(112, 152, 288, 288);
+    ctx.fillStyle = '#231F1B'; ctx.font = 'bold 28px "JetBrains Mono", monospace';
+    ctx.fillText(bk.bookNo || bk.no || 'QR', 256, 300);
+  }
+  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 24px "JetBrains Mono", monospace';
+  ctx.fillText(qrPayload, 256, 492, 380);
+  ctx.fillStyle = '#574F46'; ctx.font = '600 21px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Put Back: Rack #${bk.rack||bk.r} · Row ${bk.row||bk.rw} · Pos ${bk.pos||bk.ps||1}`, 256, 548);
+  ctx.fillStyle = '#83786C'; ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Scan with PC Webcam to Borrow, Return or Audit', 256, 598);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeInsidePageTex(bk) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 720;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FAF6F0'; ctx.fillRect(0, 0, 512, 720);
+  ctx.strokeStyle = '#D9CFC0'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 464, 672);
+  ctx.fillStyle = '#2D5A4C'; ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('LIBRARY CHECKOUT CARD', 48, 72);
+  ctx.fillStyle = '#231F1B'; ctx.font = 'bold 30px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  wrapTextCanvas(ctx, bk.title || bk.t || '', 48, 124, 410, 38, 3);
+  ctx.fillStyle = '#574F46'; ctx.font = '600 21px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Author: ${bk.author || bk.a || 'Unlisted'}`, 48, 250, 410);
+  ctx.fillText(`Book No: ${bk.bookNo || bk.no || bk.id || ''}`, 48, 290);
+  ctx.fillText(`Home: Rack #${bk.rack||bk.r} · Row ${bk.row||bk.rw} · Pos ${bk.pos||bk.ps||1}`, 48, 330);
+  const st = (bk.status || 'available').toUpperCase();
+  ctx.fillStyle = st === 'AVAILABLE' ? '#E5EFEA' : '#FAEAE3';
+  ctx.beginPath(); ctx.roundRect(48, 370, 416, 86, 16); ctx.fill();
+  ctx.fillStyle = st === 'AVAILABLE' ? '#2D5A4C' : '#C46543';
+  ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`STATUS: ${st}`, 74, 422);
+  // Ruled ledger lines simulating real school book date-due slip!
+  ctx.strokeStyle = '#E5DACB'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#83786C'; ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('BORROWER · CLASS · DUE DATE', 48, 496);
+  for (let i = 0; i < 5; i++) {
+    const ly = 532 + i * 32;
+    ctx.beginPath(); ctx.moveTo(48, ly); ctx.lineTo(464, ly); ctx.stroke();
+    if (i === 0 && bk.borrowerName) {
+      ctx.fillStyle = '#C46543'; ctx.font = 'bold 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${bk.borrowerName} (${bk.borrowerCls||''}) · Due ${bk.dueAt||''}`, 52, ly - 7, 405);
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makePagesEdgeTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#F2EAD9'; ctx.fillRect(0, 0, 64, 256);
+  ctx.fillStyle = 'rgba(130, 110, 84, 0.28)';
+  for (let y = 0; y < 256; y += 4) ctx.fillRect(0, y, 64, 1);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function buildVRHeroBook(payload) {
+  clearVRBook();
+  const rackNum = Number(payload.rack || payload.r || 1);
+  const rack = RACK_DATA.find(r => r.num === rackNum);
+  if (!rack) return;
+  const row = Math.max(1, Math.min(8, Number(payload.row || payload.rw || 1)));
+  const rowBooks = BOOKS_BY_RACK_ROW.get(`${rackNum}-${row}`) || [];
+  const totalInRow = Math.max(1, rowBooks.length);
+  const pos = Math.max(1, Math.min(totalInRow, Number(payload.pos || payload.ps || 1)));
+  const slotFrac = (pos - 0.5) / totalInRow;
+  const ry = SHELF_YS[row - 1] + 0.11;
+  const rz = rack.z - (rack.w - 0.12) / 2 + slotFrac * (rack.w - 0.12);
+  const accentHex = CAT_COLORS[payload.cat || payload.c] || '#2D5A4C';
+
+  // Standing alphabetical divider tabs along active rack rows!
+  for (let rw = 1; rw <= 8; rw++) {
+    const rb = BOOKS_BY_RACK_ROW.get(`${rackNum}-${rw}`) || [];
+    const seen = new Set();
+    rb.forEach((bk, i) => {
+      if (seen.has(bk.b)) return;
+      seen.add(bk.b);
+      if (seen.size > 6) return;
+      const frac = i / Math.max(1, rb.length);
+      const dz = rack.z - (rack.w - 0.10) / 2 + frac * (rack.w - 0.10);
+      const tab = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.085, 0.085),
+        new THREE.MeshBasicMaterial({ map: makeDividerTabTex(bk.b), side: THREE.DoubleSide })
+      );
+      tab.position.set(rack.x + rack.faceX * (rack.d / 2 + 0.03), SHELF_YS[rw - 1] + 0.055, dz);
+      tab.rotation.y = rack.faceX > 0 ? Math.PI / 2 : -Math.PI / 2;
+      gRoute.add(tab); vrDividers.push(tab);
+    });
+  }
+
+  // Real 3D hardcover book with hinged front cover, spine, cream pages & real QR back cover!
+  const grp = new THREE.Group();
+  const bw = 0.24, bh = 0.34, bd = 0.044;
+  const spineMat = new THREE.MeshStandardMaterial({ map: makeSpineTex(payload, accentHex), roughness: 0.62 });
+  const coverMat = new THREE.MeshStandardMaterial({ map: makeCoverTex(payload, accentHex), roughness: 0.52 });
+  const backMat  = new THREE.MeshStandardMaterial({ map: makeBackQRTex(payload, accentHex), roughness: 0.48 });
+  const pageEdgeMat = new THREE.MeshStandardMaterial({ map: makePagesEdgeTex(), roughness: 0.9 });
+  const insideMat = new THREE.MeshStandardMaterial({ map: makeInsidePageTex(payload), roughness: 0.85 });
+
+  // Page block + Back board
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.008, bh - 0.012, bd - 0.008), [
+    pageEdgeMat, spineMat, pageEdgeMat, pageEdgeMat, insideMat, backMat
+  ]);
+  pages.position.set(bw / 2, 0, -bd / 2);
+  grp.add(pages);
+
+  // Back cover slab
+  const backBoard = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.006), backMat);
+  backBoard.position.set(bw / 2, 0, -bd);
+  grp.add(backBoard);
+
+  // Hinged front cover pivoting around spine (x=0)!
+  const coverPivot = new THREE.Group();
+  coverPivot.position.set(0, 0, 0);
+  const frontBoard = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.006), [
+    new THREE.MeshStandardMaterial({ color: accentHex }), spineMat,
+    new THREE.MeshStandardMaterial({ color: accentHex }), new THREE.MeshStandardMaterial({ color: accentHex }),
+    coverMat, insideMat
+  ]);
+  frontBoard.position.set(bw / 2, 0, 0.003);
+  coverPivot.add(frontBoard);
+  grp.add(coverPivot);
+
+  const homePos = new THREE.Vector3(rack.x + rack.faceX * 0.14, ry, rz);
+  const targetPos = new THREE.Vector3(rack.x + rack.faceX * 0.84, Math.max(1.05, ry + 0.08), rz);
+  grp.position.copy(homePos);
+  // Orient front cover directly toward the viewer standing in the aisle!
+  grp.rotation.y = rack.faceX > 0 ? Math.PI / 2 : -Math.PI / 2;
+  gRoute.add(grp);
+
+  vrState = {
+    group: grp, coverPivot, book: payload, rack, row, pos,
+    homePos, targetPos,
+    pullAmt: 0, targetPull: 1,
+    openAmt: 0, targetOpen: 0,
+    spinMode: 0, // 0 = front, 1 = spine, 2 = back QR
+    curSpin: 0,
+  };
+
+  // Frame camera right in front of the pulled-out real book inside the open aisle!
+  const camX = rack.x + rack.faceX * 1.48;
+  flyCamera([camX, targetPos.y + 0.08, rz], [targetPos.x, targetPos.y, rz], 0.72);
+
+  // Wire VR UI buttons
+  document.getElementById('vr-book-controls').style.display = 'flex';
+  document.getElementById('vr-btn-open').textContent = 'Open Cover';
+  document.getElementById('vr-btn-flip').textContent = 'Flip QR Back';
+  document.getElementById('vr-btn-borrow').textContent = (payload.status === 'issued') ? 'Return This Book' : 'Borrow This Book';
+  const pw = document.getElementById('detail-photo-wrap');
+  if (payload.borrowerPhoto) {
+    pw.style.display = 'flex';
+    document.getElementById('detail-photo').src = payload.borrowerPhoto;
+    document.getElementById('detail-photo-meta').textContent = `Out to ${payload.borrowerName || 'Student'} (${payload.borrowerCls || ''})\nDue ${payload.dueAt || ''}`;
+  } else {
+    pw.style.display = 'none';
+  }
+}
+
+function stepNeighborBook(delta) {
+  if (!vrState) return;
+  const rn = vrState.rack.num, rw = vrState.row;
+  const arr = BOOKS_BY_RACK_ROW.get(`${rn}-${rw}`) || [];
+  if (!arr.length) return;
+  const curIdx = Math.max(0, arr.findIndex(x => x.id === (vrState.book.bookId || vrState.book.id)));
+  const nxt = arr[(curIdx + delta + arr.length) % arr.length];
+  highlightBookFromKiosk({
+    rack: nxt.r, row: nxt.rw, pos: nxt.ps, bucket: nxt.b, cat: nxt.c,
+    bookId: nxt.id, bookNo: nxt.no, title: nxt.t, author: nxt.a,
+    status: 'available', addr: `R${String(nxt.r).padStart(2,'0')} · Row ${nxt.rw} · P${String(nxt.ps).padStart(3,'0')} · ${nxt.b}`
+  });
+}
+
 function highlightBookFromKiosk(payload) {
   const rackNum = Number(payload.rack);
   const rack = RACK_DATA.find(r => r.num === rackNum);
   if (!rack) return;
-  selectRack(rackNum, true);
+  selectRack(rackNum, false);
   // Add glowing golden shelf-row bar at the exact row height (Row 1 top -> Row 8 bottom)
   const row = Math.max(1, Math.min(8, Number(payload.row) || 1));
-  const rowFrac = 1 - (row - 0.5) / 8;
-  const ry = 0.22 + rowFrac * (rack.h - 0.36);
+  const ry = SHELF_YS[row - 1] + 0.015;
   const bar = new THREE.Mesh(
-    new THREE.BoxGeometry(rack.d + 0.14, 0.085, rack.w - 0.04),
-    new THREE.MeshBasicMaterial({ color: '#f59e0b', transparent: true, opacity: 0.90 })
+    new THREE.BoxGeometry(rack.d + 0.12, 0.032, rack.w - 0.02),
+    new THREE.MeshBasicMaterial({ color: '#f59e0b', transparent: true, opacity: 0.92 })
   );
   bar.position.set(rack.x + rack.faceX * 0.04, ry, rack.z);
   gRoute.add(bar);
@@ -1685,7 +2012,38 @@ function highlightBookFromKiosk(payload) {
   const noteEl = document.getElementById('detail-note');
   noteEl.textContent = [addrLine, stLine].filter(Boolean).join(' · ');
   noteEl.style.display = 'block';
+
+  buildVRHeroBook(payload);
 }
+
+// Wire VR book interactive controls
+document.getElementById('vr-btn-open').addEventListener('click', () => {
+  if (!vrState) return;
+  vrState.targetOpen = vrState.targetOpen > 0.5 ? 0 : 1;
+  if (vrState.targetOpen === 1) vrState.spinMode = 0;
+  document.getElementById('vr-btn-open').textContent = vrState.targetOpen ? 'Close Cover' : 'Open Cover';
+});
+document.getElementById('vr-btn-flip').addEventListener('click', () => {
+  if (!vrState) return;
+  vrState.targetOpen = 0;
+  document.getElementById('vr-btn-open').textContent = 'Open Cover';
+  vrState.spinMode = (vrState.spinMode + 1) % 3;
+  document.getElementById('vr-btn-flip').textContent = vrState.spinMode === 0 ? 'Flip QR Back' : vrState.spinMode === 1 ? 'Show Back QR' : 'Show Front';
+});
+document.getElementById('vr-btn-prev').addEventListener('click', () => stepNeighborBook(-1));
+document.getElementById('vr-btn-next').addEventListener('click', () => stepNeighborBook(1));
+document.getElementById('vr-btn-putback').addEventListener('click', () => {
+  if (!vrState) return;
+  vrState.targetOpen = 0; vrState.spinMode = 0;
+  vrState.targetPull = vrState.targetPull > 0.5 ? 0 : 1;
+  document.getElementById('vr-btn-putback').textContent = vrState.targetPull ? 'Put Back' : 'Pull Out';
+});
+document.getElementById('vr-btn-borrow').addEventListener('click', () => {
+  if (!vrState) return;
+  const msg = { type: 'kiosk_action_book', action: vrState.book.status === 'issued' ? 'return' : 'borrow', bookId: vrState.book.bookId || vrState.book.id };
+  window.parent?.postMessage(msg, '*');
+  if ('BroadcastChannel' in window) new BroadcastChannel('rjc_library_sync').postMessage(msg);
+});
 
 if ('BroadcastChannel' in window) {
   const rjcBC = new BroadcastChannel('rjc_library_sync');
@@ -1789,6 +2147,16 @@ renderer.domElement.addEventListener('pointerup', e => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
+  const hitsBook = raycaster.intersectObject(bookIMesh);
+  if (hitsBook.length && hitsBook[0].instanceId != null && spinePickMeta[hitsBook[0].instanceId]) {
+    const bk = spinePickMeta[hitsBook[0].instanceId];
+    highlightBookFromKiosk({
+      rack: bk.r, row: bk.rw, pos: bk.ps, bucket: bk.b, cat: bk.c,
+      bookId: bk.id, bookNo: bk.no, title: bk.t, author: bk.a,
+      status: 'available', addr: `R${String(bk.r).padStart(2,'0')} · Row ${bk.rw} · P${String(bk.ps).padStart(3,'0')} · ${bk.b}`
+    });
+    return;
+  }
   const hits = raycaster.intersectObjects(rackMeshes);
   if (hits.length) selectRack(hits[0].object.userData.rackNum, false);
 });
@@ -1960,6 +2328,17 @@ function animate() {
   if (routePulseObj) {
     routePulseObj.rotation.y += dt * 2.5;
     routePulseObj.position.y = 2.66 + Math.sin(elapsed * 4.5) * 0.11;
+  }
+  if (vrState && vrState.group) {
+    vrState.pullAmt += (vrState.targetPull - vrState.pullAmt) * Math.min(1, dt * 6.5);
+    vrState.openAmt += (vrState.targetOpen - vrState.openAmt) * Math.min(1, dt * 6.5);
+    const spinTarget = vrState.spinMode === 0 ? 0 : vrState.spinMode === 1 ? -Math.PI / 2 : Math.PI;
+    vrState.curSpin += (spinTarget - vrState.curSpin) * Math.min(1, dt * 6.5);
+    vrState.group.position.lerpVectors(vrState.homePos, vrState.targetPos, vrState.pullAmt);
+    vrState.group.position.y += Math.sin(elapsed * 2.2) * 0.012 * vrState.pullAmt;
+    const baseY = vrState.rack.faceX > 0 ? Math.PI / 2 : -Math.PI / 2;
+    vrState.group.rotation.y = baseY + vrState.curSpin + (vrState.pullAmt * Math.sin(elapsed * 0.9) * 0.05);
+    vrState.coverPivot.rotation.y = -vrState.openAmt * 2.25;
   }
   if (flyState) {
     flyState.t += dt / flyState.dur;

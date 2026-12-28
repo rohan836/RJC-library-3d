@@ -60,7 +60,7 @@
       radial-gradient(900px 420px at 8% -4%, rgba(200, 154, 60, 0.09), transparent 70%),
       radial-gradient(760px 460px at 94% 2%, rgba(45, 90, 76, 0.08), transparent 70%),
       var(--bg);
-    padding-bottom: 112px;
+    padding-bottom: 140px;
   }
 
   /* ===== HEADER (FRAMELESS, CALM, FLOATING) ===== */
@@ -156,7 +156,7 @@
   .dock-btn.locked { display: none; }
 
   /* ===== HERO / SEARCH (FIND VIEW) ===== */
-  .hero { text-align: center; padding: 26px 0 22px; max-width: 780px; margin: 0 auto; }
+  .hero { text-align: center; padding: 14px 0 14px; max-width: 780px; margin: 0 auto; }
   .hero-kicker {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 14px; border-radius: var(--radius-pill);
@@ -757,17 +757,19 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
             <h3 style="font-size:16px;font-weight:800;">Live Camera Scanner (QR + 1D)</h3>
             <select id="cam-mode" style="border:none;background:var(--bg-warm);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;">
+              <option value="checkout">Auto-Checkout (QR + Photo Proof)</option>
               <option value="audit">Shelf Audit (Detect Misplaced)</option>
               <option value="return">Rapid Return</option>
               <option value="lookup">Lookup &amp; Locate in 3D</option>
             </select>
           </div>
-          <div class="form-row" style="margin-bottom:10px;" id="audit-target-row">
+          <div class="form-row" style="display:none;margin-bottom:10px;" id="audit-target-row">
             <div class="field"><label>Audit Target Rack</label><select id="audit-rack"></select></div>
             <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1</option><option value="2">Row 2</option><option value="3">Row 3</option><option value="4">Row 4</option><option value="5">Row 5</option><option value="6">Row 6</option><option value="7">Row 7</option><option value="8">Row 8</option></select></div>
           </div>
           <div class="cam-stage" id="cam-stage">
             <video id="cam-video" playsinline muted style="display:none;"></video>
+            <canvas id="cam-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
             <div class="cam-reticle" id="cam-reticle" style="display:none;"></div>
             <div id="cam-placeholder" style="text-align:center;padding:24px;">
               <div style="font-size:32px;margin-bottom:8px;">📷</div>
@@ -827,8 +829,9 @@
 
 <!-- Offline-capable catalog seed (7,031 real books decoded from 28-Dec-26 PDF) -->
 <script src="./catalog_rjc.js"></script>
-<!-- Optional QR library via jsDelivr (falls back gracefully to crisp label badge offline) -->
+<!-- Optional QR generator + cross-browser jsQR webcam CV fallback -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 
 <script>
 (() => {
@@ -1128,21 +1131,28 @@ function ensureMapMounted(initialQuery = '') {
 }
 
 function locateIn3D(b, switchToMap = true) {
+  const loan = activeLoanFor(b.id);
+  const mem = loan ? memberById(loan.memberId) : null;
   const payload = {
     type: 'locate_book',
     rack: b.r,
     row: b.rw,
     pos: b.ps,
     bucket: b.b,
+    cat: b.c,
     bookId: b.id,
     bookNo: b.no,
     title: b.t,
     author: b.a,
     status: statusOf(b),
     addr: fmtAddr(b),
+    borrowerName: mem ? mem.name : '',
+    borrowerCls: mem ? mem.cls : '',
+    dueAt: loan ? fmtDate(loan.dueAt) : '',
+    borrowerPhoto: loan && loan.photo ? loan.photo : '',
   };
   if (syncBC) syncBC.postMessage(payload);
-  toast(`Highlighted ${b.no || b.id} → Rack #${b.r}, Row ${b.rw} in 3D Map`);
+  toast(`Pulling ${b.no || b.id} out in 3D → Rack #${b.r}, Row ${b.rw}`);
   const qs = new URLSearchParams({
     rack: b.r, row: b.rw, book: b.no || b.id, title: b.t, status: statusOf(b)
   }).toString();
@@ -1161,6 +1171,22 @@ function locateIn3D(b, switchToMap = true) {
     setTimeout(() => frame.contentWindow?.postMessage(payload, '*'), 120);
   }
 }
+
+// Listen for live Borrow/Return actions coming directly from inside the 3D VR Book!
+window.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'kiosk_action_book') return;
+  const b = bookById.get(e.data.bookId);
+  if (!b) return;
+  if (e.data.action === 'return') {
+    const loan = activeLoanFor(b.id);
+    if (loan) {
+      returnLoan(loan.id);
+      locateIn3D(b, false);
+    }
+  } else {
+    openSelfBorrowModal(b.id);
+  }
+});
 
 // =========================================================================
 // 5. RENDER: STUDENT FIND VIEW
@@ -1240,8 +1266,9 @@ function renderFindResults() {
       <div class="card-foot">
         <span class="status-pill st-${st}">● ${esc(stText)}</span>
         <div style="display:flex;gap:6px;">
+          ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">Borrow</button>` : ''}
           ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
-          ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Issue'}</button>` : ''}
+          ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
           <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
         </div>
       </div>
@@ -1249,6 +1276,7 @@ function renderFindResults() {
   }).join('');
 
   grid.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
+  grid.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
   grid.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
   grid.querySelectorAll('[data-desk-open]').forEach(btn => btn.addEventListener('click', () => {
     deskSelectedBookId = btn.dataset.deskOpen;
@@ -1421,9 +1449,12 @@ function renderDeskList() {
       const m = memberById(l.memberId);
       const od = isOverdue(l);
       return `<div class="loan-row ${od?'overdue':''}">
-        <div class="loan-meta">
-          <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no)}</span></h4>
-          <p>${esc(m.name)} (${esc(m.cls)}) · Due <strong>${fmtDate(l.dueAt)}</strong> · Home: R${b.r}/Row ${b.rw}</p>
+        <div style="display:flex;align-items:center;gap:11px;">
+          ${l.photo ? `<img src="${l.photo}" alt="${esc(m.name)}" style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div style="width:42px;height:42px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-weight:800;display:grid;place-items:center;flex-shrink:0;">${esc((m.name||'?')[0].toUpperCase())}</div>`}
+          <div class="loan-meta">
+            <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no)}</span></h4>
+            <p>${esc(m.name)} (${esc(m.cls)}) · Due <strong>${fmtDate(l.dueAt)}</strong> · Home: R${b.r}/Row ${b.rw}${l.photo?' · 📸':''}</p>
+          </div>
         </div>
         <div style="display:flex;gap:6px;">
           <button class="btn-soft sage" data-ret="${l.id}">Return</button>
@@ -1744,7 +1775,17 @@ function handleAuditScan(raw) {
     return;
   }
   const mode = document.getElementById('cam-mode').value;
-  if (mode === 'lookup') {
+  if (mode === 'checkout') {
+    beep(true);
+    const loan = activeLoanFor(b.id);
+    if (loan) {
+      returnLoan(loan.id);
+      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>✓ Returned: ${esc(b.t)}</h4><p>Put back on Rack #${b.r}, Row ${b.rw}, Pos ${b.ps}</p></div></div>`);
+    } else {
+      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Checkout Ready: ${esc(b.t)}</h4><p>Enter student name &amp; snap verification photo.</p></div></div>`);
+      openSelfBorrowModal(b.id);
+    }
+  } else if (mode === 'lookup') {
     beep(true); locateIn3D(b, false);
     log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>${esc(b.t)}</h4><p>Sent to 3D Map → Rack #${b.r}, Row ${b.rw}</p></div></div>`);
   } else if (mode === 'return') {
@@ -1771,6 +1812,10 @@ async function startCamera() {
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     const video = document.getElementById('cam-video');
+    const overlay = document.getElementById('cam-overlay');
+    const octx = overlay.getContext('2d');
+    const workCanvas = document.createElement('canvas');
+    const wctx = workCanvas.getContext('2d', { willReadFrequently: true });
     video.srcObject = camStream; await video.play();
     video.style.display = 'block';
     document.getElementById('cam-reticle').style.display = 'block';
@@ -1778,30 +1823,158 @@ async function startCamera() {
     document.getElementById('btn-cam-start').disabled = true;
     document.getElementById('btn-cam-stop').disabled = false;
     camRunning = true;
-    if ('BarcodeDetector' in window) {
-      const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] });
-      let lastVal = '', lastAt = 0;
-      const tick = async () => {
-        if (!camRunning) return;
-        try {
-          const hits = await detector.detect(video);
-          if (hits.length) {
-            const v = hits[0].rawValue;
-            if (v !== lastVal || Date.now() - lastAt > 2500) {
-              lastVal = v; lastAt = Date.now();
-              handleAuditScan(v);
-            }
+
+    const nativeDet = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] }) : null;
+    let lastVal = '', lastAt = 0;
+    const drawQuad = (pts) => {
+      octx.clearRect(0, 0, overlay.width, overlay.height);
+      if (!pts || pts.length < 3) return;
+      octx.strokeStyle = '#34D399'; octx.lineWidth = 4;
+      octx.beginPath();
+      pts.forEach((p, i) => i ? octx.lineTo(p.x, p.y) : octx.moveTo(p.x, p.y));
+      octx.closePath(); octx.stroke();
+    };
+    const tick = async () => {
+      if (!camRunning) return;
+      if (video.videoWidth > 0) {
+        overlay.width = video.videoWidth; overlay.height = video.videoHeight;
+        let hitVal = null, hitPts = null;
+        if (nativeDet) {
+          try {
+            const hits = await nativeDet.detect(video);
+            if (hits.length) { hitVal = hits[0].rawValue; hitPts = hits[0].cornerPoints; }
+          } catch (_) {}
+        }
+        if (!hitVal && typeof window.jsQR === 'function') {
+          workCanvas.width = video.videoWidth; workCanvas.height = video.videoHeight;
+          wctx.drawImage(video, 0, 0);
+          const img = wctx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+          const qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if (qr && qr.data) {
+            hitVal = qr.data;
+            hitPts = [qr.location.topLeftCorner, qr.location.topRightCorner, qr.location.bottomRightCorner, qr.location.bottomLeftCorner];
           }
-        } catch (_) {}
-        camLoop = requestAnimationFrame(tick);
-      };
-      tick();
-    } else {
-      toast('Camera open! Your browser lacks native BarcodeDetector — use Chrome/Edge or USB 1D scanner.');
-    }
+        }
+        drawQuad(hitPts);
+        if (hitVal && (hitVal !== lastVal || Date.now() - lastAt > 2600)) {
+          lastVal = hitVal; lastAt = Date.now();
+          handleAuditScan(hitVal);
+        }
+      }
+      camLoop = requestAnimationFrame(tick);
+    };
+    tick();
+    toast(nativeDet || typeof window.jsQR === 'function' ? 'CV Scanner live (QR + Barcode)' : 'Camera open! Use Chrome/Edge or USB 1D scanner.');
   } catch (e) {
     toast('Could not open camera: ' + e.message);
   }
+}
+
+function captureSnapshotFromVideo(videoEl) {
+  if (!videoEl || !videoEl.videoWidth) return '';
+  const c = document.createElement('canvas'); c.width = 180; c.height = 135;
+  c.getContext('2d').drawImage(videoEl, 0, 0, 180, 135);
+  return c.toDataURL('image/jpeg', 0.72);
+}
+
+function openSelfBorrowModal(bookId) {
+  const b = bookById.get(bookId);
+  if (!b) return;
+  let capturedPhoto = '';
+  let modalCam = null;
+  const qrPayload = `RJC|${b.id}|${b.no||'NA'}|R${String(b.r).padStart(2,'0')}-S${b.rw}-P${b.ps}`;
+  let qrSvg = '';
+  if (typeof window.qrcode === 'function') {
+    try { const qr = window.qrcode(0, 'M'); qr.addData(qrPayload); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (_) {}
+  }
+  openModal(`
+    <div style="display:flex;gap:14px;align-items:center;">
+      <div style="width:68px;height:68px;border-radius:12px;background:#FFF;padding:4px;flex-shrink:0;box-shadow:var(--shadow-sm);">${qrSvg || '<div class="mono" style="font-size:10px;text-align:center;padding-top:20px;">QR</div>'}</div>
+      <div>
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--sage);">${esc(b.no||b.id)} · Rack #${b.r}, Row ${b.rw}</div>
+        <h3 style="margin-top:2px;font-size:18px;">${esc(b.t)}</h3>
+        <div style="font-size:12px;color:var(--ink-2);">${esc(b.a||'Author unlisted')}</div>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:14px;">
+      <div class="field"><label>Your Name (विद्यार्थ्याचे नाव)</label><input id="sb-name" placeholder="e.g. Aarav Kulkarni" autofocus /></div>
+      <div class="field"><label>Class / Roll No</label><input id="sb-cls" placeholder="e.g. 8A · Roll 14" /></div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field"><label>Phone (Optional)</label><input id="sb-ph" placeholder="Parent contact" /></div>
+      <div class="field"><label>Return In</label><select id="sb-days"><option value="7">7 Days</option><option value="14" selected>14 Days</option><option value="30">30 Days (Teacher)</option></select></div>
+    </div>
+    <div style="margin-top:12px;background:var(--surface-soft);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:12px;">
+      <div style="position:relative;width:96px;height:72px;border-radius:10px;background:#1D1A17;overflow:hidden;flex-shrink:0;display:grid;place-items:center;color:#FAF6F0;font-size:11px;">
+        <video id="sb-vid" playsinline muted style="width:100%;height:100%;object-fit:cover;display:none;"></video>
+        <img id="sb-img" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Borrower photo" />
+        <span id="sb-ph-txt">📸</span>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:700;">Checkout Photo Proof (Local PC Only)</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">Saved offline in this school PC's IndexedDB — never uploaded online.</div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button type="button" class="btn-soft" id="sb-cam-btn" style="padding:5px 10px;font-size:11px;">Start Webcam</button>
+          <button type="button" class="btn-soft sage" id="sb-snap-btn" style="padding:5px 10px;font-size:11px;display:none;">Snap Photo</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-soft" id="m-cancel">Cancel</button>
+      <button class="btn-main" id="m-ok">Confirm &amp; Borrow Book</button>
+    </div>
+  `);
+  const stopModalCam = () => { if (modalCam) { modalCam.getTracks().forEach(t => t.stop()); modalCam = null; } };
+  document.getElementById('m-cancel').onclick = () => { stopModalCam(); closeModal(); };
+  document.getElementById('sb-cam-btn').onclick = async () => {
+    try {
+      // Reuse active scanner video if already running, otherwise open webcam!
+      if (camStream) {
+        capturedPhoto = captureSnapshotFromVideo(document.getElementById('cam-video'));
+        document.getElementById('sb-img').src = capturedPhoto;
+        document.getElementById('sb-img').style.display = 'block';
+        document.getElementById('sb-ph-txt').style.display = 'none';
+        toast('Captured checkout photo from active webcam!');
+        return;
+      }
+      modalCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      const v = document.getElementById('sb-vid');
+      v.srcObject = modalCam; await v.play();
+      v.style.display = 'block'; document.getElementById('sb-ph-txt').style.display = 'none';
+      document.getElementById('sb-snap-btn').style.display = 'inline-flex';
+      document.getElementById('sb-cam-btn').style.display = 'none';
+    } catch (err) { toast('Webcam unavailable — you can still borrow without photo.'); }
+  };
+  document.getElementById('sb-snap-btn').onclick = () => {
+    capturedPhoto = captureSnapshotFromVideo(document.getElementById('sb-vid'));
+    document.getElementById('sb-img').src = capturedPhoto;
+    document.getElementById('sb-img').style.display = 'block';
+    document.getElementById('sb-vid').style.display = 'none';
+    stopModalCam();
+  };
+  document.getElementById('m-ok').onclick = () => {
+    const nm = document.getElementById('sb-name').value.trim();
+    if (!nm) return toast('Please enter student name');
+    const cls = document.getElementById('sb-cls').value.trim() || 'Student';
+    const ph = document.getElementById('sb-ph').value.trim();
+    const days = Number(document.getElementById('sb-days').value);
+    if (!capturedPhoto && modalCam) capturedPhoto = captureSnapshotFromVideo(document.getElementById('sb-vid'));
+    stopModalCam();
+    snapshotUndo();
+    let mem = state.members.find(m => m.name.toLowerCase() === nm.toLowerCase() && m.cls.toLowerCase() === cls.toLowerCase());
+    if (!mem) {
+      mem = { id: 'M-' + Date.now().toString().slice(-5), name: nm, role: days >= 30 ? 'teacher' : 'student', cls, roll: '—', phone: ph, limit: days >= 30 ? 6 : 2 };
+      state.members.push(mem);
+    }
+    state.loans.unshift({
+      id: 'LN-' + Date.now(), bookId: b.id, memberId: mem.id,
+      issuedAt: daysFromNow(0), dueAt: daysFromNow(days), returnedAt: null, renewCount: 0, photo: capturedPhoto
+    });
+    state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mem.id));
+    rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
+    if (activeView === 'map') locateIn3D(b, false);
+    toast(`Checked out "${b.t}" to ${nm}${capturedPhoto?' (📸 verified)':''}!`);
+  };
 }
 function stopCamera() {
   camRunning = false;
