@@ -201,6 +201,33 @@
     box-shadow: 0 4px 12px rgba(45, 90, 76, 0.24);
   }
   .dock-btn.locked { display: none; }
+  /* Librarian mode: all 6 tabs + admin controls fit cleanly on ONE row with ZERO overlap! */
+  body.role-librarian .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  body.role-librarian .brand { padding: 4px 10px 4px 6px; gap: 7px; flex-shrink: 1; min-width: 0; }
+  body.role-librarian .brand-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+  body.role-librarian .brand-sub { font-size: 10px; white-space: nowrap; }
+  body.role-librarian .topbar .dock { flex-shrink: 0; gap: 2px; padding: 3px; }
+  body.role-librarian .dock-btn { padding: 6px 10px; font-size: 11.5px; gap: 4px; }
+  body.role-librarian .top-actions { gap: 4px; flex-shrink: 0; }
+  body.role-librarian .icon-btn { padding: 6px 9px; font-size: 11px; gap: 4px; }
+  body.role-librarian #btn-backup { display: none; } /* Lives cleanly inside ⚙ Settings -> Data & Audit */
+  body.role-librarian #btn-zen-ui { display: none; }
+  body.role-librarian.is-map-view #btn-zen-ui { display: inline-flex; visibility: visible; pointer-events: auto; }
+  @media (max-width: 1320px) {
+    body.role-librarian .brand-sub { display: none; }
+    body.role-librarian .brand-name { max-width: 130px; }
+    body.role-librarian .dock-btn { padding: 5px 8px; font-size: 11px; }
+    body.role-librarian .icon-btn { padding: 5px 8px; font-size: 10.5px; }
+  }
+  @media (max-width: 1020px) {
+    body.role-librarian .brand > div:last-child { display: none; }
+  }
   /* Strict Student Mode Isolation: zero admin/backup/settings/sync clutter */
   body.role-student .admin-only { display: none !important; }
   body.role-librarian #mode-librarian { display: none !important; }
@@ -814,9 +841,9 @@
       <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
       <button class="icon-btn admin-only" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
       <button class="icon-btn admin-only" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
-      <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
+      <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶</button>
       <button class="icon-btn admin-only" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
-      <button class="icon-btn" id="mode-student" data-role="student" title="Exit &amp; lock Librarian Studio back to Student Find">← Exit &amp; Lock</button>
+      <button class="icon-btn" id="mode-student" data-role="student" title="Exit &amp; lock Librarian Studio back to Student Find">🔒 Lock</button>
       <button class="icon-btn primary" id="mode-librarian" data-role="librarian" title="Unlock Librarian Studio with password">🔒 Librarian Studio</button>
     </div>
   </header>
@@ -1485,7 +1512,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229i' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229j' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
