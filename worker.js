@@ -476,6 +476,11 @@ async function handleApi(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/') {
+      const target = new URL('/library_kiosk.html', url);
+      target.search = url.search;
+      return env.ASSETS.fetch(new Request(target, request));
+    }
     if (url.pathname.startsWith('/api/')) {
       try {
         return await handleApi(request, env);
