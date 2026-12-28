@@ -218,15 +218,15 @@
   .btn-sm.sec { background: var(--bg-warm); color: var(--text); box-shadow: none; }
   .btn-sm.sec:hover { background: #E7DFD2; }
 
-  /* Bottom Camera & Toggle Dock — matches exact 46px height & frosted capsule geometry of topbar! */
+  /* Bottom Camera & Toggle Dock — exact 46px Liquid Glass capsule matching topbar! */
   #bottom-bar {
     position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     height: 46px;
-    background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-    border: none; border-radius: 999px;
+    background: rgba(255, 253, 249, 0.58); backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.62); border-radius: 999px;
     padding: 4px 6px; display: flex; gap: 3px; align-items: center;
     z-index: 22;
-    box-shadow: 0 12px 32px rgba(42, 30, 18, 0.16), inset 0 0 0 1px rgba(42, 30, 18, 0.06);
+    box-shadow: 0 12px 32px rgba(42, 30, 18, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(42, 30, 18, 0.06);
     max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
   }
   #bottom-bar::-webkit-scrollbar { display: none; }
@@ -416,6 +416,7 @@
   <button class="dock-btn" data-cam="aisle2">6–10</button>
   <button class="dock-btn" data-cam="aisle3">1–5</button>
   <button class="dock-btn" data-cam="aisle4">23–27</button>
+  <button class="dock-btn" data-cam="aisle5">28–32</button>
   <button class="dock-btn" id="btn-walk">Walk</button>
   <div class="dock-sep"></div>
   <button class="dock-btn toggle-on" id="tog-labels">Labels</button>
@@ -1179,8 +1180,8 @@ BOARDS.forEach(b => {
     rod.position.set(b.pos[0] + dx, rodBot + rodH / 2, b.pos[2] + 0.02);
     gSolid.add(rod); registerMesh(rod);
   });
-  const sp = makeLabelSprite(b.title, '#7f1d1d', '#fef2f2', '#ef4444', 0.80, true);
-  sp.position.set(b.pos[0], b.pos[1] + 0.44, b.pos[2]);
+  const sp = makeLabelSprite(b.title, '#7f1d1d', '#fef2f2', '#ef4444', 0.96, true);
+  sp.position.set(b.pos[0], ROOM_H + 0.22, 2.58);
   gLabels.add(sp);
 });
 
@@ -1389,9 +1390,9 @@ const banner = new THREE.Mesh(
 banner.position.set(3.25, 1.48, 0.04);
 gSolid.add(banner); registerMesh(banner);
 
-// Blue 4-tier display rack inside left of door/partition
+// Blue 4-tier display rack tucked cleanly flush against front wall (not sticking into center walkway)
 const blueRackGrp = new THREE.Group();
-blueRackGrp.position.set(4.65, 0, 0.62);
+blueRackGrp.position.set(4.65, 0, 0.24);
 const bluePostMat = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.4 });
 const shelfWhiteMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 });
 [[-0.36,-0.16],[0.36,-0.16],[-0.36,0.16],[0.36,0.16]].forEach(([px,pz]) => makeBox(0.03, 1.18, 0.03, bluePostMat, px, 0.59, pz, blueRackGrp));
@@ -2229,6 +2230,7 @@ const CAM_PRESETS = {
   aisle2:   { pos: [3.74, 1.62, 1.65], target: [3.74, 1.45, 7.8] },
   aisle3:   { pos: [5.82, 1.62, 1.65], target: [5.82, 1.45, 7.8] },
   aisle4:   { pos: [7.82, 1.62, 1.65], target: [7.82, 1.45, 7.8] },
+  aisle5:   { pos: [9.78, 1.62, 1.65], target: [9.78, 1.45, 7.8] },
 };
 
 function flyCamera(posArr, targetArr, dur = 0.85) {
