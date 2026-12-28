@@ -1,0 +1,85 @@
+# PROJECT_LOG.md — R. J. Chavre School Library
+
+Concise master reference for humans and future coding agents (**Codex, Claude Code, Cursor, Antigravity**). Keep entries factual and current.
+
+---
+
+## 1. Project Purpose & Ground-Truth Sources
+
+A zero-build, offline-friendly **single-page WebGL 3D Digital Twin + Live Library Kiosk** for **R. J. Chavre School Library, Karanja (Lad)**.
+
+**Built exclusively from 3 real-world sources:**
+1. **`source_data/RJC_Library_Catalog_Original_2026-12-28.pdf`** — 207-page Crystal Reports export (`28-Dec-26`), embedded `/AAAAAC+Kokila` TrueType subset (165 glyphs). Extracted **7,031 / 7,031** books (`0` missing pages, `0` blank titles, `0` broken tags).
+2. **`WhatsApp Video 2026-12-28 at 9.18.49 AM.mp4`** (not committed) — Walkthrough establishing room dimensions, all 6 overhead beam boards (`11–16`, `17–22`, `6–10`, `1–5`, `23–27`, `28–32`), **5 physical shelf rows per rack**, **double-sided interior steel rows**, and red sprinkler pipe routing.
+3. **`WhatsApp Video 2026-12-28 at 9.22.21 AM.mp4`** (not committed) — Shelf-front sticker audit (`17 - OTHER BOOKS`, `18 - COMPUTER BOOKS`, `3- कथा/कादंबऱ्या`, `4- कथा/कादंबऱ्या`, `9 - इंग्रजी पुस्तके`, etc.).
+
+---
+
+## 2. Real-World Librarian Problems Solved
+
+| Librarian Pain Point | Solution Built |
+| :--- | :--- |
+| Excel only stored `Student Name + Barcode No` (no book title) → manual flashcards needed | **Auto-Hydrated Scan & Issue:** Scanning any 1D barcode or QR instantly displays title, Marathi+English text, author, price, photo proof, and exact return shelf. |
+| Broken/relabelled books force re-printing stickers | **Permanent Opaque QR (`RJC|<id>`):** QR IDs stay locked forever; `qrAlias` re-linking lets you rename/move books in the DB without re-printing labels. |
+| Books overflowing alphabetically (e.g. `A` fills 2+ shelves before `B`) | **Dynamic Shelf Overflow (`Shelf Studio`):** Drag-and-drop 5-row layout (`S01..S05`) with auto-continuation chips (`अ (cont.)`). |
+| Unassigned / orphaned books when racks change | **Unassigned / Staging Box (`r = 0`):** Deleting a rack or shrinking rows never deletes books — they stay tracked safely until re-assigned. |
+| Hard to locate books & set up physical shelves | **Same-Page 3D Map + VR Pull-Out Book:** Click any book to fly into its aisle, pull out the 3D hardcover with scannable QR back cover, open checkout card, and borrow/return live. |
+| Printing labels & backing up registers | **A4 Sticker Studio & Exports:** Book QR stickers, Shelf Edge Strips (`RJC-SHELF|L#|R##|S#`), Line & Rack Signs, 3-sheet Excel `.xlsx`, A4 PDF report, CSV, JSON Backup, 25-step Undo (`Ctrl+Z`). |
+
+---
+
+## 3. Immutable vs. Dynamic Data Contract
+
+| 🔒 **Permanent (LOCKED in `source_data/`)** | 🔄 **Dynamic (Live in Kiosk `IndexedDB` / `localStorage`)** |
+| :--- | :--- |
+| `QR ID` (`RJC-0001`..`RJC-7031`) | Active Loan Status (`Available` / `Issued` / `Hold`) |
+| `PDF Page` (`1`..`207`) | Student Name, Class, Issue/Due/Return Dates |
+| `Book Code` (`JC…` / `RJ…`) | Local-only Webcam Photo-Proof Thumbnails (never uploaded) |
+| `Book Name` & `Author` (verbatim PDF text) | Rack / Row / Position (`L#·R##·S1–S5·P##`) |
+| `PDF Category` (`b.rt`: `बालसाहित्य`, `माहितीपर`, `कादंबरी`, etc.) | Custom Racks (`rjc_custom_layout_v1`), Overdue Flags, Holds |
+| `Price (₹)`, `Language`, `Source Flags` | QR Alias re-links, Custom English overrides, Audit Logs |
+
+- **Immutable Vault:** `source_data/` holds the original PDF (`SHA-256: 5c603c5065120d5571848dfa7670d830d5272811f57d5f97081e2cdfeaff8510`), `catalog_rjc_immutable.md` (complete 7,031-row table), `.csv`, `.json`, `PDF_CATALOG_ARCHIVE.md`, and `CATALOG_CHECKSUM.sha256`. Frozen in Git tag **`catalog-source-v1`**.
+
+---
+
+## 4. Physical Library Layout (Verified Facts)
+
+- **Room:** `12.70 m (X) × 11.40 m (Z) × 3.25 m (Y)`. Door at `Z = 0` (`X = 0.60 → 2.10`), back poster collage wall at `Z = 11.40`.
+- **6 Physical Rack Lines (5 rows each: `S01` top → `S05` bottom):**
+  - `L1`: `R11–R16` (`X = 0.34`, Right Wall) — **Single-sided**
+  - `L2`: `R17–R22` (`X = 2.48`) — **Double-sided**
+  - `L3`: `R06–R10` (`X = 4.55`) — **Double-sided**
+  - `L4`: `R01–R05` (`X = 6.62`) — **Double-sided**
+  - `L5`: `R23–R27` (`X = 8.68`) — Paired back-to-back with `L6`
+  - `L6`: `R28–R32` (`X = 9.16`) — Paired back-to-back with `L5`, faces Reading Hall
+- **Known PDF-vs-Sticker Discrepancies (flagged in UI):** Bay `17` board says `MAGAZINE` / shelf sticker says `17 - OTHER BOOKS`; Bay `18` board says `OTHER BOOKS` / sticker says `18 - COMPUTER BOOKS`.
+- **Source PDF Quirks Preserved (never silently deleted):** `762` missing authors, `31` duplicate book numbers, `18` sub-copies, `5` bad chars, `7` high prices, `1` missing number.
+
+---
+
+## 5. Chronological Build Log
+
+| Commit | Summary |
+| :--- | :--- |
+| `8b37afc` | Initial standalone `rj_chavre_library_3d.html`, `README.md`, `LIBRARIES.md`, `AGENTS.md`. |
+| `2ec469e` | Fixed Reading Hall back-West corner seam, barred window wall, collage span, props & fire pipes. |
+| `a62aa72` | Decoded all 7,031 books from Kokila-subset PDF; built `library_kiosk.html` (warm ivory paper UI). |
+| `8a34126` | Restyled `rj_chavre_library_3d.html` to match kiosk warm palette (kept `CAD Blueprint` & `Splat` distinct). |
+| `196a251` | Merged into unified SPA (`index.html` → `library_kiosk.html`, embedded `?embed=1` 3D Map tab + `postMessage` bridge). |
+| `5768f2f` | Balanced 32-rack catalog, VR 3D pull-out hardcover books with live QR back cover, `jsQR` webcam CV, local photo-proof self-checkout. |
+| `930bd92` | `L1–L6` printable A4 Sticker Studio (Book QR, Shelf Edge Strips w/ audit auto-lock, Line/Rack Signs), permanent `RJC|<id>` QR + Re-link, 3-sheet Excel `.xlsx` & PDF reports. |
+| `a1df9e8` | Fixed close-up aisle camera collision (`minDistance = 0.42`), emissive book fills, z-index overlaps. |
+| `1c68676` | English+Marathi category pills, Roman↔Devanagari search, live suggestion dropdown, tactile 3D book cards & pop-up preview modal. |
+| `71f08b9` | Bilingual English+Marathi titles/authors across views, language filter pills, cleaned `Dr.` dot bug. |
+| `3ee673c` | Added `WASD` movement, sliding AABB collision (`SOLID_OBSTACLES`), and outer wall cutaway. |
+| `c91e10d` | Split controls: **Left `WASD`** = move position; **Right `↑↓←→`** = pure 3D camera rotation (trackpad mirror). |
+| *Latest* | **Immutable `source_data/` PDF vault** (`catalog_rjc_immutable.md`, CSV, JSON, SHA-256, tag `catalog-source-v1`); **floating frosted-glass pills & full-screen `100vw×100vh` 3D Map + `◎ Full View`**; **sideways category shelf rows + fixed-height paged grid + `A–Z / अ–ज्ञ` jump rail**; **exact PDF `b.rt` category badges/search + grouped `<mark>`-highlighted suggestions + recent/trending chips**; **5 rows/rack across 7,031 live books**; **double-sided `17–22`/`6–10`/`1–5` racks**; **removed front stairs**; **translucent `Walls: Glass/Solid/Open` toggle**; **unobstructed overhead boards (`11`..`16`, `17`..`22`)**; **`✎ Build` Interactive 3D Rack Builder & Simulator** (`+ Add`, floor drag-snap, Rows/Cols/Length/Depth/2-Way/Rotate/Duplicate/Delete/Export JSON). |
+
+---
+
+## 6. Pending / Optional Future Enhancements
+- Connect the **`✎ Build` custom racks** directly into `library_kiosk.html` `Shelf Studio` live dropdowns (currently persisted independently in `rjc_custom_layout_v1` JSON + 3D simulator).
+- Add full **Staging Box drag-and-drop card queue** right inside `Shelf Studio` (currently Staging books display in `Find Books` `⚠ Unassigned` pill & banner).
+- Enable **GitHub Branch Ruleset** on `main` protecting `source_data/**` from accidental edits (manual 1-minute GitHub Settings step — documented in `source_data/PDF_CATALOG_ARCHIVE.md`).
+- Optional **re-verify `library_kiosk.html` in a fresh hard-refreshed browser tab** (prior QA caught browser HTTP cache serving old `library_kiosk.html`; cache-busting `?v=20261228d` + `no-store` meta tags + `IndexedDB` 5-row migration have now been added).

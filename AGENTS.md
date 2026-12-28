@@ -1,63 +1,44 @@
 # AGENTS.md
 
-Instructions for AI coding agents and human contributors working in this repository.
+Coding-agent instructions for **R. J. Chavre School Library** — a zero-build, single-page WebGL/Three.js Digital Twin + Live Library Kiosk.
 
-## Repository Overview
+For the full chronological build log, librarian requirements, and permanent vs. dynamic data schema, read [`PROJECT_LOG.md`](./PROJECT_LOG.md).
 
-This is a **single-file, zero-build WebGL / Three.js application**:
+## Commands
+- Local preview (no build step, no `package.json`):
+  ```bash
+  python -m http.server 8765
+  ```
+  Open `http://localhost:8765/` (`index.html` redirects to `library_kiosk.html`).
+- Standalone 3D viewer: `http://localhost:8765/rj_chavre_library_3d.html`
+- Verify immutable PDF checksum (PowerShell):
+  ```powershell
+  Get-FileHash source_data\RJC_Library_Catalog_Original_2026-12-28.pdf -Algorithm SHA256
+  ```
 
-- **`rj_chavre_library_3d.html`** — Entire app (styles, UI markup, library data, procedural `CanvasTexture` generators, Three.js scene graph, raycasting, route guidance, camera controller, `CAD Blueprint` mode, and `Gaussian Splat` point-cloud preview).
-- **`README.md`** — End-user documentation and rack/book count reference.
-- **`LIBRARIES.md`** — Dependencies, CDN imports, offline hosting notes, and optional media tools.
+## Core Architecture & File Map
+- `index.html` — Entry redirect to `library_kiosk.html?v=…`.
+- `library_kiosk.html` — Unified SPA (Student Find, embedded full-screen 3D Map, Librarian Desk, Catalog, 5-Row Shelf Studio, Webcam QR Scan & Print Studio, `IndexedDB` persistence, Undo `Ctrl+Z`, CSV/Excel/PDF export).
+- `rj_chavre_library_3d.html` — Three.js 3D scene (`Realistic 3D`, `CAD Blueprint`, `Gaussian Splat` point-cloud preview), 5-row double-sided racks, VR hardcover pull-out book with live QR, `WASD` + `↑↓←→` camera split, `Walls: Glass/Solid/Open`, and `✎ Build` Rack Builder & Simulator.
+- `catalog_rjc.json` / `catalog_rjc.js` — Live working 7,031-book catalog (`window.RJC_CATALOG`), reflowed to 5 rows/rack (`S01..S05`).
+- `source_data/` — **IMMUTABLE VAULT. NEVER EDIT OR DELETE.** Original 207-page PDF + SHA-256 manifest + `catalog_rjc_immutable.{md,csv,json}`.
 
-There is **no `package.json`**, bundler, or build step. Keep it directly runnable via any static HTTP server or browser.
-
-## Local Preview Command
-
-```bash
-python -m http.server 8765
-```
-
-Open: `http://localhost:8765/rj_chavre_library_3d.html`
-
-## Critical Spatial & Coordinate Invariants
-
-Do **not** accidentally mirror or invert the room layout:
-
-- Units: **meters**, right-handed Three.js (`+Y` up).
-- Room footprint: `ROOM_W = 12.70` (`X`), `ROOM_L = 11.40` (`Z`), `ROOM_H = 3.25` (`Y`).
-- **Front Entrance Wall is `Z = 0`**, glass double door centered around `X = 1.35` (`0.60 → 2.10`).
-- **Back Wall (poster collage & back cupboards) is `Z = 11.40`.**
-- Standing at the door (`Z ≈ 0`) looking inside (`+Z`):
-  - **RIGHT = `-X` (near `X = 0`)** → **Racks `11–16` (`X = 0.34, faceX = +1`)** sit on the **right wall**.
-  - **LEFT = `+X` (near `X = 12.7`)** → **Racks `17–22` (`X = 2.48, faceX = -1`)**, `"किताबों का रिश्ता"` poster, lobby, counter, Aisles 2/3/4, and Reading Hall (`X ≈ 9.2 → 12.7`).
-- When moving/adding racks or furniture, update **both**:
-  1. Solid scene definitions (`RACK_DATA`, `BOARDS`, `makeBox(...)`, etc.)
-  2. `buildGaussianSplatCloud()` so Gaussian Splat mode stays aligned with Realistic 3D and CAD Blueprint modes.
-- Call `registerMesh(mesh, isWall)` on any new visible solid mesh/poster/prop so **`CAD Blueprint`** mode converts it cleanly to blueprint styling.
-- Keep `selectRack()` camera fly-to positioned inside `rack.aisleX` so the opposite rack row never blocks the selected rack.
-
-## Key Data & Code Sections in `rj_chavre_library_3d.html`
-
-1. `BOOK_STATS` — Transcribed category counts from the yellow `ग्रंथ विभाग` board.
-2. `BOARDS` — The 6 overhead beam signboards (`11–16`, `17–22`, `6–10`, `1–5`, `23–27`, `28–32`).
-3. `RACK_DATA` — All 32 bays (coordinates, Marathi/English names, stickers, notes, theme colors).
-4. `AREAS` — Sidebar quick-jump locations.
-5. `make*Texture()` — Procedural HTML `<canvas>` textures for signage, posters, tiles, and badges (use `colorSpace = THREE.SRGBColorSpace`).
-6. `buildGaussianSplatCloud()` — Point-cloud sampling for Gaussian Splat mode.
-7. `selectRack()` / `clearRoute()` — Cyan walking-route tube, floating beacon, detail card, and aisle camera framing.
-8. `setMode()` — Switches cleanly between `realistic`, `cad`, and `splat`.
+## Critical Gotchas & Spatial Invariants
+- **DO NOT** mirror or flip the room (`ROOM_W = 12.70` X, `ROOM_L = 11.40` Z, `ROOM_H = 3.25` Y, `+Y` up):
+  - Entrance glass double door at **`Z = 0`** (`X = 0.60 → 2.10`). Back collage wall at **`Z = 11.40`**.
+  - Standing at door looking in (`+Z`): **RIGHT = `-X`** (`R11–R16` single-sided on wall); **LEFT = `+X`** (`R17–R22`, `R6–R10`, `R1–R5` double-sided; `R23–R27`/`R28–R32` paired back-to-back; Reading Hall).
+- **Every school rack has 5 physical rows (`S01` top → `S05` bottom).** Keep `SHELF_YS`, `Shelf Studio`, `QR Row Picker`, and `catalog_rjc.*` synced.
+- **No exterior stairs** in front of the door (flat landing only). Keep overhead signboards (`11–16`, `17–22`, etc.) clear of sprinkler pipe drops.
+- **Controls:** Left `WASD` = walk/move; Right `↑↓←→` = pure 3D camera rotation (trackpad mirror); `Q/E` = height; `Shift` = sprint; trackpad drag still works.
+- **CAD & Splat parity:** Call `registerMesh(mesh, isWall)` on new visible solid meshes and keep `buildGaussianSplatCloud()` aligned.
+- **Never** modify `source_data/` or lose books on rack deletion (unassigned books must retain status safely in `Staging Box` `r = 0`).
+- **Never** commit raw `.mp4` videos or claim the point-cloud preview is a trained COLMAP/3DGS `.splat` capture.
+- **Privacy:** Webcam checkout uses local-only `IndexedDB` photo proof — never upload photos or implement silent biometric face matching.
+- **Marathi verbatim:** Keep original Devanagari board text and `b.rt` raw PDF category strings intact.
 
 ## Verification Checklist After Edits
-
-1. Confirm **zero JavaScript console errors** and zero failed network requests.
-2. Check **Door View**: Racks `11–16` are on the **right**, `17–22` and `"किताबों का रिश्ता"` poster are on the **left**.
-3. Click **`MHT-CET`** chip: Rack `#13` is selected directly (not Rack `#11`), cyan path turns right into `#13`, and camera frames `#13` cleanly from inside Aisle 1.
-4. Check **`Reading Hall`**, **`Top Plan` + `CAD Blueprint`**, **`Gaussian Splat`**, and **`Overview`**.
-5. Verify the bottom dock fits on ~1024px+ wide screens without horizontal clipping.
-
-## Safety & Accuracy Notes
-
-- Preserve verbatim Marathi (`Devanagari`) and English board text unless the user provides updated photos/counts from the school library.
-- Do not commit large raw `.mp4` walkthrough videos or temporary frame dumps to Git (keep them excluded via `.gitignore`).
-- Do not claim the point-cloud preview is a trained COLMAP/3DGS `.splat` capture unless actual photogrammetry assets are added.
+1. Confirm **0 console errors** and **0 failed network requests** on `library_kiosk.html` and `rj_chavre_library_3d.html`.
+2. Check JS brace/paren balance when editing inline `<script>` blocks (no bundler/Node required).
+3. Test `Find Books` sideways shelf rows, paged grid, empty-focus search suggestions, `bal` exact PDF category (`बालसाहित्य`), and `Show in 3D` same-tab handoff.
+4. Check `Door View` (all 6 rows on `11–16` / `17–22` visible), `Walls: Glass/Solid/Open`, `✎ Build`, and `CAD Blueprint` / `Gaussian Splat` modes.
+5. Bump `?v=` cache-busting query string on `index.html` and `ensureMapMounted()` after significant HTML updates.

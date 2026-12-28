@@ -1,0 +1,5 @@
+source_data/*.pdf binary
+source_data/*.md text eol=lf
+source_data/*.csv text eol=lf
+source_data/*.json text eol=lf
+source_data/*.sha256 text eol=lf

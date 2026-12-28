@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <title>R. J. Chavre School Library — Live Kiosk & Automation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,16 +64,22 @@
     padding-bottom: 140px;
   }
 
-  /* ===== HEADER (FRAMELESS, CALM, FLOATING) ===== */
+  /* ===== HEADER (FLOATING FROSTED-GLASS CORNER PILLS — NO SOLID BAND!) ===== */
   .topbar {
-    position: sticky; top: 0; z-index: 40;
-    padding: 14px 26px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    background: rgba(250, 246, 240, 0.84);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    position: sticky; top: 0; z-index: 50;
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: transparent;
+    pointer-events: none;
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
+  .topbar > * { pointer-events: auto; }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 253, 249, 0.78);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    padding: 6px 14px 6px 7px; border-radius: var(--radius-pill);
+    box-shadow: 0 8px 26px rgba(42, 30, 18, 0.09);
+  }
   .brand-mark {
     width: 40px; height: 40px; border-radius: 14px;
     background: linear-gradient(145deg, var(--sage), #3E7766);
@@ -88,11 +95,12 @@
   }
 
   .mode-switch {
-    background: var(--bg-warm);
+    background: rgba(255, 253, 249, 0.82);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     border-radius: var(--radius-pill);
     padding: 4px;
     display: inline-flex; align-items: center; gap: 2px;
-    box-shadow: inset 0 1px 2px rgba(42, 30, 18, 0.06);
+    box-shadow: 0 8px 26px rgba(42, 30, 18, 0.09);
   }
   .mode-pill {
     padding: 7px 16px; border-radius: var(--radius-pill);
@@ -105,10 +113,12 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .top-actions { display: flex; align-items: center; gap: 7px; }
   .icon-btn {
     padding: 8px 13px; border-radius: var(--radius-pill);
-    background: var(--surface); color: var(--ink-2);
+    background: rgba(255, 253, 249, 0.82);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    color: var(--ink-2);
     font-size: 12.5px; font-weight: 600;
     box-shadow: var(--shadow-sm);
     display: inline-flex; align-items: center; gap: 6px;
@@ -530,19 +540,102 @@
   }
   .arrange-bar .field { min-width: 120px; }
 
-  /* ===== EMBEDDED UNIFIED 3D MAP STAGE ===== */
-  .container.map-mode { max-width: 100%; padding: 4px 16px 0; }
+  /* ===== FULL-SCREEN EDGE-TO-EDGE 3D MAP STAGE (ZERO CROPPING!) ===== */
+  body.is-map-view { overflow: hidden; }
+  body.is-map-view .app-shell { padding-bottom: 0; min-height: 100vh; }
+  body.is-map-view .topbar {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 55;
+    padding: 10px 14px;
+  }
+  body.is-map-view .dock-wrap { bottom: 60px; }
+  body.is-map-view.zen-ui .topbar .brand,
+  body.is-map-view.zen-ui .topbar .mode-switch,
+  body.is-map-view.zen-ui .topbar .icon-btn:not(#btn-zen-ui),
+  body.is-map-view.zen-ui .dock-wrap { opacity: 0; pointer-events: none; transform: translateY(-10px); }
+  body.is-map-view.zen-ui .dock-wrap { transform: translate(-50%, 14px); }
+  #btn-zen-ui { display: none; }
+  body.is-map-view #btn-zen-ui { display: inline-flex; }
+  .container.map-mode { max-width: 100%; padding: 0; margin: 0; }
   .map-stage-wrap {
-    width: 100%; height: calc(100vh - 154px); min-height: 520px;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-warm);
-    box-shadow: var(--shadow-lg);
-    position: relative;
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    border-radius: 0; overflow: hidden;
+    background: var(--bg-warm); box-shadow: none; z-index: 1;
   }
   .map-stage-wrap iframe {
     width: 100%; height: 100%; border: none; display: block;
     background: var(--bg-warm);
+  }
+
+  /* ===== HORIZONTAL SHELF ROWS, PAGED GRID & QUICK JUMP RAIL ===== */
+  .shelf-section { margin: 22px 0 6px; }
+  .shelf-sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding: 0 2px;
+  }
+  .shelf-sec-title { font-size: 16px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .shelf-sec-sub { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .shelf-carousel-wrap { position: relative; }
+  .shelf-carousel {
+    display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity;
+    padding: 6px 4px 14px; scrollbar-width: thin; cursor: grab;
+    -webkit-overflow-scrolling: touch;
+  }
+  .shelf-carousel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .shelf-carousel::-webkit-scrollbar { height: 6px; }
+  .shelf-carousel::-webkit-scrollbar-thumb { background: rgba(42,30,18,0.16); border-radius: 99px; }
+  .shelf-carousel .book-card { min-width: 318px; max-width: 332px; flex-shrink: 0; scroll-snap-align: start; }
+  .car-nav {
+    position: absolute; top: 50%; transform: translateY(-56%); z-index: 5;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(12px);
+    box-shadow: 0 8px 22px rgba(42, 30, 18, 0.16); color: var(--ink);
+    font-size: 20px; font-weight: 700; display: grid; place-items: center;
+    transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+  }
+  .car-nav:hover { background: var(--sage); color: #FFFDF9; transform: translateY(-56%) scale(1.06); }
+  .car-nav.prev { left: -12px; }
+  .car-nav.next { right: -12px; }
+  @media (max-width: 720px) { .car-nav { display: none; } }
+
+  .alpha-rail {
+    display: flex; gap: 4px; overflow-x: auto; padding: 6px 4px; margin: 12px 0 4px;
+    scrollbar-width: none;
+  }
+  .alpha-rail::-webkit-scrollbar { display: none; }
+  .alpha-pill {
+    padding: 5px 10px; border-radius: var(--radius-pill);
+    background: rgba(255, 253, 249, 0.85); color: var(--ink-2);
+    font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    box-shadow: var(--shadow-sm); transition: all 0.15s var(--ease);
+  }
+  .alpha-pill:hover { background: var(--sage-soft); color: var(--sage); }
+  .alpha-pill.active { background: var(--sage); color: #FFFDF9; }
+
+  .pager-bar {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin: 22px auto 6px; padding: 8px 12px;
+    background: rgba(255, 253, 249, 0.85); backdrop-filter: blur(16px);
+    border-radius: var(--radius-pill); box-shadow: var(--shadow-md); width: fit-content; max-width: 100%;
+  }
+  .pg-btn {
+    min-width: 34px; height: 34px; padding: 0 12px; border-radius: var(--radius-pill);
+    font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: transparent;
+    transition: all 0.16s var(--ease);
+  }
+  .pg-btn:hover:not(:disabled) { background: var(--bg-warm); color: var(--ink); }
+  .pg-btn.active { background: var(--sage); color: #FFFDF9; box-shadow: 0 4px 12px rgba(45,90,76,0.22); }
+  .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .rt-badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 99px;
+    background: var(--bg-warm); color: var(--ink-2); font-size: 10px; font-weight: 700;
+    margin-left: 4px; vertical-align: middle;
+  }
+  mark.hl { background: #FBE6A2; color: var(--ink); border-radius: 4px; padding: 0 2px; }
+  .staging-alert {
+    background: var(--ochre-soft); color: #785310; border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12.5px; font-weight: 600;
   }
 
   /* ===== SCANNER & PRINT ===== */
@@ -659,6 +752,7 @@
     </div>
 
     <div class="top-actions">
+      <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
       <button class="icon-btn" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
       <button class="icon-btn" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
     </div>
@@ -700,6 +794,8 @@
         </div>
       </div>
 
+      <div class="alpha-rail" id="find-alpha-rail" aria-label="Quick letter jump"></div>
+      <div id="find-shelves-wrap"></div>
       <div class="book-grid" id="find-grid"></div>
       <div class="load-more-wrap" id="find-more-wrap"></div>
     </section>
@@ -877,7 +973,7 @@
           </div>
           <div class="form-row" style="display:none;margin-bottom:10px;" id="audit-target-row">
             <div class="field"><label>Audit Target Rack</label><select id="audit-rack"></select></div>
-            <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1</option><option value="2">Row 2</option><option value="3">Row 3</option><option value="4">Row 4</option><option value="5">Row 5</option><option value="6">Row 6</option><option value="7">Row 7</option><option value="8">Row 8</option></select></div>
+            <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option><option value="5">Row 5 (S5 Bottom)</option></select></div>
           </div>
           <div class="cam-stage" id="cam-stage">
             <video id="cam-video" playsinline muted style="display:none;"></video>
@@ -915,7 +1011,7 @@
             <select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;"></select>
             <select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;">
               <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
-              <option value="5">Row 5 (S5)</option><option value="6">Row 6 (S6)</option><option value="7">Row 7 (S7)</option><option value="8">Row 8 (S8 Bottom)</option>
+              <option value="5">Row 5 (S5 Bottom)</option>
               <option value="0">All Rows of Rack</option>
               <option value="-1">All 32 Racks</option>
             </select>
@@ -1055,7 +1151,7 @@ let deskTab = 'issued';
 let findCat = 'all';
 let findLang = 'all';
 let findAvailOnly = false;
-let findLimit = 48;
+let findPage = 1;
 let catFlagFilter = 'all';
 let catLimit = 80;
 let camStream = null, camLoop = null, camRunning = false;
@@ -1285,6 +1381,8 @@ function rebuildBookIndex() {
   books = combined.map(src => {
     const ov = state.overrides[src.id];
     const b = ov ? Object.assign({}, src, ov) : Object.assign({}, src);
+    // Auto-migrate any cached legacy 8-row IndexedDB override down to real 5-row layout without losing loans/edits!
+    if (b.rw > 5) { b.rw = src.rw || Math.min(5, Math.ceil((b.rw * 5) / 8)); b.ps = src.ps || b.ps; }
     b.b = b.b || bucketOf(b.t);
     const catMeta = CATS[b.c] || CATS.other;
     const romT = devToRom(b.t), romA = devToRom(b.a), romC = devToRom(catMeta.label);
@@ -1318,7 +1416,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261228d' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -1368,6 +1466,8 @@ function locateIn3D(b, switchToMap = true) {
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-map'));
     document.querySelectorAll('.dock-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'map'));
     document.querySelector('main.container').classList.toggle('map-mode', true);
+    document.body.classList.add('is-map-view');
+    document.body.classList.remove('zen-ui');
     window.scrollTo(0, 0);
   }
   ensureMapMounted(qs);
@@ -1408,49 +1508,134 @@ function renderFindCats() {
       return `<button class="chip ${findCat===k?'active':''}" data-cat="${k}">${esc(m.en)} · ${esc(m.label)} <span class="c-num">${counts[k]}</span></button>`;
     }).join('');
   document.querySelectorAll('#find-cats .chip').forEach(ch => ch.addEventListener('click', () => {
-    findCat = ch.dataset.cat; findLimit = 48; renderFindCats(); renderFindResults();
+    findCat = ch.dataset.cat; findPdfCat = ''; findPage = 1; renderFindCats(); renderFindResults();
   }));
 }
 
 let sugIdx = -1;
+let findPage = 1;
+const FIND_PAGE_SIZE = 24;
+let findLetter = 'all';
+let findPdfCat = '';
+let recentSearches = [];
+try { recentSearches = JSON.parse(localStorage.getItem('rjc_recent_q') || '[]'); } catch {}
+
+function saveRecentSearch(q) {
+  q = (q || '').trim();
+  if (q.length < 2) return;
+  recentSearches = [q, ...recentSearches.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+  try { localStorage.setItem('rjc_recent_q', JSON.stringify(recentSearches)); } catch {}
+}
+
+// Merge obvious PDF typo variations cleanly while keeping original b.rt verbatim on every book!
+function normPdfCat(rt) {
+  const s = String(rt || '').trim();
+  if (!s || /^[-–—]+$/.test(s)) return '';
+  const low = s.toLowerCase().replace(/\s+/g, ' ');
+  if (['बाल साहित्य', 'बीलसाहित्य', 'बालसाहित्य'].includes(s)) return 'बालसाहित्य';
+  if (['stories', 'story', 'stories book'].includes(low)) return 'Stories';
+  if (['english'].includes(low)) return 'English';
+  if (['science'].includes(low)) return 'Science';
+  if (['mathematics', 'mathmatics'].includes(low)) return 'MATHEMATICS';
+  if (['mht - cet', 'mht-cet', 'mhtcet'].includes(low)) return 'MHT-CET';
+  if (['आत्मचरीत्र', 'आत्मचरित्र'].includes(s)) return 'आत्मचरित्र';
+  if (['एतिहासिक', 'ऐतिहासिक'].includes(s)) return 'ऐतिहासिक';
+  if (['व्यक्तीमत्व विकास', 'व्यक्तमत्व विकास', 'व्यक्तिमत्व विकास'].includes(s)) return 'व्यक्तिमत्व विकास';
+  return s;
+}
+
+function hlMatch(text, qRaw) {
+  const safe = esc(text || '');
+  const q = (qRaw || '').trim();
+  if (!q || q.length < 1) return safe;
+  try {
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+    return safe.replace(re, '<mark class="hl">$1</mark>');
+  } catch { return safe; }
+}
+
+function fuzzySubseq(hay, needle) {
+  if (needle.length < 3 || hay.includes(needle)) return false;
+  let j = 0;
+  for (let i = 0; i < hay.length && j < needle.length; i++) if (hay[i] === needle[j]) j++;
+  return j === needle.length && needle.length >= 4 && hay.length <= 42;
+}
+
 function renderSearchSuggestions() {
   const pop = document.getElementById('find-suggest');
   const qRaw = document.getElementById('find-q').value.trim();
   const q = qRaw.toLowerCase();
-  if (!q) { pop.classList.remove('show'); sugIdx = -1; return; }
+
+  if (!q) {
+    const trending = ['बालसाहित्य', 'माहितीपर', 'कादंबरी', 'MHT-CET', 'Science', 'Stories', 'डॉ. सालिम अली', 'JC8585'];
+    let html = '';
+    if (recentSearches.length) {
+      html += `<div class="sug-sec-title">Recent Searches</div><div class="sug-chip-row">` +
+        recentSearches.map(t => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--sage-soft);color:var(--sage);" data-sug-q="${esc(t)}">↺ ${esc(t)}</button>`).join('') + `</div>`;
+    }
+    html += `<div class="sug-sec-title">Popular &amp; Exact PDF Categories</div><div class="sug-chip-row">` +
+      trending.map(t => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--bg-warm);" data-sug-q="${esc(t)}">${esc(t)}</button>`).join('') + `</div>`;
+    pop.innerHTML = html;
+    pop.classList.add('show');
+    sugIdx = -1;
+    pop.querySelectorAll('[data-sug-q]').forEach(el => el.addEventListener('click', () => {
+      document.getElementById('find-q').value = el.dataset.sugQ;
+      pop.classList.remove('show'); findPage = 1; renderFindResults();
+    }));
+    return;
+  }
 
   const matchCats = Object.entries(CATS).filter(([, m]) =>
     m.en.toLowerCase().includes(q) || m.label.toLowerCase().includes(q) || devToRom(m.label).includes(q)
-  ).slice(0, 4);
+  ).slice(0, 3);
 
+  const rtMap = new Map();
   const authorMap = new Map();
+  const codeHits = [];
   const titleHits = [];
   for (const b of books) {
+    const nrt = normPdfCat(b.rt);
+    if (nrt && (nrt.toLowerCase().includes(q) || devToRom(nrt).includes(q))) {
+      rtMap.set(nrt, (rtMap.get(nrt) || 0) + 1);
+    }
     if (b.a && (b.a.toLowerCase().includes(q) || devToRom(b.a).includes(q))) {
       authorMap.set(b.a, (authorMap.get(b.a) || 0) + 1);
     }
-    if (b._q.includes(q)) {
+    const noLow = (b.no || '').toLowerCase();
+    const tLow = b.t.toLowerCase();
+    const romT = b._rom || '';
+    const rtLow = (b.rt || '').toLowerCase();
+    if (noLow === q || noLow.startsWith(q)) codeHits.push(b);
+    if (b._q.includes(q) || rtLow.includes(q) || devToRom(b.rt || '').includes(q) || fuzzySubseq(romT, q)) {
       let sc = 0;
-      if ((b.no || '').toLowerCase() === q) sc += 20;
-      else if ((b.no || '').toLowerCase().startsWith(q)) sc += 10;
-      if (b.t.toLowerCase().startsWith(q) || (b._rom && b._rom.startsWith(q))) sc += 8;
-      else if (b.t.toLowerCase().includes(q) || (b._rom && b._rom.includes(q))) sc += 4;
+      if (noLow === q) sc += 25;
+      else if (noLow.startsWith(q)) sc += 14;
+      if (tLow.startsWith(q) || romT.startsWith(q)) sc += 10;
+      else if (tLow.includes(q) || romT.includes(q)) sc += 5;
+      else if (rtLow.includes(q)) sc += 3;
+      else sc += 1;
       titleHits.push([sc, b]);
     }
   }
   titleHits.sort((a, b) => b[0] - a[0]);
-  const topBooks = titleHits.slice(0, 6).map(x => x[1]);
+  const topRt = Array.from(rtMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const topAuthors = Array.from(authorMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const topBooks = titleHits.slice(0, 6).map(x => x[1]);
 
   let html = '';
+  if (topRt.length) {
+    html += `<div class="sug-sec-title">Exact PDF Categories · मूळ विभाग</div><div class="sug-chip-row">` +
+      topRt.map(([rt, cnt]) => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--ochre-soft);color:#785310;" data-sug-rt="${esc(rt)}">🏷 ${hlMatch(rt, qRaw)} (${cnt})</button>`).join('') +
+      `</div>`;
+  }
   if (matchCats.length) {
-    html += `<div class="sug-sec-title">Categories · विभाग</div><div class="sug-chip-row">` +
+    html += `<div class="sug-sec-title">Sections · विभाग</div><div class="sug-chip-row">` +
       matchCats.map(([k, m]) => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--bg-warm);" data-sug-cat="${k}">${esc(m.en)} · ${esc(m.label)}</button>`).join('') +
       `</div>`;
   }
   if (topAuthors.length) {
     html += `<div class="sug-sec-title">Authors · लेखक</div><div class="sug-chip-row">` +
-      topAuthors.map(([au, cnt]) => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--sage-soft);color:var(--sage);" data-sug-auth="${esc(au)}">✍ ${esc(au)} (${cnt})</button>`).join('') +
+      topAuthors.map(([au, cnt]) => `<button class="chip" style="padding:5px 11px;font-size:11.5px;background:var(--sage-soft);color:var(--sage);" data-sug-auth="${esc(au)}">✍ ${hlMatch(au, qRaw)} (${cnt})</button>`).join('') +
       `</div>`;
   }
   if (topBooks.length) {
@@ -1461,29 +1646,38 @@ function renderSearchSuggestions() {
         return `<button class="sug-item" data-sug-book="${b.id}" role="option">
           <div class="sug-mini-book" style="background:${cm.color};">${esc((b.b || '?').slice(0, 1))}</div>
           <div class="sug-meta">
-            <div class="sug-title">${esc(b.t)}${b._en ? ` <span style="font-weight:500;font-size:11.5px;color:var(--ink-3);">· ${esc(b._en)}</span>` : ''}</div>
-            <div class="sug-sub">${esc(b.a || 'Author unlisted')}${b._aen ? ` (${esc(b._aen)})` : ''} · ${esc(cm.en)} · ${esc(b.no || b.id)} · ${fmtAddr(b)}</div>
+            <div class="sug-title">${hlMatch(b.t, qRaw)}${b._en ? ` <span style="font-weight:500;font-size:11.5px;color:var(--ink-3);">· ${hlMatch(b._en, qRaw)}</span>` : ''}</div>
+            <div class="sug-sub">${esc(b.a || 'Author unlisted')} ${b.rt ? `<span class="rt-badge">${esc(b.rt)}</span>` : ''} · <span class="mono">${hlMatch(b.no || b.id, qRaw)}</span> · ${fmtAddr(b)}</div>
           </div>
           <span class="status-pill st-${st}" style="font-size:10px;">${st === 'available' ? 'Avail' : st}</span>
         </button>`;
       }).join('');
   }
   if (!html) {
-    html = `<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:13px;">No books, authors, or categories match "<strong>${esc(qRaw)}</strong>". Try another letter or Book No.</div>`;
+    html = `<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:13px;">No books, authors, or PDF categories match "<strong>${esc(qRaw)}</strong>". Try another letter or Book No.</div>`;
   }
   pop.innerHTML = html;
   pop.classList.add('show');
   sugIdx = -1;
 
+  pop.querySelectorAll('[data-sug-rt]').forEach(el => el.addEventListener('click', () => {
+    findPdfCat = el.dataset.sugRt; findCat = 'all'; findPage = 1;
+    document.getElementById('find-q').value = '';
+    saveRecentSearch(findPdfCat);
+    pop.classList.remove('show'); renderFindCats(); renderFindResults();
+  }));
   pop.querySelectorAll('[data-sug-cat]').forEach(el => el.addEventListener('click', () => {
-    findCat = el.dataset.sugCat; document.getElementById('find-q').value = '';
+    findCat = el.dataset.sugCat; findPdfCat = ''; findPage = 1;
+    document.getElementById('find-q').value = '';
     pop.classList.remove('show'); renderFindCats(); renderFindResults();
   }));
   pop.querySelectorAll('[data-sug-auth]').forEach(el => el.addEventListener('click', () => {
     document.getElementById('find-q').value = el.dataset.sugAuth;
-    pop.classList.remove('show'); findLimit = 48; renderFindResults();
+    saveRecentSearch(el.dataset.sugAuth);
+    pop.classList.remove('show'); findPage = 1; renderFindResults();
   }));
   pop.querySelectorAll('[data-sug-book]').forEach(el => el.addEventListener('click', () => {
+    saveRecentSearch(qRaw);
     pop.classList.remove('show'); openBookPreviewModal(el.dataset.sugBook);
   }));
 }
@@ -1513,7 +1707,7 @@ function openBookPreviewModal(bookId) {
         <h3 style="margin-top:10px;font-size:21px;line-height:1.25;">${esc(b.t)}</h3>
         ${b._en ? `<div style="font-size:14px;color:var(--sage);font-weight:700;margin-top:2px;">${esc(b._en)}</div>` : ''}
         <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
-        <div style="font-size:12px;color:var(--sage);font-weight:700;margin-top:6px;">${esc(cm.en)} · ${esc(cm.label)}</div>
+        <div style="font-size:12px;color:var(--sage);font-weight:700;margin-top:6px;">${esc(cm.en)} · ${esc(cm.label)}${b.rt ? ` <span class="rt-badge" style="background:var(--ochre-soft);color:#785310;">PDF: ${esc(b.rt)}</span>` : ''}</div>
         <div class="addr-strip" style="margin-top:10px;background:var(--bg-warm);">▦ ${esc(fmtAddr(b))}</div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--surface-soft);padding:10px;border-radius:14px;">
           <div style="width:62px;height:62px;background:#FFF;border-radius:8px;padding:3px;flex-shrink:0;">${makeQrSvg(qrPayload)}</div>
@@ -1546,10 +1740,19 @@ function getFilteredFindBooks() {
   const sort = document.getElementById('find-sort').value;
   let arr = books.filter(b => {
     if (findCat !== 'all' && b.c !== findCat) return false;
+    if (findPdfCat && normPdfCat(b.rt) !== findPdfCat) return false;
+    if (findLetter !== 'all') {
+      if (findLetter === 'unassigned') { if (b.r !== 0) return false; }
+      else if ((b.b || '').toUpperCase() !== findLetter) return false;
+    }
     if (findLang === 'en' && /[\u0900-\u097F]/.test(b.t)) return false;
     if (findLang === 'mr' && !/[\u0900-\u097F]/.test(b.t)) return false;
     if (findAvailOnly && statusOf(b) !== 'available') return false;
-    if (terms.length && !terms.every(t => b._q.includes(t))) return false;
+    if (terms.length && !terms.every(t =>
+      b._q.includes(t) ||
+      (b.rt || '').toLowerCase().includes(t) ||
+      devToRom(b.rt || '').includes(t)
+    )) return false;
     return true;
   });
   if (sort === 'alpha') arr.sort((a, b) => alphaCompare(a.t, b.t));
@@ -1565,75 +1768,200 @@ function getFilteredFindBooks() {
   return arr;
 }
 
-function renderFindResults() {
-  const list = getFilteredFindBooks();
-  document.getElementById('find-count').innerHTML = `Showing <strong>${Math.min(findLimit, list.length).toLocaleString()}</strong> of <strong>${list.length.toLocaleString()}</strong> books`;
-  const slice = list.slice(0, findLimit);
-  const grid = document.getElementById('find-grid');
-  if (!slice.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--ink-3);">No matching books found. Try another spelling, author name, Marathi/English word, or Book No.</div>`;
-    document.getElementById('find-more-wrap').innerHTML = '';
-    return;
-  }
-  const titleCounts = {};
-  for (const b of books) titleCounts[b.t] = (titleCounts[b.t] || 0) + 1;
-  grid.innerHTML = slice.map(b => {
-    const cm = CATS[b.c] || CATS.other;
-    const st = statusOf(b);
-    const loan = activeLoanFor(b.id);
-    const mem = loan ? memberById(loan.memberId) : null;
-    const copies = titleCounts[b.t] || 1;
-    const stText = st === 'available' ? 'Available' : st === 'issued' ? `Out · ${mem.name.split(' ')[0]} · due ${fmtDate(loan.dueAt)}` : st === 'reserved' ? `Hold (${holdsFor(b.id).length})` : st.toUpperCase();
-    return `<article class="book-card">
-      <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — Tap to preview book &amp; QR">
-        <div class="rb-top">RJC<div class="rb-rule"></div></div>
-        <div class="rb-title">${esc(b.t)}${b._en ? `<div style="font-size:8px;font-weight:600;opacity:.88;margin-top:3px;">${esc(b._en)}</div>` : ''}</div>
-        <div>
-          <div class="rb-rule"></div>
-          <div class="rb-foot">${esc(b._aen || b.a || cm.en)}</div>
+function buildBookCardHTML(b, titleCounts) {
+  const cm = CATS[b.c] || CATS.other;
+  const st = statusOf(b);
+  const loan = activeLoanFor(b.id);
+  const mem = loan ? memberById(loan.memberId) : null;
+  const copies = titleCounts[b.t] || 1;
+  const stText = st === 'available' ? 'Available' : st === 'issued' ? `Out · ${mem.name.split(' ')[0]} · due ${fmtDate(loan.dueAt)}` : st === 'reserved' ? `Hold (${holdsFor(b.id).length})` : st.toUpperCase();
+  const isUnassigned = b.r === 0;
+  return `<article class="book-card">
+    <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — Tap to preview book &amp; QR">
+      <div class="rb-top">RJC<div class="rb-rule"></div></div>
+      <div class="rb-title">${esc(b.t)}${b._en ? `<div style="font-size:8px;font-weight:600;opacity:.88;margin-top:3px;">${esc(b._en)}</div>` : ''}</div>
+      <div>
+        <div class="rb-rule"></div>
+        <div class="rb-foot">${esc(b._aen || b.a || cm.en)}</div>
+      </div>
+    </div>
+    <div class="book-body">
+      <div class="book-head">
+        <div style="min-width:0;">
+          <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
+          ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:600;margin-top:1px;">${esc(b._en)}</div>` : ''}
+          <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.6;">Author unlisted</span>'}</div>
+          <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:2px;">${esc(cm.en)} · ${esc(cm.label)}${b.rt ? `<span class="rt-badge">${esc(b.rt)}</span>` : ''}</div>
+        </div>
+        <span class="book-code mono">${esc(b.no || b.id)}</span>
+      </div>
+      <div class="addr-strip" style="${isUnassigned ? 'background:var(--ochre-soft);color:#785310;' : ''}">
+        <span>${isUnassigned ? '⚠' : '▦'}</span><span>${isUnassigned ? 'Unassigned · Staging Box' : esc(fmtAddr(b))}</span>
+        ${copies > 1 ? `<span style="color:var(--sage);font-size:10.5px;">(${copies}x)</span>` : ''}
+      </div>
+      <div class="card-foot">
+        <span class="status-pill st-${st}">● ${esc(stText)}</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">Borrow</button>` : ''}
+          ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
+          ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
+          <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
         </div>
       </div>
-      <div class="book-body">
-        <div class="book-head">
-          <div style="min-width:0;">
-            <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
-            ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:600;margin-top:1px;">${esc(b._en)}</div>` : ''}
-            <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.6;">Author unlisted</span>'}</div>
-            <div style="font-size:10.8px;color:${cm.color};font-weight:700;margin-top:2px;">${esc(cm.en)} · ${esc(cm.label)}</div>
-          </div>
-          <span class="book-code mono">${esc(b.no || b.id)}</span>
-        </div>
-        <div class="addr-strip">
-          <span>▦</span><span>${esc(fmtAddr(b))}</span>
-          ${copies > 1 ? `<span style="color:var(--sage);font-size:10.5px;">(${copies}x)</span>` : ''}
-        </div>
-        <div class="card-foot">
-          <span class="status-pill st-${st}">● ${esc(stText)}</span>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">Borrow</button>` : ''}
-            ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
-            ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
-            <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
-          </div>
-        </div>
-      </div>
-    </article>`;
-  }).join('');
+    </div>
+  </article>`;
+}
 
-  grid.querySelectorAll('[data-preview]').forEach(el => el.addEventListener('click', () => openBookPreviewModal(el.dataset.preview)));
-  grid.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
-  grid.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
-  grid.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
-  grid.querySelectorAll('[data-desk-open]').forEach(btn => btn.addEventListener('click', () => {
+function wireBookCards(root) {
+  root.querySelectorAll('[data-preview]').forEach(el => el.addEventListener('click', () => openBookPreviewModal(el.dataset.preview)));
+  root.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
+  root.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
+  root.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
+  root.querySelectorAll('[data-desk-open]').forEach(btn => btn.addEventListener('click', () => {
     deskSelectedBookId = btn.dataset.deskOpen;
     switchView('desk');
     renderDeskHydrated();
   }));
+}
 
+function enableCarouselDragAndWheel(el) {
+  let isDown = false, startX = 0, scrollL = 0, moved = false;
+  el.addEventListener('mousedown', e => {
+    if (e.target.closest('button, a, .real-book')) return;
+    isDown = true; moved = false; startX = e.pageX - el.offsetLeft; scrollL = el.scrollLeft;
+    el.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => { isDown = false; el.classList.remove('dragging'); });
+  el.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    const dx = (e.pageX - el.offsetLeft) - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    el.scrollLeft = scrollL - dx * 1.15;
+  });
+  el.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth + 4) {
+      el.scrollLeft += e.deltaY * 1.05;
+      e.preventDefault();
+    }
+  }, { passive: false });
+}
+
+function renderAlphaRail() {
+  const rail = document.getElementById('find-alpha-rail');
+  if (!rail) return;
+  const buckets = new Set(books.map(b => (b.b || '').toUpperCase()).filter(Boolean));
+  const order = ['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+  const present = order.filter(x => buckets.has(x));
+  const unassignedCount = books.filter(b => b.r === 0).length;
+  rail.innerHTML = `<button class="alpha-pill ${findLetter==='all'?'active':''}" data-al="all">All Letters</button>` +
+    (unassignedCount ? `<button class="alpha-pill ${findLetter==='unassigned'?'active':''}" style="background:var(--ochre-soft);color:#785310;" data-al="unassigned">⚠ Unassigned (${unassignedCount})</button>` : '') +
+    present.map(ch => `<button class="alpha-pill ${findLetter===ch?'active':''}" data-al="${esc(ch)}">${esc(ch)}</button>`).join('');
+  rail.querySelectorAll('[data-al]').forEach(btn => btn.addEventListener('click', () => {
+    findLetter = btn.dataset.al; findPage = 1; renderFindResults();
+  }));
+}
+
+function renderFindResults() {
+  const q = document.getElementById('find-q').value.trim();
+  const isDefaultShelfMode = !q && findCat === 'all' && !findPdfCat && findLetter === 'all' && findLang === 'all' && !findAvailOnly;
+  const titleCounts = {};
+  for (const b of books) titleCounts[b.t] = (titleCounts[b.t] || 0) + 1;
+
+  renderAlphaRail();
+  const shelvesWrap = document.getElementById('find-shelves-wrap');
+  const grid = document.getElementById('find-grid');
   const more = document.getElementById('find-more-wrap');
-  more.innerHTML = list.length > findLimit ? `<button class="btn-soft" id="btn-find-more" style="padding:11px 22px;border-radius:999px;">Show more (${(list.length - findLimit).toLocaleString()} remaining)</button>` : '';
-  const mb = document.getElementById('btn-find-more');
-  if (mb) mb.addEventListener('click', () => { findLimit += 48; renderFindResults(); });
+
+  const unassignedCnt = books.filter(b => b.r === 0).length;
+  const stagingBanner = unassignedCnt ? `<div class="staging-alert"><span>⚠ <strong>${unassignedCnt}</strong> book(s) are currently in the <strong>Unassigned / Staging Box</strong> waiting for a rack position.</span><button class="btn-soft" id="btn-show-staging">View Staging Books</button></div>` : '';
+
+  if (isDefaultShelfMode) {
+    document.getElementById('find-count').innerHTML = `Browsing <strong>${books.length.toLocaleString()}</strong> books in sideways shelf rows — swipe, drag, or click <strong>‹ ›</strong>`;
+    grid.innerHTML = '';
+    more.innerHTML = '';
+    const shelfGroups = [
+      { key: 'children', title: 'Children · बालसाहित्य', sub: 'Exact PDF stories & kids shelf', filter: b => b.c === 'children' },
+      { key: 'stories', title: 'Stories & Novels · कथा / कादंबऱ्या', sub: 'Marathi fiction, classics & anthologies', filter: b => b.c === 'stories' },
+      { key: 'english', title: 'English Literature · इंग्रजी साहित्य', sub: 'English stories, readers & grammar', filter: b => b.c === 'english' },
+      { key: 'science', title: 'Science & Maths · विज्ञान व गणित', sub: 'STEM, experiments & NCERT', filter: b => b.c === 'science' || b.c === 'maths' || b.c === 'pcmb' },
+      { key: 'competitive', title: 'Exams & MHT-CET · स्पर्धा परीक्षा', sub: 'NTS, NMMS, Olympiad & MHT-CET', filter: b => b.c === 'competitive' || b.c === 'mhtcet' },
+      { key: 'reference', title: 'Reference & Dictionaries · संदर्भ ग्रंथ', sub: 'Encyclopedias, dictionaries & guides', filter: b => b.c === 'reference' },
+      { key: 'teacher', title: 'Teacher & Guidance · मार्गदर्शनपर', sub: 'Staff reference & pedagogy', filter: b => b.c === 'teacher' },
+      { key: 'drama', title: 'Drama, Poetry & History · नाटक, कविता, इतिहास', sub: 'Stage plays, verse & history', filter: b => b.c === 'drama' || b.c === 'poetry' || b.c === 'history' },
+    ];
+    shelvesWrap.innerHTML = stagingBanner + shelfGroups.map(g => {
+      const items = books.filter(g.filter);
+      const preview = items.slice(0, 14);
+      if (!preview.length) return '';
+      return `<div class="shelf-section">
+        <div class="shelf-sec-head">
+          <div><div class="shelf-sec-title">${g.title} <span class="shelf-sec-sub">(${items.length.toLocaleString()})</span></div><div class="shelf-sec-sub">${g.sub}</div></div>
+          <button class="btn-soft sage" data-open-cat="${g.key}">View all →</button>
+        </div>
+        <div class="shelf-carousel-wrap">
+          <button class="car-nav prev" data-car-prev="car-${g.key}" aria-label="Scroll left">‹</button>
+          <div class="shelf-carousel" id="car-${g.key}">${preview.map(b => buildBookCardHTML(b, titleCounts)).join('')}</div>
+          <button class="car-nav next" data-car-next="car-${g.key}" aria-label="Scroll right">›</button>
+        </div>
+      </div>`;
+    }).join('');
+    shelvesWrap.querySelectorAll('[data-open-cat]').forEach(btn => btn.addEventListener('click', () => {
+      findCat = btn.dataset.openCat; findPage = 1; renderFindCats(); renderFindResults();
+    }));
+    shelvesWrap.querySelectorAll('[data-car-prev]').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.carPrev)?.scrollBy({ left: -660, behavior: 'smooth' });
+    }));
+    shelvesWrap.querySelectorAll('[data-car-next]').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.carNext)?.scrollBy({ left: 660, behavior: 'smooth' });
+    }));
+    shelvesWrap.querySelectorAll('.shelf-carousel').forEach(enableCarouselDragAndWheel);
+    wireBookCards(shelvesWrap);
+    document.getElementById('btn-show-staging')?.addEventListener('click', () => { findLetter = 'unassigned'; findPage = 1; renderFindResults(); });
+    return;
+  }
+
+  // Filtered / Search view -> Fixed-height Paged Grid (← Prev · 1 · 2 · 3 · Next →)
+  shelvesWrap.innerHTML = stagingBanner + (findPdfCat ? `<div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;"><span class="chip active" style="background:var(--ochre);padding:5px 12px;font-size:12px;">PDF Category: ${esc(findPdfCat)}</span><button class="btn-soft" id="btn-clear-rt" style="padding:5px 10px;font-size:11.5px;">Clear ✕</button></div>` : '');
+  document.getElementById('btn-clear-rt')?.addEventListener('click', () => { findPdfCat = ''; findPage = 1; renderFindResults(); });
+  document.getElementById('btn-show-staging')?.addEventListener('click', () => { findLetter = 'unassigned'; findPage = 1; renderFindResults(); });
+
+  const list = getFilteredFindBooks();
+  const totalPages = Math.max(1, Math.ceil(list.length / FIND_PAGE_SIZE));
+  findPage = Math.max(1, Math.min(totalPages, findPage));
+  const startIdx = (findPage - 1) * FIND_PAGE_SIZE;
+  const slice = list.slice(startIdx, startIdx + FIND_PAGE_SIZE);
+
+  document.getElementById('find-count').innerHTML = list.length
+    ? `Page <strong>${findPage}</strong> of <strong>${totalPages}</strong> · Showing <strong>${startIdx + 1}–${startIdx + slice.length}</strong> of <strong>${list.length.toLocaleString()}</strong> books`
+    : `Showing <strong>0</strong> books`;
+
+  if (!slice.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--ink-3);">No matching books found. Try another spelling, author name, Marathi/English word, exact PDF category, or Book No.</div>`;
+    more.innerHTML = '';
+    return;
+  }
+  grid.innerHTML = slice.map(b => buildBookCardHTML(b, titleCounts)).join('');
+  wireBookCards(grid);
+
+  if (totalPages > 1) {
+    const pages = [];
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - findPage) <= 1) pages.push(p);
+      else if (pages[pages.length - 1] !== '…') pages.push('…');
+    }
+    more.innerHTML = `<div class="pager-bar">
+      <button class="pg-btn" id="pg-prev" ${findPage===1?'disabled':''}>‹ Prev</button>
+      ${pages.map(p => p === '…' ? `<span style="color:var(--ink-3);font-size:12px;">…</span>` : `<button class="pg-btn ${p===findPage?'active':''}" data-pg="${p}">${p}</button>`).join('')}
+      <button class="pg-btn" id="pg-next" ${findPage===totalPages?'disabled':''}>Next ›</button>
+    </div>`;
+    document.getElementById('pg-prev')?.addEventListener('click', () => { findPage--; renderFindResults(); window.scrollTo({ top: 180, behavior: 'smooth' }); });
+    document.getElementById('pg-next')?.addEventListener('click', () => { findPage++; renderFindResults(); window.scrollTo({ top: 180, behavior: 'smooth' }); });
+    more.querySelectorAll('[data-pg]').forEach(btn => btn.addEventListener('click', () => {
+      findPage = Number(btn.dataset.pg); renderFindResults(); window.scrollTo({ top: 180, behavior: 'smooth' });
+    }));
+  } else {
+    more.innerHTML = '';
+  }
 }
 
 // =========================================================================
@@ -1995,12 +2323,12 @@ function renderStudio() {
   const targetCap = Math.max(8, Number(document.getElementById('arr-cap').value) || 32);
   document.getElementById('studio-rack-title').textContent = `Rack #${rMeta.n} — ${rMeta.en}`;
   document.getElementById('studio-rack-sub').textContent = `${rMeta.mr} · ${rMeta.board} · Drag any book or letter block between rows (or drop onto another rack in the left rail).`;
-  document.getElementById('studio-rack-fill').textContent = `${rBooks.length} books across 8 rows`;
+  document.getElementById('studio-rack-fill').textContent = `${rBooks.length} books across 5 rows`;
 
   // Detect continued letters across rows so we tag "A (cont.)"!
   const seenLetters = new Set();
   let html = '';
-  for (let rw = 1; rw <= 8; rw++) {
+  for (let rw = 1; rw <= 5; rw++) {
     const rowItems = rBooks.filter(b => b.rw === rw).sort((a, b) => a.ps - b.ps);
     const pct = Math.min(100, Math.round((rowItems.length / Math.max(targetCap, 1)) * 100));
     const fillCls = rowItems.length > targetCap ? 'over' : pct >= 82 ? 'warn' : '';
@@ -2786,6 +3114,8 @@ function switchView(v) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.querySelector('main.container').classList.toggle('map-mode', v === 'map');
+  document.body.classList.toggle('is-map-view', v === 'map');
+  if (v !== 'map') document.body.classList.remove('zen-ui');
   window.scrollTo(0, 0);
   if (v === 'map') {
     ensureMapMounted();
@@ -2810,6 +3140,14 @@ window.addEventListener('keydown', e => {
   if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
     e.preventDefault(); switchView('find'); document.getElementById('find-q').focus(); return;
   }
+  if (activeView === 'find' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    if (e.key === 'ArrowRight' && document.getElementById('pg-next') && !document.getElementById('pg-next').disabled) {
+      e.preventDefault(); findPage++; renderFindResults(); return;
+    }
+    if (e.key === 'ArrowLeft' && document.getElementById('pg-prev') && !document.getElementById('pg-prev').disabled) {
+      e.preventDefault(); findPage--; renderFindResults(); return;
+    }
+  }
   const now = Date.now();
   if (e.key === 'Enter' && hidBuf.length >= 3 && now - hidLast < 120) {
     const code = hidBuf; hidBuf = '';
@@ -2830,15 +3168,19 @@ document.getElementById('mode-librarian').onclick = () => role === 'librarian' ?
 document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('btn-undo').onclick = doUndo;
 document.getElementById('btn-backup').onclick = openBackupModal;
+document.getElementById('btn-zen-ui').onclick = () => {
+  const on = document.body.classList.toggle('zen-ui');
+  document.getElementById('btn-zen-ui').textContent = on ? '◎ Show UI' : '◎ Full View';
+};
 
 let fqT;
 const findInput = document.getElementById('find-q');
 findInput.addEventListener('input', () => {
   renderSearchSuggestions();
   clearTimeout(fqT);
-  fqT = setTimeout(() => { findLimit = 48; renderFindResults(); }, 90);
+  fqT = setTimeout(() => { findPage = 1; renderFindResults(); }, 90);
 });
-findInput.addEventListener('focus', () => { if (findInput.value.trim()) renderSearchSuggestions(); });
+findInput.addEventListener('focus', () => { renderSearchSuggestions(); });
 findInput.addEventListener('keydown', e => {
   const pop = document.getElementById('find-suggest');
   const items = Array.from(pop.querySelectorAll('.sug-item'));
@@ -2862,7 +3204,7 @@ document.querySelectorAll('#find-lang-pills [data-lang]').forEach(btn => btn.add
     x.classList.toggle('active', on);
     x.style.background = on ? '' : 'transparent';
   });
-  findLimit = 48;
+  findPage = 1;
   renderFindResults();
 }));
 
@@ -2929,7 +3271,7 @@ document.getElementById('btn-print-restore').onclick = () => {
   for (const r of RACKS) {
     const rb = books.filter(b => b.r === r.n);
     lines.push(`\nRACK #${String(r.n).padStart(2,'0')} — ${r.en} (${r.mr}) [${rb.length} books]`);
-    for (let rw = 1; rw <= 8; rw++) {
+    for (let rw = 1; rw <= 5; rw++) {
       const rwi = rb.filter(b => b.rw === rw).sort((a,b)=>a.ps-b.ps);
       if (!rwi.length) continue;
       const bks = [...new Set(rwi.map(x => x.b))].join(' → ');

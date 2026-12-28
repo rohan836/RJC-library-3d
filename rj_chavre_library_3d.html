@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <title>R. J. Chavre School Library — Interactive 3D CAD & Splat Viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -213,7 +214,7 @@
   .dock-sep { width: 1px; height: 18px; background: rgba(255, 253, 249, 0.16); margin: 0 3px; flex-shrink: 0; }
   .dock-btn {
     border: none; background: transparent; color: rgba(255, 253, 249, 0.74);
-    padding: 6px 9px; border-radius: 999px; font-size: 10.6px; font-weight: 600;
+    padding: 5px 7px; border-radius: 999px; font-size: 10.0px; font-weight: 600;
     cursor: pointer; white-space: nowrap; transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1); flex-shrink: 0;
   }
   .dock-btn:hover { background: rgba(255, 253, 249, 0.10); color: #FFFDF9; }
@@ -250,11 +251,44 @@
   /* Seamless single-page embed mode (?embed=1 inside library_kiosk.html) */
   body.embed #topbar .brand,
   body.embed .kiosk-back-link { display: none !important; }
-  body.embed #topbar { justify-content: flex-end; top: 12px; right: 12px; left: 12px; }
-  body.embed #sidebar { top: 12px; bottom: 68px; }
-  body.embed #toggle-sidebar { top: 20px; }
-  body.embed #detail-card { top: 60px; right: 12px; max-height: calc(100vh - 134px); }
-  body.embed #bottom-bar { bottom: 12px; }
+  body.embed #topbar { justify-content: flex-end; top: 58px; right: 12px; left: 12px; }
+  body.embed #sidebar { top: 62px; bottom: 64px; }
+  body.embed #toggle-sidebar { top: 68px; }
+  body.embed #detail-card { top: 108px; right: 12px; max-height: calc(100vh - 176px); }
+  body.embed #bottom-bar { bottom: 10px; }
+  body.embed #legend-pill { bottom: 60px; right: 12px; }
+  body.embed #walk-hint { bottom: 108px; }
+
+  /* Floating Interactive Rack Builder Studio Panel */
+  #builder-panel {
+    position: fixed; top: 64px; right: 12px; width: 292px; max-height: calc(100vh - 136px);
+    overflow-y: auto; z-index: 32; display: none;
+    background: rgba(255, 253, 249, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius: 22px; padding: 15px 16px; box-shadow: var(--shadow-lg); color: var(--text);
+  }
+  body.embed #builder-panel { top: 108px; max-height: calc(100vh - 176px); }
+  #builder-panel.show { display: block; }
+  #builder-panel h3 { font-size: 14px; font-weight: 800; color: var(--accent); margin: 0 0 2px; }
+  #builder-panel .bp-sub { font-size: 10.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.35; }
+  .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  .bp-field label { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .bp-field input, .bp-field select {
+    width: 100%; border: none; background: var(--surface-soft); padding: 6px 8px; border-radius: 10px;
+    font-size: 11.5px; font-weight: 600; color: var(--text);
+  }
+  .bp-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .bp-btn {
+    flex: 1; min-width: 78px; border: none; border-radius: 10px; padding: 7px 9px;
+    font-size: 11px; font-weight: 700; cursor: pointer; background: var(--surface-soft); color: var(--text);
+    transition: 0.16s ease;
+  }
+  .bp-btn:hover { background: #E7DFD2; }
+  .bp-btn.primary { background: var(--accent); color: #FFFDF9; }
+  .bp-btn.danger { background: #FAEAE3; color: #B44827; }
+  .bp-sel-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; margin-bottom: 8px;
+  }
   body.embed #legend-pill { bottom: 64px; right: 12px; }
   body.embed #walk-hint { bottom: 64px; }
 
@@ -325,7 +359,7 @@
   <div class="detail-row"><strong>Overhead Board:</strong> <span id="detail-board"></span></div>
   <div class="detail-row"><strong>From Entrance Door:</strong> <span id="detail-loc"></span></div>
   <div class="detail-row"><strong>Aisle / Side:</strong> <span id="detail-aisle"></span></div>
-  <div class="detail-row"><strong>Shelf Config:</strong> 8 Rows (S01 top → S08 bottom) · 1.00 m W</div>
+  <div class="detail-row"><strong>Shelf Config:</strong> <span id="detail-shelf-cfg">5 Rows (S01 top → S05 bottom) · 1.00 m W</span></div>
   <div class="detail-note" id="detail-note" style="display:none"></div>
   <div id="vr-book-controls" style="display:none;margin-top:9px;flex-direction:column;gap:5px;">
     <div class="btn-row" style="margin-top:0;">
@@ -367,7 +401,52 @@
   <button class="dock-btn toggle-on" id="tog-labels">Labels</button>
   <button class="dock-btn toggle-on" id="tog-pipes">Pipes</button>
   <button class="dock-btn" id="tog-roof">Ceiling</button>
+  <button class="dock-btn toggle-on" id="tog-walls" title="Cycle outer walls: Auto-Glass / Solid / Open">Walls: Glass</button>
   <button class="dock-btn toggle-on" id="tog-dims">Grid</button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" id="btn-build" title="Add, move, rotate, resize or delete racks">✎ Build</button>
+</div>
+
+<div id="builder-panel" aria-label="Interactive Rack Builder">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+    <div>
+      <h3>✎ Rack Builder &amp; Simulator</h3>
+      <div class="bp-sub">Click any rack to select &amp; <strong>drag on floor</strong> (0.10m snap). Add, resize rows/columns, flip double-sided, or delete safely.</div>
+    </div>
+    <button class="detail-close" id="bp-close" title="Close">✕</button>
+  </div>
+  <div class="bp-actions" style="margin-top:0;margin-bottom:10px;">
+    <button class="bp-btn primary" id="bp-add">+ Add Rack</button>
+    <button class="bp-btn" id="bp-export">Export JSON</button>
+    <button class="bp-btn" id="bp-reset">Reset</button>
+  </div>
+  <div id="bp-sel-area">
+    <div class="bp-sel-badge" id="bp-sel-label">Click a rack in 3D to edit</div>
+    <div id="bp-form" style="display:none;">
+      <div class="bp-field" style="margin-bottom:7px;"><label>Rack Name</label><input id="bp-name" type="text" /></div>
+      <div class="bp-grid">
+        <div class="bp-field"><label>Rows (S1–S10)</label><input id="bp-rows" type="number" min="1" max="10" value="5" /></div>
+        <div class="bp-field"><label>Columns / Bays</label><input id="bp-cols" type="number" min="1" max="6" value="1" /></div>
+        <div class="bp-field"><label>Length W (m)</label><input id="bp-w" type="number" min="0.5" max="4.0" step="0.1" /></div>
+        <div class="bp-field"><label>Depth D (m)</label><input id="bp-d" type="number" min="0.25" max="1.2" step="0.05" /></div>
+        <div class="bp-field"><label>Pos X (m)</label><input id="bp-x" type="number" step="0.1" /></div>
+        <div class="bp-field"><label>Pos Z (m)</label><input id="bp-z" type="number" step="0.1" /></div>
+      </div>
+      <div class="bp-grid">
+        <div class="bp-field"><label>Style</label>
+          <select id="bp-sided"><option value="single">Single-Sided (Wall)</option><option value="double">Double-Sided (2-Way)</option></select>
+        </div>
+        <div class="bp-field"><label>Rotation</label>
+          <select id="bp-rot"><option value="0">0° (Along Z)</option><option value="90">90° (Along X)</option><option value="180">180° (Flipped Z)</option><option value="270">270° (Flipped X)</option></select>
+        </div>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn primary" id="bp-apply">Apply Changes</button>
+        <button class="bp-btn" id="bp-dup">Duplicate</button>
+        <button class="bp-btn danger" id="bp-del">Delete Rack</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="tooltip"></div>
@@ -420,7 +499,7 @@ const BOOK_STATS = [
 // Positioned facing -Z (toward the entrance / viewer entering each aisle)
 const BOARDS = [
   {
-    id: 'b11_16', title: 'Racks 11–16', arrow: '→', pos: [0.80, 2.66, 2.40],
+    id: 'b11_16', title: 'Racks 11–16', arrow: '→', pos: [0.80, 2.40, 2.40],
     rows: [
       ['11', 'PHY.CHE.MAT.BIO'],
       ['12', 'PHY.CHE.MAT.BIO'],
@@ -431,7 +510,7 @@ const BOARDS = [
     ]
   },
   {
-    id: 'b17_22', title: 'Racks 17–22', arrow: '←', pos: [1.88, 2.66, 2.40],
+    id: 'b17_22', title: 'Racks 17–22', arrow: '←', pos: [1.88, 2.40, 2.40],
     rows: [
       ['17', 'MAGAZINE'],
       ['18', 'OTHER BOOKS'],
@@ -442,7 +521,7 @@ const BOARDS = [
     ]
   },
   {
-    id: 'b6_10', title: 'Racks 6–10', arrow: '→', pos: [3.74, 2.66, 2.75],
+    id: 'b6_10', title: 'Racks 6–10', arrow: '→', pos: [3.74, 2.40, 2.75],
     rows: [
       ['6', 'बाल साहित्य'],
       ['7', 'विज्ञान साहित्य'],
@@ -452,7 +531,7 @@ const BOARDS = [
     ]
   },
   {
-    id: 'b1_5', title: 'Racks 1–5', arrow: '→', pos: [5.82, 2.66, 2.75],
+    id: 'b1_5', title: 'Racks 1–5', arrow: '→', pos: [5.82, 2.40, 2.75],
     rows: [
       ['1', 'नाटक, कविता वाचनस्पर्धा, मानस मुक्तांगण'],
       ['2', 'कथा / कादंबऱ्या'],
@@ -462,7 +541,7 @@ const BOARDS = [
     ]
   },
   {
-    id: 'b23_27', title: 'Racks 23–27', arrow: '→', pos: [7.82, 2.66, 2.75],
+    id: 'b23_27', title: 'Racks 23–27', arrow: '→', pos: [7.82, 2.40, 2.75],
     rows: [
       ['23', 'REFERENCE BOOK'],
       ['24', 'REFERENCE BOOK'],
@@ -472,7 +551,7 @@ const BOARDS = [
     ]
   },
   {
-    id: 'b28_32', title: 'Racks 28–32', arrow: '→', pos: [9.48, 2.66, 2.75],
+    id: 'b28_32', title: 'Racks 28–32', arrow: '→', pos: [9.48, 2.40, 2.75],
     rows: [
       ['28', 'NURSERY TO CLASS-6'],
       ['29', 'CLASS-7 TO CLASS-12'],
@@ -499,7 +578,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 11–16 (→)', aisle: 'Aisle 1 — Right Wall (Right side entering door)',
   loc: `Enter glass door, walk straight down Aisle 1, Bay ${i+1} of 6 on RIGHT wall`,
-  x: 0.34, z: 3.15 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.18,
+  x: 0.34, z: 3.15 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.08, rows: 5, cols: 1, doubleSided: false,
   aisleX: 1.35, color: '#2563eb', theme: 'science'
 })));
 
@@ -515,7 +594,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 17–22 (←)', aisle: 'Aisle 1 — Left Side (facing Right Wall)',
   loc: `Enter glass door, walk straight down Aisle 1, Bay ${i+1} of 6 on LEFT rack`,
-  x: 2.48, z: 3.15 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  x: 2.48, z: 3.15 + i * 1.02, faceX: -1, w: 1.00, d: 0.56, h: 2.08, rows: 5, cols: 1, doubleSided: true,
   aisleX: 1.35, color: '#0891b2', theme: 'tech'
 })));
 
@@ -530,7 +609,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 6–10 (→)', aisle: 'Aisle 2 — Middle-Right Stack Row',
   loc: `Enter door, turn left past "किताबों का रिश्ता" poster into Aisle 2, Bay ${i+1} of 5`,
-  x: 4.55, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  x: 4.55, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.56, h: 2.08, rows: 5, cols: 1, doubleSided: true,
   aisleX: 3.74, color: '#059669', theme: 'marathi'
 })));
 
@@ -545,7 +624,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 1–5 (→)', aisle: 'Aisle 3 — Middle-Left Stack Row',
   loc: `Enter door, turn left along front walkway to Aisle 3, Bay ${i+1} of 5`,
-  x: 6.62, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  x: 6.62, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.56, h: 2.08, rows: 5, cols: 1, doubleSided: true,
   aisleX: 5.82, color: '#d97706', theme: 'novels'
 })));
 
@@ -560,7 +639,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 23–27 (→)', aisle: 'Aisle 4 — Near Librarian Counter',
   loc: `Walk left past counter toward Reading Hall, turn into Aisle 4, Bay ${i+1} of 5`,
-  x: 8.68, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.18,
+  x: 8.68, z: 3.65 + i * 1.02, faceX: -1, w: 1.00, d: 0.44, h: 2.08, rows: 5, cols: 1, doubleSided: false,
   aisleX: 7.82, color: '#7c3aed', theme: 'reference'
 })));
 
@@ -575,7 +654,7 @@ addRackRow([
   num: r[0], en: r[1], mr: r[2], sticker: r[3], note: r[4],
   board: 'Racks 28–32 (→)', aisle: 'Reading Hall — Behind Chair Row',
   loc: `Enter Reading Hall past reception counter, directly behind beige chairs, Bay ${i+1} of 5`,
-  x: 9.16, z: 3.65 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.18,
+  x: 9.16, z: 3.65 + i * 1.02, faceX: 1, w: 1.00, d: 0.44, h: 2.08, rows: 5, cols: 1, doubleSided: false,
   aisleX: 9.78, color: '#e11d48', theme: 'classes'
 })));
 
@@ -695,18 +774,18 @@ function makeBoardTexture(board) {
   ctx.fillStyle = '#f8f9fa'; ctx.fillRect(0, 0, 640, 420);
   ctx.strokeStyle = '#222'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, 624, 404);
   ctx.fillStyle = '#991b1b';
-  ctx.font = 'bold 46px "Noto Sans Devanagari", "Segoe UI", sans-serif';
+  ctx.font = 'bold 40px "Noto Sans Devanagari", "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('रँक नंबर', 320, 60);
+  ctx.fillText('रँक नंबर', 320, 52);
 
   const n = board.rows.length;
-  const startY = 82, rowH = Math.floor((398 - startY) / n);
+  const startY = 72, rowH = Math.floor((404 - startY) / n);
   board.rows.forEach(([num, text], idx) => {
     const y = startY + idx * rowH;
-    ctx.fillStyle = '#991b1b';
+    ctx.fillStyle = '#7f1d1d';
     ctx.font = 'bold 34px "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${num}${board.arrow}`, 24, y + rowH * 0.68);
+    ctx.fillText(`${num}${board.arrow}`, 20, y + rowH * 0.69);
     ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
     ctx.strokeRect(118, y + 4, 500, rowH - 8);
     ctx.fillStyle = '#991b1b';
@@ -944,22 +1023,21 @@ makeBox(0.62, 0.008, 8.8, runnerMat, 2.02, 0.004, 4.75, gSolid, false, false);
 makeBox(6.8, 0.008, 0.64, runnerMat, 5.10, 0.004, 1.50, gSolid, false, false);
 makeBox(1.5, 0.008, 1.8, runnerMat, 1.35, 0.004, 0.90, gSolid, false, false);
 
-// Outer Walls (extended past side wall thickness so all four corners meet solidly and flush; auto-cutaway when camera goes outside!)
-const wallBack = makeBox(ROOM_W + 0.32, ROOM_H, 0.16, wallMat, ROOM_W/2, ROOM_H/2, ROOM_L + 0.08, gSolid, true, false); // Back
-const wallEast = makeBox(0.16, ROOM_H, ROOM_L, wallMat, -0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false);                // East (Right Wall, Racks 11-16)
-const wallWest = makeBox(0.16, ROOM_H, ROOM_L, wallMat, ROOM_W + 0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false);        // West (Reading Hall)
+// Outer Walls (each with own material so Glass-Cutaway keeps ALL 4 walls visibly defined!)
+const wallMatBack  = wallMat.clone();
+const wallMatEast  = wallMat.clone();
+const wallMatWest  = wallMat.clone();
+const wallMatFront = wallMat.clone();
+const wallBack = makeBox(ROOM_W + 0.32, ROOM_H, 0.16, wallMatBack, ROOM_W/2, ROOM_H/2, ROOM_L + 0.08, gSolid, true, false);
+const wallEast = makeBox(0.16, ROOM_H, ROOM_L, wallMatEast, -0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false);
+const wallWest = makeBox(0.16, ROOM_H, ROOM_L, wallMatWest, ROOM_W + 0.08, ROOM_H/2, ROOM_L/2, gSolid, true, false);
 // Front Wall (Z = 0) with doorway cutout (X = 0.60 -> 2.10)
-const wallFrontL = makeBox(0.76, ROOM_H, 0.16, wallMat, 0.22, ROOM_H/2, -0.08, gSolid, true, false);
-const wallFrontR = makeBox(10.76, ROOM_H, 0.16, wallMat, 7.48, ROOM_H/2, -0.08, gSolid, true, false);
-const wallFrontT = makeBox(1.5, 0.85, 0.16, wallMat, 1.35, ROOM_H - 0.425, -0.08, gSolid, true, false);
+const wallFrontL = makeBox(0.76, ROOM_H, 0.16, wallMatFront, 0.22, ROOM_H/2, -0.08, gSolid, true, false);
+const wallFrontR = makeBox(10.76, ROOM_H, 0.16, wallMatFront, 7.48, ROOM_H/2, -0.08, gSolid, true, false);
+const wallFrontT = makeBox(1.5, 0.85, 0.16, wallMatFront, 1.35, ROOM_H - 0.425, -0.08, gSolid, true, false);
 
-// Outside stairwell behind glass entrance door (Z < 0)
-makeBox(2.8, 0.14, 2.2, new THREE.MeshStandardMaterial({ color: '#c4c2bb' }), 1.30, 0.07, -1.1, gSolid, true, false);
-for (let s = 0; s < 5; s++) {
-  makeBox(1.1, 0.18, 0.28, new THREE.MeshStandardMaterial({ color: '#a8a29e' }), 2.13, 0.18 + s*0.18, -0.5 - s*0.28, gSolid, true, false);
-}
-const rail = makeBox(0.05, 0.05, 1.5, steelMat, 1.62, 0.95, -1.15, gSolid, false, false);
-rail.rotation.x = 0.54;
+// Flat entrance landing threshold outside the glass door (misplaced stairs removed!)
+makeBox(2.2, 0.06, 0.95, new THREE.MeshStandardMaterial({ color: '#c4c2bb', roughness: 0.88 }), 1.35, 0.03, -0.52, gSolid, true, false);
 
 // Frosted Glass Entrance Double Door (X = 0.60 -> 2.10, Z = 0)
 makeBox(0.08, 2.38, 0.12, medWoodMat, 0.62, 1.19, 0.0, gSolid);
@@ -1042,13 +1120,13 @@ function addPipeHanger(x, y, z, toWallX = false, toWallZ = false) {
 const PIPE_Y = ROOM_H - 0.24;
 addPipe(0.6, PIPE_Y, 1.95, 12.46, PIPE_Y, 1.95, 0.032);
 [0.80, 1.88, 3.74, 5.82, 7.82, 9.48].forEach(px => {
-  const bz = px < 2.3 ? 2.18 : 2.54;
+  const bz = px < 2.3 ? 2.56 : 2.92;
   addPipe(px, PIPE_Y, 1.95, px, PIPE_Y, bz, 0.024);
-  addPipe(px, PIPE_Y, bz, px, 2.38, bz, 0.024);
-  addPipe(px, 2.38, bz, px, 2.38, bz + 0.55, 0.024);
-  addPipe(px, 2.38, bz + 0.55, px, PIPE_Y, bz + 0.55, 0.024);
-  addPipe(px, PIPE_Y, bz + 0.55, px, PIPE_Y, 11.16, 0.024);
-  addSprinklerHead(px, 2.38, bz + 0.28);
+  addPipe(px, PIPE_Y, bz, px, 2.84, bz, 0.024);
+  addPipe(px, 2.84, bz, px, 2.84, bz + 0.42, 0.024);
+  addPipe(px, 2.84, bz + 0.42, px, PIPE_Y, bz + 0.42, 0.024);
+  addPipe(px, PIPE_Y, bz + 0.42, px, PIPE_Y, 11.16, 0.024);
+  addSprinklerHead(px, 2.84, bz + 0.21);
   addSprinklerHead(px, PIPE_Y, 6.2);
   addSprinklerHead(px, PIPE_Y, 9.6);
 });
@@ -1062,16 +1140,16 @@ addPipe(0.80, PIPE_Y, 11.16, 12.46, PIPE_Y, 11.16, 0.022);
 // 5. ALL 6 OVERHEAD BEAM SIGNBOARDS (EXACT VERBATIM FROM VIDEO 1)
 // =========================================================================
 BOARDS.forEach(b => {
-  const bw = b.rows.length === 6 ? 0.94 : 1.08;
-  const bh = 0.64;
-  const bMat = new THREE.MeshStandardMaterial({ map: makeBoardTexture(b), roughness: 0.4 });
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.03), [
+  const bw = b.rows.length === 6 ? 1.00 : 1.12;
+  const bh = 0.62;
+  const bMat = new THREE.MeshStandardMaterial({ map: makeBoardTexture(b), roughness: 0.35 });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.035), [
     beamMat, beamMat, beamMat, beamMat, bMat, bMat
   ]);
-  plate.position.set(b.pos[0], b.pos[1], b.pos[2]);
+  plate.position.set(b.pos[0], b.pos[1] - 0.08, b.pos[2]);
   gSolid.add(plate); registerMesh(plate);
-  const sp = makeLabelSprite(b.title, '#7f1d1d', '#fef2f2', '#ef4444', 0.90, false);
-  sp.position.set(b.pos[0], b.pos[1] + 0.72, b.pos[2] - 0.14);
+  const sp = makeLabelSprite(b.title, '#7f1d1d', '#fef2f2', '#ef4444', 0.80, true);
+  sp.position.set(b.pos[0], b.pos[1] + 0.44, b.pos[2]);
   gLabels.add(sp);
 });
 
@@ -1085,7 +1163,7 @@ const CAT_COLORS = {
   religious:'#9F7428', drama:'#6E5075', poetry:'#7C5A82', manuscript:'#8D6E63',
   teacher:'#2D5A4C', magazine:'#5D707F', other:'#78716C',
 };
-const SHELF_YS = [1.89, 1.64, 1.39, 1.14, 0.89, 0.64, 0.39, 0.14]; // Row 1 (top) -> Row 8 (bottom)
+const SHELF_YS = [1.74, 1.37, 1.00, 0.63, 0.26]; // Real school layout: 5 Rows (S01 top -> S05 bottom)
 const RACK_CATALOG = Array.isArray(window.RJC_CATALOG) ? window.RJC_CATALOG : [];
 const BOOKS_BY_RACK_ROW = new Map();
 for (const b of RACK_CATALOG) {
@@ -1126,8 +1204,8 @@ RACK_DATA.forEach(rack => {
     grp.add(p); registerMesh(p);
   });
 
-  // Top cap shelf + 8 logical shelf ledges (Row 1 top = 1.89 .. Row 8 bottom = 0.14)
-  [2.16, ...SHELF_YS].forEach((sy, idx) => {
+  // Top cap shelf + 5 logical shelf ledges (Row 1 top = 1.74 .. Row 5 bottom = 0.26)
+  [2.08, ...SHELF_YS].forEach((sy, idx) => {
     const shGeo = new THREE.BoxGeometry(rack.d, 0.022, rack.w);
     const sh = new THREE.Mesh(shGeo, shelfMat);
     sh.position.set(0, sy, 0);
@@ -1136,25 +1214,25 @@ RACK_DATA.forEach(rack => {
     if (idx % 2 === 0) addEdge(shGeo, grp, [0, sy, 0], null, 0x38bdf8, 0.32);
 
     if (idx >= 1) {
-      const rw = idx; // 1..8
+      const rw = idx; // 1..5
       const rowBooks = BOOKS_BY_RACK_ROW.get(`${rack.num}-${rw}`) || [];
       const usableW = rack.w - 0.09;
       const startZ = -usableW / 2;
+      const xOffsetBase = rack.doubleSided ? 0.14 : 0.04;
       if (rowBooks.length) {
-        // Render real catalog books (capped visually at 36 crisp spines per shelf if dense, evenly mapping position!)
         const visCount = Math.min(rowBooks.length, 36);
         const step = Math.min(0.032, usableW / Math.max(visCount, 1));
         for (let vi = 0; vi < visCount; vi++) {
           const srcIdx = visCount === rowBooks.length ? vi : Math.floor((vi / visCount) * rowBooks.length);
           const bk = rowBooks[srcIdx];
           const bt = Math.max(0.015, step * 0.88);
-          const bh = 0.165 + ((srcIdx * 37) % 10) * 0.0055;
-          const bd = 0.19 + ((srcIdx * 19) % 5) * 0.016;
+          const bh = 0.18 + ((srcIdx * 37) % 10) * 0.007;
+          const bd = rack.doubleSided ? (0.17 + ((srcIdx * 19) % 4) * 0.012) : (0.19 + ((srcIdx * 19) % 5) * 0.016);
           const baseHex = CAT_COLORS[bk.c] || '#78716C';
           const cObj = new THREE.Color(baseHex);
           cObj.offsetHSL(((srcIdx % 7) - 3) * 0.012, 0, ((srcIdx % 5) - 2) * 0.035);
           bookRecords.push({
-            x: rack.x + rack.faceX * (0.04 + ((srcIdx % 3) * 0.012)),
+            x: rack.x + rack.faceX * (xOffsetBase + ((srcIdx % 3) * 0.010)),
             y: sy + 0.011 + bh / 2,
             z: rack.z + startZ + vi * step + step * 0.5,
             sx: bd, sy: bh, sz: bt,
@@ -1163,9 +1241,24 @@ RACK_DATA.forEach(rack => {
             book: bk,
           });
           spinePickMeta.push(bk);
+
+          // For double-sided racks (Video 1: 17-22, 6-10, 1-5), populate rear aisle face too!
+          if (rack.doubleSided && vi % 1 === 0) {
+            const cBack = cObj.clone().offsetHSL(0.02, 0, -0.04);
+            bookRecords.push({
+              x: rack.x - rack.faceX * (xOffsetBase + ((vi % 3) * 0.008)),
+              y: sy + 0.011 + bh * 0.96 / 2,
+              z: rack.z + startZ + vi * step + step * 0.5,
+              sx: bd, sy: bh * 0.96, sz: bt,
+              rotZ: 0,
+              color: cBack,
+              book: bk,
+            });
+            spinePickMeta.push(bk);
+          }
         }
       }
-      if (rw === 3 || rw === 5) {
+      if (rw === 2 || rw === 4) {
         const tape = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.020, 0.14), new THREE.MeshBasicMaterial({ color: '#dc2626' }));
         tape.position.set(rack.faceX * (rack.d/2 + 0.002), sy, -rack.w/2 + 0.11);
         grp.add(tape);
@@ -1173,8 +1266,9 @@ RACK_DATA.forEach(rack => {
     }
   });
 
-  const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.014, rack.h - 0.16, rack.w - 0.04), new THREE.MeshStandardMaterial({ color: '#2b3438', roughness: 0.7 }));
-  backPanel.position.set(-rack.faceX * (rack.d/2 - 0.01), rack.h/2 + 0.06, 0);
+  // Center divider for double-sided racks vs solid back panel for wall/paired racks
+  const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.014, rack.h - 0.12, rack.w - 0.04), new THREE.MeshStandardMaterial({ color: '#2b3438', roughness: 0.7 }));
+  backPanel.position.set(rack.doubleSided ? 0 : -rack.faceX * (rack.d/2 - 0.01), rack.h/2 + 0.04, 0);
   grp.add(backPanel); registerMesh(backPanel);
 
   if (rack.num === 17 || rack.num === 11 || rack.num === 6 || rack.num === 1 || rack.num === 23) {
@@ -2098,7 +2192,7 @@ const walkKeys = {};
 const CAM_PRESETS = {
   overview: { pos: [-2.2, 11.4, -6.4], target: [6.35, 1.0, 5.6] },
   top:      { pos: [6.35, 22.8, 5.69], target: [6.35, 0, 5.70] },
-  door:     { pos: [1.35, 1.60, 0.35], target: [1.40, 1.48, 8.2] },
+  door:     { pos: [1.35, 1.48, 0.14], target: [1.35, 1.92, 4.40] },
   reading:  { pos: [10.55, 2.05, 10.72], target: [10.65, 1.05, 2.2] },
   aisle1:   { pos: [1.35, 1.62, 1.45], target: [1.35, 1.45, 7.8] },
   aisle2:   { pos: [3.74, 1.62, 1.65], target: [3.74, 1.45, 7.8] },
@@ -2485,22 +2579,252 @@ function animate() {
     }
   }
 
-  // Smart ArchViz Auto-Cutaway: hide any outer wall sitting between the outside camera and the room!
+  // Outer Walls: Glass-Cutaway keeps ALL 4 walls visibly defined (no missing walls!), with toggle for Solid / Open
   if (currentMode === 'realistic') {
-    wallBack.visible   = camera.position.z < ROOM_L + 0.02;
-    collage.visible    = wallBack.visible;
-    wallEast.visible   = camera.position.x > -0.02;
-    wallWest.visible   = camera.position.x < ROOM_W + 0.02;
-    const showFront    = camera.position.z > -0.02;
-    wallFrontL.visible = showFront;
-    wallFrontR.visible = showFront;
-    wallFrontT.visible = showFront;
+    const mode = window.__wallMode || 'glass';
+    const setW = (mat, mesh, isBlocking) => {
+      if (mode === 'solid' || !isBlocking) {
+        mesh.visible = true; mat.transparent = false; mat.opacity = 1.0; mat.depthWrite = true;
+      } else if (mode === 'open') {
+        mesh.visible = false;
+      } else {
+        mesh.visible = true; mat.transparent = true; mat.opacity = 0.16; mat.depthWrite = false;
+      }
+    };
+    const bBack  = camera.position.z >= ROOM_L + 0.02;
+    const bEast  = camera.position.x <= -0.02;
+    const bWest  = camera.position.x >= ROOM_W + 0.02;
+    const bFront = camera.position.z <= -0.02;
+    setW(wallMatBack, wallBack, bBack);
+    collage.visible = (mode === 'solid') || !bBack;
+    setW(wallMatEast, wallEast, bEast);
+    setW(wallMatWest, wallWest, bWest);
+    setW(wallMatFront, wallFrontL, bFront);
+    setW(wallMatFront, wallFrontR, bFront);
+    setW(wallMatFront, wallFrontT, bFront);
   } else {
     wallBack.visible = wallEast.visible = wallWest.visible = wallFrontL.visible = wallFrontR.visible = wallFrontT.visible = true;
+    wallMatBack.opacity = wallMatEast.opacity = wallMatWest.opacity = wallMatFront.opacity = 1.0;
+    wallMatBack.transparent = wallMatEast.transparent = wallMatWest.transparent = wallMatFront.transparent = false;
     collage.visible = true;
   }
   renderer.render(scene, camera);
 }
+
+// =========================================================================
+// 17. OUTER WALLS MODE + INTERACTIVE 3D RACK BUILDER & SIMULATOR
+// =========================================================================
+window.__wallMode = 'glass';
+const togWallsBtn = document.getElementById('tog-walls');
+togWallsBtn.addEventListener('click', () => {
+  const order = ['glass', 'solid', 'open'];
+  const labels = { glass: 'Walls: Glass', solid: 'Walls: Solid', open: 'Walls: Open' };
+  const idx = (order.indexOf(window.__wallMode) + 1) % order.length;
+  window.__wallMode = order[idx];
+  togWallsBtn.textContent = labels[window.__wallMode];
+  togWallsBtn.classList.toggle('toggle-on', window.__wallMode !== 'open');
+});
+
+// Custom editable/movable racks persisted in localStorage
+const LAYOUT_KEY = 'rjc_custom_layout_v1';
+const customRackGroup = new THREE.Group();
+scene.add(customRackGroup);
+let customRacks = [];
+try { customRacks = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '[]'); } catch { customRacks = []; }
+const customRackMeshes = new Map();
+let buildMode = false;
+let selectedBuildId = null;
+let draggingBuildMesh = null;
+const floorDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const dragHitPt = new THREE.Vector3();
+
+function saveCustomLayout() {
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(customRacks)); } catch {}
+}
+
+function buildCustomRackMesh(cfg) {
+  const g = new THREE.Group();
+  g.position.set(cfg.x, 0, cfg.z);
+  g.rotation.y = (cfg.rot || 0) * Math.PI / 180;
+  g.userData.customId = cfg.id;
+
+  const w = Number(cfg.w) || 1.0, d = Number(cfg.d) || (cfg.sided === 'double' ? 0.56 : 0.42);
+  const cols = Math.max(1, Math.min(6, Number(cfg.cols) || 1));
+  const rows = Math.max(1, Math.min(10, Number(cfg.rows) || 5));
+  const totalW = w * cols;
+  const h = Math.max(1.2, 0.36 * rows + 0.28);
+
+  const frameMat = new THREE.MeshStandardMaterial({ color: cfg.id === selectedBuildId ? '#2D5A4C' : '#334155', roughness: 0.5, metalness: 0.45 });
+  const shMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.6, metalness: 0.3 });
+  const hw = d / 2 - 0.018;
+
+  for (let c = 0; c <= cols; c++) {
+    const cz = -totalW / 2 + c * w;
+    [-hw, hw].forEach(px => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.036, h, 0.036), frameMat);
+      p.position.set(px, h / 2, cz); p.castShadow = true; p.receiveShadow = true;
+      g.add(p); registerMesh(p);
+    });
+  }
+
+  for (let r = 0; r <= rows; r++) {
+    const sy = r === rows ? h - 0.02 : (0.24 + r * ((h - 0.36) / Math.max(rows - 1, 1)));
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(d, 0.022, totalW), shMat);
+    sh.position.set(0, sy, 0); sh.castShadow = true; sh.receiveShadow = true;
+    g.add(sh); registerMesh(sh);
+    if (r < rows && cfg.sided === 'double') {
+      const div = new THREE.Mesh(new THREE.BoxGeometry(0.012, (h - 0.36) / rows, totalW - 0.04), frameMat);
+      div.position.set(0, sy + 0.14, 0); g.add(div);
+    }
+  }
+
+  const label = makeLabelSprite(`${cfg.name} (${rows}R×${cols}C)`, '#2D5A4C', '#FFFDF9', '#E5EFEA', 0.62, true);
+  label.position.set(0, h + 0.28, 0);
+  g.add(label);
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(d + 0.08, h + 0.1, totalW + 0.06), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.set(0, h / 2, 0);
+  hit.userData = { customId: cfg.id };
+  g.add(hit);
+  return g;
+}
+
+function renderCustomRacks() {
+  while (customRackGroup.children.length) customRackGroup.remove(customRackGroup.children[0]);
+  customRackMeshes.clear();
+  for (const cfg of customRacks) {
+    const m = buildCustomRackMesh(cfg);
+    customRackGroup.add(m);
+    customRackMeshes.set(cfg.id, m);
+  }
+}
+renderCustomRacks();
+
+const builderPanel = document.getElementById('builder-panel');
+const btnBuild = document.getElementById('btn-build');
+function syncBuilderForm() {
+  const cfg = customRacks.find(x => x.id === selectedBuildId);
+  const lbl = document.getElementById('bp-sel-label');
+  const form = document.getElementById('bp-form');
+  if (!cfg) {
+    lbl.textContent = customRacks.length ? 'Click a custom rack to edit / drag' : 'Click "+ Add Rack" to start building';
+    form.style.display = 'none'; return;
+  }
+  lbl.textContent = `Editing: ${cfg.name} (${cfg.rows}R × ${cfg.cols}C)`;
+  form.style.display = 'block';
+  document.getElementById('bp-name').value = cfg.name;
+  document.getElementById('bp-rows').value = cfg.rows;
+  document.getElementById('bp-cols').value = cfg.cols;
+  document.getElementById('bp-w').value = cfg.w;
+  document.getElementById('bp-d').value = cfg.d;
+  document.getElementById('bp-x').value = Number(cfg.x).toFixed(2);
+  document.getElementById('bp-z').value = Number(cfg.z).toFixed(2);
+  document.getElementById('bp-sided').value = cfg.sided || 'double';
+  document.getElementById('bp-rot').value = String(cfg.rot || 0);
+}
+
+btnBuild.addEventListener('click', () => {
+  buildMode = !buildMode;
+  btnBuild.classList.toggle('toggle-on', buildMode);
+  builderPanel.classList.toggle('show', buildMode);
+  if (buildMode) document.getElementById('detail-card').classList.remove('show');
+  syncBuilderForm();
+});
+document.getElementById('bp-close').onclick = () => { buildMode = false; btnBuild.classList.remove('toggle-on'); builderPanel.classList.remove('show'); };
+
+document.getElementById('bp-add').onclick = () => {
+  const id = 'CR-' + Date.now().toString(36).slice(-4).toUpperCase();
+  const cfg = {
+    id, name: `Custom Rack ${customRacks.length + 1}`,
+    x: 4.9, z: 1.5, w: 1.0, d: 0.56, rows: 5, cols: 2, sided: 'double', rot: 90
+  };
+  customRacks.push(cfg); selectedBuildId = id;
+  saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+};
+
+document.getElementById('bp-apply').onclick = () => {
+  const cfg = customRacks.find(x => x.id === selectedBuildId);
+  if (!cfg) return;
+  cfg.name = document.getElementById('bp-name').value.trim() || cfg.name;
+  cfg.rows = Math.max(1, Math.min(10, Number(document.getElementById('bp-rows').value) || 5));
+  cfg.cols = Math.max(1, Math.min(6, Number(document.getElementById('bp-cols').value) || 1));
+  cfg.w = Math.max(0.5, Math.min(4.0, Number(document.getElementById('bp-w').value) || 1.0));
+  cfg.d = Math.max(0.25, Math.min(1.2, Number(document.getElementById('bp-d').value) || 0.56));
+  cfg.x = Math.max(0.4, Math.min(ROOM_W - 0.4, Number(document.getElementById('bp-x').value) || cfg.x));
+  cfg.z = Math.max(0.4, Math.min(ROOM_L - 0.4, Number(document.getElementById('bp-z').value) || cfg.z));
+  cfg.sided = document.getElementById('bp-sided').value;
+  cfg.rot = Number(document.getElementById('bp-rot').value) || 0;
+  saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+};
+
+document.getElementById('bp-dup').onclick = () => {
+  const cfg = customRacks.find(x => x.id === selectedBuildId);
+  if (!cfg) return;
+  const copy = { ...cfg, id: 'CR-' + Date.now().toString(36).slice(-4).toUpperCase(), name: cfg.name + ' Copy', x: Math.min(ROOM_W - 0.6, cfg.x + 1.1) };
+  customRacks.push(copy); selectedBuildId = copy.id;
+  saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+};
+
+document.getElementById('bp-del').onclick = () => {
+  if (!selectedBuildId) return;
+  customRacks = customRacks.filter(x => x.id !== selectedBuildId);
+  selectedBuildId = null;
+  saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+};
+
+document.getElementById('bp-reset').onclick = () => {
+  if (!confirm('Clear all custom simulated racks and return to the default 32-rack school layout?')) return;
+  customRacks = []; selectedBuildId = null;
+  saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+};
+
+document.getElementById('bp-export').onclick = () => {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), defaultRowsPerRack: 5, customRacks }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rjc_rack_layout.json'; a.click();
+};
+
+// Direct floor drag-and-drop in Build mode
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!buildMode) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(customRackGroup.children, true);
+  if (hits.length) {
+    let o = hits[0].object;
+    while (o && !o.userData?.customId) o = o.parent;
+    if (o?.userData?.customId) {
+      selectedBuildId = o.userData.customId;
+      draggingBuildMesh = o;
+      controls.enabled = false;
+      renderCustomRacks(); syncBuilderForm();
+    }
+  }
+});
+window.addEventListener('pointermove', e => {
+  if (!draggingBuildMesh) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  if (raycaster.ray.intersectPlane(floorDragPlane, dragHitPt)) {
+    const sx = Math.round(Math.max(0.4, Math.min(ROOM_W - 0.4, dragHitPt.x)) * 10) / 10;
+    const sz = Math.round(Math.max(0.4, Math.min(ROOM_L - 0.4, dragHitPt.z)) * 10) / 10;
+    const cfg = customRacks.find(x => x.id === selectedBuildId);
+    if (cfg) { cfg.x = sx; cfg.z = sz; }
+    draggingBuildMesh.position.set(sx, 0, sz);
+    const xm = document.getElementById('bp-x'), zm = document.getElementById('bp-z');
+    if (xm) xm.value = sx.toFixed(2);
+    if (zm) zm.value = sz.toFixed(2);
+  }
+});
+window.addEventListener('pointerup', () => {
+  if (draggingBuildMesh) {
+    draggingBuildMesh = null;
+    if (!walkMode) controls.enabled = true;
+    saveCustomLayout(); renderCustomRacks(); syncBuilderForm();
+  }
+});
+
 animate();
 </script>
 </body>
