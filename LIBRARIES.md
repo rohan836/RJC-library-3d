@@ -1,76 +1,35 @@
 # Libraries & Dependencies
 
-## 1. Runtime Dependencies (Required to Open the 3D Viewer)
+Zero npm packages and no build step. All browser dependencies load via CDN with clean fallbacks.
 
-`rj_chavre_library_3d.html` uses **zero npm packages and no build step**. It loads two ES modules directly from jsDelivr via `<script type="importmap">`:
+## 1. Runtime Dependencies
 
+### 3D Viewer (`rj_chavre_library_3d.html`)
 | Library | Version | CDN URL | Purpose |
 | --- | --- | --- | --- |
-| **Three.js** | `0.160.0` | `https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js` | WebGL 3D rendering, geometry, `InstancedMesh` books, lighting, shadows, `CanvasTexture` signage, raycasting, and `Points` Gaussian-splat preview. |
-| **OrbitControls** | `0.160.0` | `https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js` | Smooth damped mouse/touch orbit, zoom, and pan controls. |
+| **Three.js** | `0.160.0` | `https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js` | WebGL 3D rendering, `InstancedMesh` books, shadows, `CanvasTexture` signage, raycasting, and `Points` point-cloud preview. |
+| **OrbitControls** | `0.160.0` | `https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js` | Smooth damped orbit/zoom/pan alongside `WASD` + `↑↓←→` controls. |
+| **qrcode-generator** | `1.4.4` | `https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js` | Scannable opaque `RJC|<id>` QR code rendered on pulled-out 3D book back covers. |
 
-### Browser Requirements
+### Live Kiosk (`library_kiosk.html`)
+| Library | Version | CDN URL | Purpose |
+| --- | --- | --- | --- |
+| **qrcode-generator** | `1.4.4` | `https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js` | Printable A4 SVG QR stickers (`Book QR`, `Shelf Edge Strips`, `Line & Rack Signs`). |
+| **jsQR** | `1.4.0` | `https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js` | Cross-browser webcam QR detection fallback alongside native `BarcodeDetector`. |
+| **SheetJS (`xlsx`)** | `0.18.5` | `https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js` | 3-sheet Excel `.xlsx` export (`Catalog 7031`, `Loans Register`, `Rack & Line Map`). |
 
-- Any modern Chromium, Firefox, or Safari browser with **WebGL** and **ES Import Map** support.
-- Recommended font support on the viewing device for crisp Marathi labels: **`Noto Sans Devanagari`** (falls back automatically to system Devanagari / Segoe UI fonts).
-- Internet access is required **only** to fetch Three.js from jsDelivr on load.
+### Fonts (Google Fonts, falls back to system fonts)
+- `Plus Jakarta Sans`, `Noto Sans Devanagari` (crisp Marathi rendering), `JetBrains Mono`.
 
-### Optional: Running Completely Offline (No Internet in School Lab)
-
-1. Download these two files into a local `./vendor/` folder (matching version `0.160.0`):
-   - `three.module.js`
-   - `controls/OrbitControls.js` *(adjust its internal `from 'three'` import or keep the importmap pointing to `./vendor/three.module.js`)*
-2. Update the `<script type="importmap">` block in `rj_chavre_library_3d.html`:
-   ```json
-   {
-     "imports": {
-       "three": "./vendor/three.module.js",
-       "three/addons/": "./vendor/"
-     }
-   }
+### Offline / Local Lab Setup
+1. Mirror the CDN files above into a local `./vendor/` folder matching those versions.
+2. Update the `<script type="importmap">` in `rj_chavre_library_3d.html` and `<script src="...">` tags in `library_kiosk.html` to point to `./vendor/`.
+3. Serve locally via HTTP (required for ES modules):
+   ```bash
+   python -m http.server 8765
    ```
-3. Serve with a local HTTP server (ES modules from local files require HTTP rather than `file://` in some browsers).
 
----
-
-## 2. Local Preview Server (Recommended)
-
-No extra package installation is needed if Python 3 is installed:
-
-```bash
-# Python 3 (built-in standard library)
-python -m http.server 8765
-```
-
-Alternatives:
-- **Node.js:** `npx serve -l 8765 .`
-- **VS Code:** Live Server extension
-
----
-
-## 3. Optional Authoring / Video-Inspection Tools
-
-These are **not** needed by students or teachers to view the HTML file. They were only used during development to inspect the source walkthrough videos and extract keyframes/contact sheets:
-
-| Tool / Python Package | Purpose |
-| --- | --- |
-| **Python 3.12+** | Scripting frame extraction and contact sheet generation. |
-| **`imageio-ffmpeg`** *(bundles `ffmpeg`)* | Reading video metadata (`duration`, `fps`, `resolution`) and extracting 1-fps frames from MP4 videos. |
-| **`Pillow` (`PIL`)** | Rotating sideways phone frames upright and composing labeled contact sheets for visual inspection. |
-| **`numpy`** | Optional helper for image/geometry array processing. |
-
-Install only if you want to extract frames from new library videos:
-
-```bash
-pip install imageio-ffmpeg pillow numpy
-```
-
----
-
-## 4. Optional Future Upgrade: True Photogrammetry Gaussian Splatting
-
-If you later record a slow, steady, landscape-only 360° scan video and want a **photorealistic trained 3DGS `.splat` / `.ply` capture** instead of the CAD digital twin:
-
-- **COLMAP** — Structure-from-Motion camera pose estimation.
-- **Nerfstudio (`splatfacto`) / Postshot / Brush / gsplat** — CUDA GPU training of 3D Gaussians.
-- **PlayCanvas SuperSplat** or **`@mkkellogg/gaussian-splats-3d`** — WebGL viewer for trained `.splat` / `.ply` files.
+## 2. Optional Authoring Tools (Not Required at Runtime)
+- **Python 3.12+** — Serving locally, verifying catalog checksums, and script utilities.
+- **`fonttools` / `Pillow` / `pypdf`** — Only needed if re-extracting future Crystal Reports PDFs with embedded Devanagari subsets.
+- **COLMAP / Nerfstudio / gsplat / SuperSplat** — Only needed if training a future photogrammetry 3DGS `.splat` / `.ply` capture from a new 360° video.

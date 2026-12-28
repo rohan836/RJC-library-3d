@@ -1,76 +1,63 @@
-# R. J. Chavre School Library — Interactive 3D CAD & Splat Viewer
+# R. J. Chavre School Library — Live Kiosk & 3D Digital Twin
 
-A standalone, zero-build, interactive **3D CAD digital twin** of the **R. J. Chavre Primary School & High School / Convent Library (Karanja (Lad))**, built from walkthrough videos so students and staff can search book sections, visualize walking routes from the entrance door, and explore all 32 numbered steel racks and the reading hall in a browser.
+A zero-build, single-page **WebGL/Three.js Digital Twin + Live Library Kiosk** for **R. J. Chavre Primary School & High School / Convent Library (Karanja (Lad))**, built from the school's 207-page catalog PDF (**7,031 books**) and 2 walkthrough videos.
 
-## Live Demo / Quick Start
+For the full chronological build log, librarian requirements, and permanent vs. dynamic data contract, read [`PROJECT_LOG.md`](./PROJECT_LOG.md). For coding-agent rules, read [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md).
 
-Open `rj_chavre_library_3d.html` in a modern browser (Chrome, Edge, Firefox, Safari) with internet access (for the Three.js CDN module).
+## Quick Start
 
-For best module compatibility, serve the folder locally:
+Serve the folder locally (no `npm install`, no build step):
 
 ```bash
 python -m http.server 8765
 ```
 
-Then visit:
+- **Unified Single-Page App:** `http://localhost:8765/` *(opens `library_kiosk.html` via `index.html`; **Student Find** and **◈ 3D Map** work immediately in one tab; **Librarian Studio** with default demo PIN `1234` unlocks Desk, Catalog, Shelf Studio & Scan/Print)*
+- **Standalone 3D Viewer:** `http://localhost:8765/rj_chavre_library_3d.html`
 
-- **Unified Single-Page App (7,031 Real Books + Integrated 3D Map):** `http://localhost:8765/` *(opens `library_kiosk.html` via `index.html`; **Student Find** and **3D Map** are open immediately inside one page, and **Librarian Studio** with default demo PIN `1234` unlocks Desk Issue/Return, Catalog, Drag-and-Drop Shelf Studio, CV Scanner & QR Label Printer)*
-- **Standalone 3D View (optional):** `http://localhost:8765/rj_chavre_library_3d.html` *(same warm theme; embedded natively inside the app when `?embed=1`)*
+## What's New & Built
 
-## Features
+### Student Find & Live Kiosk (`library_kiosk.html`)
+- **Floating Frosted-Glass UI:** Slim translucent corner pills, zero heavy window bands or borders.
+- **Sideways Shelf Rows + Paged Grid:** Browse 8 horizontal category shelf rows (`‹ ›`, cursor drag, mouse wheel, swipe), hop directly via the **`A–Z / अ–ज्ञ` quick-jump rail**, and view filtered results in a **fixed-height paged grid** (`‹ Prev · 1 · 2 · … · Next ›`, keyboard `←`/`→`).
+- **Exact PDF Search & Smart Suggestions:** Shows verbatim raw PDF category words (`b.rt` — `बालसाहित्य`, `माहितीपर`, `कादंबरी`, etc.) with `<mark>`-highlighted grouped suggestions (PDF categories, sections, authors, books), Roman↔Devanagari transliteration (`bal` → `बालसाहित्य`, `salim` → `डॉ. सालिम अली`), and recent/trending chips on empty focus.
+- **Bilingual English + Marathi:** Titles, authors, category pills, language filters (`All · सर्व`, `English`, `मराठी`), tactile 3D book cards, and tap-to-open pop-up preview with QR pass.
+- **Librarian Desk & Automation:** Auto-hydrated scan/issue/return (1D barcode wedge + `jsQR` webcam CV), waitlist holds, overdue reminders, WhatsApp slips, No-Dues check, **local-only `IndexedDB` webcam photo-proof self-checkout** (never uploaded), 25-step Undo (`Ctrl+Z`), JSON backup.
+- **5-Row Dynamic Shelf Studio & A4 Sticker Studio:** Drag-and-drop alphabetical overflow across **5 rows/rack (`S01..S05`)**; printable A4 **Book QR Stickers** (permanent opaque `RJC|<id>` with `qrAlias` re-linking), **Shelf Edge Strips** (`RJC-SHELF|L#|R##|S#` with webcam audit auto-lock), **Line & Rack Signs**, 3-sheet **Excel `.xlsx`**, formatted **A4 PDF Report**, and CSV exports.
 
-- **3 Render Modes**
-  - **Realistic 3D** — Textured floor tiles, terracotta runner strip, colorful instanced books, posters, wooden counter, reading table, chairs, fire-sprinkler pipe grid, and overhead directory boards.
-  - **CAD Blueprint** — Translucent cyan engineering wireframe across walls, racks, signage, furniture, and dimension grid (`~12.7 m × 11.4 m`).
-  - **Gaussian Splat** — Dense soft-radial point-cloud preview generated from the 3D library geometry. *(Note: this is a geometry-sampled point-cloud preview, not a raw COLMAP/3DGS `.splat` photogrammetry file.)*
-- **Student Book Search & Live Route Guidance**
-  - Search by rack number, subject, class, or Marathi keyword (`MHT-CET`, `MATHEMATICS`, `COMPUTER`, `कथा`, `SCIENCE`, `REFERENCE`, `NURSERY`, `TEACHER`, `बाल साहित्य`, etc.).
-  - Clicking a rack or quick chip highlights it with a glowing cyan wireframe cage, floating beacon, walking path from the glass entrance door, detail card, and camera zoom straight inside the aisle.
-- **Camera Presets & First-Person Walk**
-  - `Overview`, `Top Plan`, `Door View`, `Reading Hall`, quick aisle views (`11–22`, `6–10`, `1–5`, `23–27`), and **`Walk`** mode (`WASD` / arrow keys + drag to look, `Q`/`E` up/down, `Esc` to exit).
-- **Scene Layer Toggles**
-  - `Labels`, `Pipes` (maroon fire-sprinkler grid), `Ceiling` (roof slab, spinning fans, LED lights), and `Grid` (CAD grid + room dimensions).
-- **Book Count Summary**
-  - Includes the category counts transcribed from the yellow **`ग्रंथ विभाग`** board inside the library.
+### Full-Screen 3D Digital Twin (`rj_chavre_library_3d.html`)
+- **True `100vw × 100vh` Embedded View:** Fills the full browser screen inside `◈ 3D Map` with floating corner pills and a **`◎ Full View`** toggle to hide/show overlays.
+- **3 Render Modes:** `Realistic 3D`, `CAD Blueprint`, and `Gaussian Splat` *(geometry-sampled point-cloud preview, not a trained COLMAP/3DGS `.splat` capture)*.
+- **Accurate 5-Row Double-Sided Physical Racks:** `R11–R16` single-sided on Right Wall; **`R17–R22`, `R6–R10`, `R1–R5` double-sided**; `R23–R27` / `R28–R32` paired back-to-back. No exterior stairs in front of the door.
+- **Clear Overhead Signboards & Walls Toggle:** All 6 overhead beam boards (`11–16`, `17–22`, `6–10`, `1–5`, `23–27`, `28–32`) sit clear of sprinkler pipe drops; **`Walls: Glass / Solid / Open`** keeps all 4 outer walls visibly defined.
+- **VR 3D Pull-Out Hardcover Books:** Click any book spine (or `Show in 3D` from Find Books) to fly to the rack, pull out the hardcover with live scannable back-cover QR, open the inside checkout card, flip `← Prev` / `Next →`, and borrow/return live.
+- **Split Video-Game Camera Controls:**
+  - **Left (`WASD`):** Walk / move position only.
+  - **Right (`↑ ↓ ← →`):** Pure 3D camera rotation (mirrors laptop trackpad left/right/up/down).
+  - **Helpers:** `Q` / `E` height, `Shift` fast, trackpad/mouse drag still works, `Esc` exits `Walk`.
+- **`✎ Build` Interactive Rack Builder & Simulator:** Add custom racks, click-and-drag on the floor (`0.10 m` snap), configure **Rows (`1–10`, default `5`), Columns/Bays (`1–6`), Length, Depth, Rotation, Single/Double-Sided**, duplicate, delete safely, and export layout JSON (`localStorage` persisted).
 
-## Verified Library Layout (Entering from Glass Door)
+## Verified Library Layout (Entering from Glass Door at `Z = 0`)
 
-| Aisle / Zone | Overhead Board | Rack # | Contents (Verbatim) |
-| --- | --- | --- | --- |
-| Aisle 1 — Right Wall | `11–16 →` | 11–16 | `11–12` `PHY.CHE.MAT.BIO`, `13` `MHT-CET`, `14–15` `SCI.MAT.ENG-5TH TO 9TH`, `16` `5TH TO 9TH MATHEMATICS` |
-| Aisle 1 — Left Rack | `17–22 ←` | 17–22 | `17` `MAGAZINE`, `18` `OTHER BOOKS`, `19` `COMPUTER BOOKS`, `20` `ENGLISH STORIES BOOKS`, `21` `स्पर्धा परीक्षा (NTS, NMMS, ETC.)`, `22` `REFERENCE BOOK` |
-| Aisle 2 | `6–10 →` | 6–10 | `6` बाल साहित्य, `7` विज्ञान साहित्य, `8` धार्मिक साहित्य, `9` इंग्रजी साहित्य, `10` ऐतिहासिक साहित्य |
-| Aisle 3 | `1–5 →` | 1–5 | `1` नाटक, कविता वाचनस्पर्धा, मानस मुक्तांगण, `2–5` कथा / कादंबऱ्या |
-| Aisle 4 | `23–27 →` | 23–27 | `23–24` `REFERENCE BOOK`, `25` विद्यार्थ्यांकडून वाढदिवस भेट पुस्तके, `26` `XSEED REFERENCE BOOK`, `27` `SAMPLE COPY` |
-| Reading Hall Wall | `28–32 →` | 28–32 | `28` `NURSERY TO CLASS-6`, `29` `CLASS-7 TO CLASS-12`, `30` `REFERENCE BOOK-CLASS-11 & 12`, `31` `TEACHER REFERENCE`, `32` `NURSERY BOOK` |
+| Line | Aisle / Zone | Overhead Board | Rack # | Style (5 Rows: `S01`→`S05`) | Contents (Verbatim) |
+| --- | --- | --- | --- | --- | --- |
+| `L1` | Aisle 1 — Right Wall | `11–16 →` | 11–16 | Single-sided | `11–12` `PHY.CHE.MAT.BIO`, `13` `MHT-CET`, `14–15` `SCI.MAT.ENG-5TH TO 9TH`, `16` `5TH TO 9TH MATHEMATICS` |
+| `L2` | Aisle 1 — Left Rack | `17–22 ←` | 17–22 | Double-sided | `17` `MAGAZINE`, `18` `OTHER BOOKS`, `19` `COMPUTER BOOKS`, `20` `ENGLISH STORIES BOOKS`, `21` `स्पर्धा परीक्षा (NTS, NMMS, ETC.)`, `22` `REFERENCE BOOK` |
+| `L3` | Aisle 2 | `6–10 →` | 6–10 | Double-sided | `6` बाल साहित्य, `7` विज्ञान साहित्य, `8` धार्मिक साहित्य, `9` इंग्रजी साहित्य, `10` ऐतिहासिक साहित्य |
+| `L4` | Aisle 3 | `1–5 →` | 1–5 | Double-sided | `1` नाटक, कविता वाचनस्पर्धा, मानस मुक्तांगण, `2–5` कथा / कादंबऱ्या |
+| `L5` | Aisle 4 | `23–27 →` | 23–27 | Paired back-to-back | `23–24` `REFERENCE BOOK`, `25` विद्यार्थ्यांकडून वाढदिवस भेट पुस्तके, `26` `XSEED REFERENCE BOOK`, `27` `SAMPLE COPY` |
+| `L6` | Reading Hall Wall | `28–32 →` | 28–32 | Paired back-to-back | `28` `NURSERY TO CLASS-6`, `29` `CLASS-7 TO CLASS-12`, `30` `REFERENCE BOOK-CLASS-11 & 12`, `31` `TEACHER REFERENCE`, `32` `NURSERY BOOK` |
 
-Other modeled landmarks: glass entrance door & exterior stairwell, red floor runner strip, **`मी वाचतोय`** banner, **`किताबों का रिश्ता`** poem poster, blue 4-tier rack, fire extinguisher, yellow notice boards, wooden wall clock & CCTV, librarian counter, metal lock-box trunk rack, indoor rack-top plant, 5-panel Wood–Blue–Maroon–Blue–Wood reading table, 18 beige chairs (9 per side), 3 grey glass display almirahs, bronze bust statue & framed portrait, dark wardrobe with 2 terracotta flower pots, colorful **`Library`** wall lettering, high strip window, framed plaques, magazine bench/stands, and the back-end poster collage wall.
+> **Physical Sticker Note:** Bay `17` overhead board reads `MAGAZINE` (shelf sticker shows `17 - OTHER BOOKS`); Bay `18` overhead board reads `OTHER BOOKS` (shelf sticker shows `18 - COMPUTER BOOKS`). Both are flagged in detail cards for physical verification.
 
-> **Physical Sticker Note:** During video inspection, bays `17` and `18` had shelf-front stickers reading `17 - OTHER BOOKS` and `18 - COMPUTER BOOKS`, while the overhead beam board lists `17 ← MAGAZINE`, `18 ← OTHER BOOKS`, and `19 ← COMPUTER BOOKS`. Both are documented inside the viewer detail cards for easy verification by the librarian.
+## Project Files & Immutable PDF Vault
 
-## Book Counts (`ग्रंथ विभाग` Board)
-
-| Sr. | Category | Count |
-| --- | --- | --- |
-| १ | संदर्भ ग्रंथ (Reference) | `600` (`६००`) |
-| २ | कथा / कादंबरी (Stories / Novels) | `3,800` (`३८००`) |
-| ३ | बालसाहित्य (Children) | `2,500` (`२५००`) |
-| ४ | विज्ञान साहित्य (Science) | `1,370` (`१३७०`) |
-| ५ | इंग्रजी साहित्य (English) | `100` (`१००`) |
-| ६ | ऐतिहासिक साहित्य (History) | `622` (`६२२`) |
-| ७ | हिंदी साहित्य (Hindi) | `125` (`१२५`) |
-| ८ | शिक्षक ग्रंथ (Teacher) | `1,260` (`१२६०`) |
-| ९ | हस्तलिखिते (Manuscripts) | `15` (`१५`) |
-| १० | नियतकालिके (Magazines) | Cropped on source video frame |
-
-## Project Files
-
-- `library_kiosk.html` — Warm, modern, borderless Student Find + Librarian Automation Kiosk (Issue/Return/Holds/Overdue slips, USB 1D barcode + webcam QR/CV scanning, Drag-and-Drop Dynamic Alphabetical Overflow Shelf Studio, printable QR spine labels, Master Restore Map, offline `IndexedDB` persistence + Undo/Backup, and live sync to the 3D viewer).
-- `catalog_rjc.json` & `catalog_rjc.js` — All **7,031 real books** cleanly extracted in Unicode Marathi/English from the `28-Dec-26` Crystal Reports PDF (207 pages, 0 dropped rows) with canonical categories, anomaly flags, and initial R01–R32 shelf addresses.
-- `rj_chavre_library_3d.html` — Complete standalone 3D viewer (HTML, CSS, Three.js scene, procedural Canvas textures, search, routing, CAD Blueprint, Gaussian Splat mode, live shelf-row highlight bridge).
-- `README.md` — Project overview and usage guide.
-- `LIBRARIES.md` — Runtime dependencies, offline setup options, and optional video-processing tools.
-- `AGENTS.md` — Guidelines for AI coding agents and contributors modifying the 3D scene.
+- `index.html` — Cache-busted entry redirect to `library_kiosk.html`.
+- `library_kiosk.html` — Unified single-page kiosk & embedded 3D Map shell.
+- `rj_chavre_library_3d.html` — Standalone/embeddable Three.js 3D viewer & `✎ Build` simulator.
+- `catalog_rjc.json` / `catalog_rjc.js` — Live working 7,031-book catalog reflowed to 5 rows/rack (`S01..S05`).
+- **`source_data/` (IMMUTABLE VAULT · tagged `catalog-source-v1`)** — Original 207-page PDF (`RJC_Library_Catalog_Original_2026-12-28.pdf`), complete 7,031-row Markdown table (`catalog_rjc_immutable.md`), CSV, JSON, `PDF_CATALOG_ARCHIVE.md`, and `CATALOG_CHECKSUM.sha256`.
+- `PROJECT_LOG.md` · `AGENTS.md` · `CLAUDE.md` · `LIBRARIES.md` — Project blueprint, coding-agent rules, and dependencies.
 
 ## License
 
