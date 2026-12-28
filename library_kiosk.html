@@ -72,12 +72,12 @@
   /* ===== HEADER (FIXED 3-COL GRID — ZERO JITTER OR SHIFTING BETWEEN TABS!) ===== */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-    height: 64px;
-    padding: 0 18px;
+    height: 62px;
+    padding: 0 14px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: transparent;
     pointer-events: none;
   }
@@ -86,27 +86,30 @@
   .topbar .dock { justify-self: center; }
   .top-actions { justify-self: end; }
   .brand {
-    display: flex; align-items: center; gap: 10px;
-    background: rgba(255, 253, 249, 0.78);
+    display: flex; align-items: center; gap: 9px;
+    height: 46px;
+    background: rgba(255, 253, 249, 0.86);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    padding: 6px 14px 6px 7px; border-radius: var(--radius-pill);
+    padding: 5px 14px 5px 8px; border-radius: var(--radius-pill);
     box-shadow: 0 8px 26px rgba(42, 30, 18, 0.09);
+    overflow: hidden; max-width: 100%;
   }
   /* Frosted backing ONLY on scrolled document views (Find Books); 3D Map stays fully transparent */
   body:not(.is-map-view) .topbar {
-    background: rgba(250, 246, 240, 0.88);
+    background: rgba(250, 246, 240, 0.90);
     backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-    box-shadow: 0 1px 0 rgba(42, 30, 18, 0.06);
+    box-shadow: 0 1px 0 rgba(42, 30, 18, 0.07);
   }
   .brand-mark {
-    width: 34px; height: 42px;
+    width: 30px; height: 34px;
     background: transparent;
     padding: 0;
     border: none;
+    overflow: hidden;
     display: grid; place-items: center;
     flex-shrink: 0;
   }
-  .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .brand-mark img { width: 100%; height: 100%; max-width: 30px; max-height: 34px; object-fit: contain; display: block; }
   .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
   .brand-sub { font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
   .live-dot {
@@ -169,7 +172,7 @@
   .audit-mini { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:6px; font-size:11.5px; }
   .audit-item { padding:7px 10px; border-radius:10px; background:var(--surface); display:flex; justify-content:space-between; gap:8px; }
   /* ===== MAIN CONTENT CONTAINER ===== */
-  .container { max-width: 100%; width: 100%; margin: 0 auto; padding: 12px 28px 28px; }
+  .container { max-width: 100%; width: 100%; margin: 0; padding: 10px 14px 28px; }
   .view { display: none; }
   .view.active { display: block; }
   @keyframes fadeUp {
@@ -340,13 +343,22 @@
     background: var(--surface);
     border-radius: 20px;
     padding: 16px;
+    min-height: 224px;
     box-shadow: var(--shadow-sm);
     position: relative;
+    z-index: 1;
     display: flex; flex-direction: row; gap: 15px; align-items: stretch;
-    transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     perspective: 700px;
+    will-change: transform;
   }
-  .book-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .book-card:hover {
+    transform: translateY(-6px) scale(1.032);
+    box-shadow: 0 20px 44px rgba(42, 30, 18, 0.16);
+    z-index: 15;
+  }
+  .book-card:hover .book-author { -webkit-line-clamp: 5; }
+  .book-card:hover .book-title { color: var(--sage); }
   .real-book {
     width: 88px; min-width: 88px; height: 126px;
     border-radius: 4px 9px 9px 4px;
@@ -649,35 +661,49 @@
   }
   .shelf-sec-title { font-size: 16px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .shelf-sec-sub { font-size: 12px; color: var(--ink-3); font-weight: 600; }
-  .shelf-carousel-wrap { position: relative; }
-  .shelf-carousel-wrap::before,
-  .shelf-carousel-wrap::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 42px; z-index: 3; pointer-events: none;
+  /* Non-overlapping 3-column carousel: arrows live in their own lane (NEVER cover books!) */
+  .shelf-carousel-wrap {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 46px;
+    align-items: center;
+    gap: 6px;
+    position: relative;
   }
-  .shelf-carousel-wrap::before { left: 0; background: linear-gradient(90deg, var(--bg) 0%, transparent 100%); }
-  .shelf-carousel-wrap::after { right: 0; background: linear-gradient(270deg, var(--bg) 0%, transparent 100%); }
   .shelf-carousel {
-    display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity;
-    align-items: flex-start;
-    padding: 8px 46px 12px; scrollbar-width: none; cursor: grab;
+    display: flex; gap: 16px; overflow-x: auto;
+    scroll-snap-type: none; /* Smooth momentum glide — zero abrupt snap-back! */
+    align-items: stretch;
+    padding: 14px 6px 18px;
+    scrollbar-width: none;
+    cursor: grab;
     -webkit-overflow-scrolling: touch;
   }
-  .shelf-carousel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .shelf-carousel.dragging { cursor: grabbing; user-select: none; }
   .shelf-carousel::-webkit-scrollbar { display: none; }
-  .shelf-carousel .book-card { min-width: 318px; max-width: 342px; flex-shrink: 0; scroll-snap-align: start; min-height: 186px; }
-  .car-nav {
-    position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
-    width: 40px; height: 40px; border-radius: 50%;
-    background: rgba(255, 253, 249, 0.96); backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgba(42, 30, 18, 0.18); color: var(--ink);
-    font-size: 22px; font-weight: 700; display: grid; place-items: center;
-    border: 1px solid rgba(42, 30, 18, 0.08);
-    transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+  .shelf-carousel .book-card {
+    width: 356px; min-width: 356px; max-width: 356px; height: 228px;
+    flex-shrink: 0;
   }
-  .car-nav:hover { background: var(--sage); color: #FFFDF9; transform: translateY(-50%) scale(1.07); }
-  .car-nav.prev { left: 6px; }
-  .car-nav.next { right: 6px; }
-  @media (max-width: 720px) { .car-nav { display: none; } }
+  @keyframes arrowPulseLeft { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+  @keyframes arrowPulseRight { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+  .car-nav {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgba(42, 30, 18, 0.12);
+    color: var(--sage);
+    display: grid; place-items: center;
+    border: 1px solid rgba(45, 90, 76, 0.14);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    flex-shrink: 0;
+  }
+  .car-nav svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
+  .car-nav:hover { background: var(--sage); color: #FFFDF9; box-shadow: 0 10px 26px rgba(45, 90, 76, 0.28); transform: scale(1.08); }
+  .car-nav.prev:hover svg { animation: arrowPulseLeft 0.7s ease-in-out infinite; }
+  .car-nav.next:hover svg { animation: arrowPulseRight 0.7s ease-in-out infinite; }
+  @media (max-width: 720px) {
+    .shelf-carousel-wrap { grid-template-columns: minmax(0, 1fr); }
+    .car-nav { display: none; }
+  }
 
   .alpha-rail {
     display: flex; gap: 4px; overflow-x: auto; padding: 6px 4px; margin: 12px 0 4px;
@@ -720,12 +746,13 @@
     font-size: 12.5px; font-weight: 600;
   }
 
-  /* ===== SCANNER & PRINT ===== */
-  .scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 960px) { .scan-grid { grid-template-columns: 1fr; } }
+  /* ===== SCANNER & PRINT (BALANCED 2-COLUMN SPLIT — CAMERA LEFT, CONTROLS + HEALTH RIGHT) ===== */
+  .scan-grid { display: grid; grid-template-columns: minmax(420px, 1.12fr) minmax(380px, 1fr); gap: 16px; align-items: stretch; }
+  @media (max-width: 1020px) { .scan-grid { grid-template-columns: 1fr; } }
+  .scan-right-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .cam-stage {
     position: relative; background: #1D1A17; border-radius: var(--radius-md);
-    aspect-ratio: 4 / 3; overflow: hidden; display: grid; place-items: center; color: #E8E1D6;
+    aspect-ratio: 16 / 10; overflow: hidden; display: grid; place-items: center; color: #E8E1D6;
   }
   .cam-stage video { width: 100%; height: 100%; object-fit: cover; }
   .cam-reticle {
@@ -1051,9 +1078,9 @@
       </div>
 
       <div class="scan-grid no-print">
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-            <h3 style="font-size:16px;font-weight:800;">Live Camera Scanner (QR + 1D)</h3>
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <h3 style="font-size:15.5px;font-weight:800;">Live Camera Scanner (QR + 1D)</h3>
             <select id="cam-mode" style="border:none;background:var(--bg-warm);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;">
               <option value="checkout">Auto-Checkout (QR + Photo Proof)</option>
               <option value="audit">Shelf Audit (Detect Misplaced)</option>
@@ -1061,7 +1088,7 @@
               <option value="lookup">Lookup &amp; Locate in 3D</option>
             </select>
           </div>
-          <div class="form-row" style="display:none;margin-bottom:10px;" id="audit-target-row">
+          <div class="form-row" style="display:none;margin-bottom:8px;" id="audit-target-row">
             <div class="field"><label>Audit Target Rack</label><select id="audit-rack"></select></div>
             <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option><option value="5">Row 5 (S5 Bottom)</option></select></div>
           </div>
@@ -1071,43 +1098,46 @@
             <div class="cam-reticle" id="cam-reticle" style="display:none;"></div>
             <div id="cam-placeholder" style="text-align:center;padding:24px;">
               <div style="font-size:32px;margin-bottom:8px;">📷</div>
-              <p style="font-size:13.5px;opacity:0.86;">Works with tablet/webcam BarcodeDetector (QR, Code128, Code39) or USB scanner input below.</p>
+              <p style="font-size:13px;opacity:0.86;">Works with webcam/tablet QR scanner (`jsQR` + BarcodeDetector) or USB scanner input below.</p>
             </div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
             <button class="btn-main" id="btn-cam-start">Start Camera</button>
             <button class="btn-soft" id="btn-cam-stop" disabled>Stop</button>
             <input id="audit-manual" type="text" placeholder="Or scan/type Book No…" style="flex:1;min-width:150px;border:none;background:var(--bg-warm);padding:9px 14px;border-radius:999px;font-size:13px;" />
           </div>
-          <div id="audit-log" class="list-stack" style="max-height:220px;overflow-y:auto;"></div>
+          <div id="audit-log" class="list-stack" style="max-height:175px;overflow-y:auto;margin-top:10px;"></div>
         </div>
 
-        <div class="panel">
-          <h3 style="font-size:16px;font-weight:800;margin-bottom:12px;">Library Health &amp; Category Breakdown</h3>
-          <div id="insights-bars"></div>
+        <div class="scan-right-col">
+          <div class="panel">
+            <h3 style="font-size:15.5px;font-weight:800;">Printable QR Sticker Studio (A4 Ready)</h3>
+            <p style="font-size:12px;color:var(--ink-2);margin-top:3px;"><strong>Permanent QR (<span class="mono">RJC|ID</span>):</strong> rename or move books without re-printing stickers.</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+              <button class="chip active" data-qr-kind="books" style="padding:6px 12px;font-size:11.5px;">Book QR Stickers</button>
+              <button class="chip" data-qr-kind="shelves" style="padding:6px 12px;font-size:11.5px;">Shelf Edge Strips</button>
+              <button class="chip" data-qr-kind="racks" style="padding:6px 12px;font-size:11.5px;">Line &amp; Rack Signs</button>
+              <button class="chip" data-qr-kind="members" style="padding:6px 12px;font-size:11.5px;">Student ID QR Cards</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <select id="qr-rack-pick" style="flex:1;min-width:140px;border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:600;"></select>
+              <select id="qr-row-pick" style="flex:1;min-width:140px;border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:600;">
+                <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
+                <option value="5">Row 5 (S5 Bottom)</option>
+                <option value="0">All Rows of Rack</option>
+                <option value="-1">All 32 Racks</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel" style="flex:1;">
+            <h3 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">Library Health &amp; Category Breakdown</h3>
+            <div id="insights-bars" style="max-height:240px;overflow-y:auto;"></div>
+          </div>
         </div>
       </div>
 
-      <div class="panel" style="margin-top:20px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;" class="no-print">
-          <div>
-            <h3 style="font-size:16px;font-weight:800;">Printable QR Sticker Studio (A4 Ready)</h3>
-            <p style="font-size:12.5px;color:var(--ink-2);margin-top:2px;"><strong>Permanent QR (<span class="mono">RJC|ID</span>):</strong> rename or move any book in the database without ever re-printing stickers. Book Name, Code &amp; <span class="mono">L#·R##·S#·P##</span> stay readable beside the QR.</p>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button class="chip active" data-qr-kind="books" style="padding:7px 13px;font-size:12px;">Book QR Stickers</button>
-            <button class="chip" data-qr-kind="shelves" style="padding:7px 13px;font-size:12px;">Shelf Edge Strips</button>
-            <button class="chip" data-qr-kind="racks" style="padding:7px 13px;font-size:12px;">Line &amp; Rack Signs</button>
-            <button class="chip" data-qr-kind="members" style="padding:7px 13px;font-size:12px;">Student ID QR Cards</button>
-            <select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;"></select>
-            <select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;">
-              <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
-              <option value="5">Row 5 (S5 Bottom)</option>
-              <option value="0">All Rows of Rack</option>
-              <option value="-1">All 32 Racks</option>
-            </select>
-          </div>
-        </div>
+      <div class="panel" style="margin-top:16px;">
         <div id="qr-sheet" class="label-sheet"></div>
       </div>
     </section>
@@ -1512,7 +1542,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229j' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229k' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -1835,6 +1865,15 @@ function openBookPreviewModal(bookId) {
         <button class="btn-soft sage" id="bp-n-post" style="padding:7px 12px;font-size:12px;">Post</button>
       </div>
     </div>
+    <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-soft);">
+      <div style="font-size:12px;font-weight:800;color:var(--ink);">Related Books <span style="font-weight:500;color:var(--ink-3);">(same author or exact PDF category)</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        ${(() => {
+          const rel = books.filter(x => x.id !== b.id && ((b.a && x.a === b.a) || (b.rt && normPdfCat(x.rt) === normPdfCat(b.rt)))).slice(0, 4);
+          return rel.map(rx => `<button class="btn-soft" data-rel-book="${rx.id}" style="padding:6px 10px;font-size:11.5px;text-align:left;"><strong>${esc(rx.t.slice(0, 26))}</strong>${rx.a && rx.a === b.a ? ' · same author' : ''}</button>`).join('') || '<span style="font-size:11.5px;color:var(--ink-3);">No close matches in catalog.</span>';
+        })()}
+      </div>
+    </div>
     <div class="modal-actions" style="flex-wrap:wrap;justify-content:space-between;">
       <button class="btn-soft" id="m-cancel">Close</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1845,6 +1884,7 @@ function openBookPreviewModal(bookId) {
     </div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
+  document.querySelectorAll('[data-rel-book]').forEach(btn => btn.onclick = () => openBookPreviewModal(btn.dataset.relBook));
   document.getElementById('bp-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
   document.getElementById('bp-borrow')?.addEventListener('click', () => openSelfBorrowModal(b.id));
   document.getElementById('bp-hold')?.addEventListener('click', () => openHoldModal(b.id));
@@ -1994,23 +2034,43 @@ function wireBookCards(root) {
 }
 
 function enableCarouselDragAndWheel(el) {
-  let isDown = false, startX = 0, scrollL = 0, moved = false;
-  el.addEventListener('mousedown', e => {
-    if (e.target.closest('button, a, .real-book')) return;
-    isDown = true; moved = false; startX = e.pageX - el.offsetLeft; scrollL = el.scrollLeft;
+  let isDown = false, startX = 0, lastX = 0, lastT = 0, vx = 0, raf = 0;
+  const stopGlide = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  const glide = () => {
+    if (Math.abs(vx) < 0.25) { raf = 0; return; }
+    el.scrollLeft -= vx * 16;
+    vx *= 0.92; // Smooth silky deceleration — stops right where it glides, zero snapping!
+    raf = requestAnimationFrame(glide);
+  };
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button, a, .real-book')) return;
+    stopGlide();
+    isDown = true; startX = lastX = e.clientX; lastT = performance.now(); vx = 0;
     el.classList.add('dragging');
   });
-  window.addEventListener('mouseup', () => { isDown = false; el.classList.remove('dragging'); });
-  el.addEventListener('mousemove', e => {
+  window.addEventListener('pointermove', e => {
     if (!isDown) return;
-    const dx = (e.pageX - el.offsetLeft) - startX;
-    if (Math.abs(dx) > 4) moved = true;
-    el.scrollLeft = scrollL - dx * 1.15;
+    const now = performance.now();
+    const dt = Math.max(8, now - lastT);
+    const dx = e.clientX - lastX;
+    el.scrollLeft -= dx;
+    vx = dx / dt;
+    lastX = e.clientX; lastT = now;
   });
+  const endDrag = () => {
+    if (!isDown) return;
+    isDown = false;
+    el.classList.remove('dragging');
+    if (Math.abs(vx) > 0.08) raf = requestAnimationFrame(glide);
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
   el.addEventListener('wheel', e => {
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth + 4) {
-      el.scrollLeft += e.deltaY * 1.05;
+      stopGlide();
       e.preventDefault();
+      vx = -e.deltaY * 0.018;
+      if (!raf) raf = requestAnimationFrame(glide);
     }
   }, { passive: false });
 }
@@ -2068,9 +2128,9 @@ function renderFindResults() {
           <button class="btn-soft sage" data-open-cat="${g.key}">View all →</button>
         </div>
         <div class="shelf-carousel-wrap">
-          <button class="car-nav prev" data-car-prev="car-${g.key}" aria-label="Scroll left">‹</button>
+          <button class="car-nav prev" data-car-prev="car-${g.key}" aria-label="Scroll left"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
           <div class="shelf-carousel" id="car-${g.key}">${preview.map(b => buildBookCardHTML(b, titleCounts)).join('')}</div>
-          <button class="car-nav next" data-car-next="car-${g.key}" aria-label="Scroll right">›</button>
+          <button class="car-nav next" data-car-next="car-${g.key}" aria-label="Scroll right"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -3034,73 +3094,66 @@ function closeModal() { document.getElementById('modal-bg').classList.remove('sh
 document.getElementById('modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
 
 function openPinModal() {
-  const c = window.RJC_CLOUD;
-  if (c && c.mode === 'd1' && c.authConfigured) {
-    if (c.authenticated) { setRole('librarian'); return; }
-    if (c.needsBootstrap) {
-      openModal(`
-        <h3>Create First Cloud Admin</h3>
-        <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Cloudflare D1 is live! Enter your one-time <strong>SETUP_TOKEN</strong> (set in Cloudflare Worker Secrets) and create your permanent Librarian login.</p>
-        <div class="field" style="margin-top:12px;"><label>Setup Token (Worker Secret)</label><input id="su-tok" type="password" autocomplete="off" /></div>
-        <div class="field" style="margin-top:10px;"><label>Admin Username</label><input id="su-user" value="librarian" autocomplete="username" /></div>
-        <div class="field" style="margin-top:10px;"><label>Strong Password (min 8 chars)</label><input id="su-pass" type="password" autocomplete="new-password" /></div>
-        <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-setup">Create Admin</button></div>
-      `);
-      document.getElementById('m-cancel').onclick = closeModal;
-      document.getElementById('m-setup').onclick = async () => {
-        const res = await fetch('/api/auth/setup', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ setupToken: document.getElementById('su-tok').value, username: document.getElementById('su-user').value, password: document.getElementById('su-pass').value })
-        });
-        const d = await res.json();
-        if (!res.ok) { beep(false); return toast(d.error || 'Setup failed'); }
-        c.needsBootstrap = false; c.updatePill(); toast('Admin created! Please sign in.'); openPinModal();
-      };
-      return;
-    }
-    openModal(`
-      <h3>Librarian Cloud Sign In</h3>
-      <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Sign in to unlock Desk, Shelf Studio, Catalog edits &amp; live Cloudflare D1 sync across all school PCs.</p>
-      <div class="field" style="margin-top:14px;"><label>Username</label><input id="cl-user" value="librarian" autocomplete="username" /></div>
-      <div class="field" style="margin-top:10px;"><label>Password</label><input id="cl-pass" type="password" autocomplete="current-password" /></div>
-      <div class="modal-actions">
-        <button class="btn-soft" id="m-cancel">Cancel</button>
-        <button class="btn-main" id="m-ok">Sign In</button>
-      </div>
-    `);
-    document.getElementById('m-cancel').onclick = closeModal;
-    const doLogin = async () => {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ username: document.getElementById('cl-user').value, password: document.getElementById('cl-pass').value })
-      });
-      const d = await res.json();
-      if (!res.ok) { beep(false); return toast(d.error || 'Sign in failed'); }
-      c.authenticated = true; c.user = d.user; c.updatePill();
-      await c.pullState();
-      closeModal(); setRole('librarian'); toast(`Signed in as ${d.user.displayName} (Cloud D1 active)`);
-    };
-    document.getElementById('m-ok').onclick = doLogin;
-    document.getElementById('cl-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-    return;
-  }
+  // Always use the dedicated, simple Librarian Studio Lock Password (completely separate from Cloud Admin password!).
   openModal(`
     <h3>Unlock Librarian Studio</h3>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Students can freely search &amp; locate books. Enter librarian PIN to issue, return, edit, drag-and-drop shelves, or print QR labels. (Default offline demo PIN: <strong class="mono">1234</strong>)</p>
-    <div class="field" style="margin-top:16px;"><label>Librarian PIN</label><input id="pin-in" type="password" inputmode="numeric" placeholder="••••" autofocus /></div>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Enter your dedicated <strong>Studio Lock Password</strong> to open Desk, Catalog, Shelf Studio, Scan &amp; Print, and Settings. <em>(Default: <strong class="mono">1234</strong> — change anytime in ⚙ Settings → Security.)</em></p>
+    <div class="field" style="margin-top:14px;"><label>Studio Lock Password</label><input id="pin-in" type="password" placeholder="••••" autofocus autocomplete="off" /></div>
     <div class="modal-actions">
       <button class="btn-soft" id="m-cancel">Cancel</button>
-      <button class="btn-main" id="m-ok">Unlock</button>
+      <button class="btn-main" id="m-ok">Unlock Studio</button>
     </div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
   const check = () => {
-    if (document.getElementById('pin-in').value === state.pin) {
+    const expected = state.pin || '1234';
+    if (document.getElementById('pin-in').value === expected) {
       closeModal(); setRole('librarian'); toast('Librarian Studio unlocked');
-    } else { beep(false); toast('Incorrect PIN (default is 1234)'); }
+    } else { beep(false); toast('Incorrect Studio Lock Password'); }
   };
   document.getElementById('m-ok').onclick = check;
   document.getElementById('pin-in').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+}
+
+function openCloudAdminLoginModal() {
+  const c = window.RJC_CLOUD;
+  if (!c || c.mode !== 'd1') return toast('Cloud D1 is not connected.');
+  if (c.needsBootstrap) {
+    openModal(`
+      <h3>Create First Cloud Admin</h3>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Enter your one-time SETUP_TOKEN and create your Cloud D1 admin login.</p>
+      <div class="field" style="margin-top:12px;"><label>Setup Token</label><input id="su-tok" type="password" autocomplete="off" /></div>
+      <div class="field" style="margin-top:10px;"><label>Admin Username</label><input id="su-user" value="librarian" /></div>
+      <div class="field" style="margin-top:10px;"><label>Strong Password (min 8 chars)</label><input id="su-pass" type="password" /></div>
+      <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-setup">Create Admin</button></div>
+    `);
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-setup').onclick = async () => {
+      const res = await fetch('/api/auth/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ setupToken: document.getElementById('su-tok').value, username: document.getElementById('su-user').value, password: document.getElementById('su-pass').value }) });
+      const d = await res.json();
+      if (!res.ok) { beep(false); return toast(d.error || 'Setup failed'); }
+      c.needsBootstrap = false; c.updatePill(); toast('Cloud Admin created!'); openCloudAdminLoginModal();
+    };
+    return;
+  }
+  openModal(`
+    <h3>Optional Cloud D1 Admin Sign In</h3>
+    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Sign in here only when syncing records to Cloudflare D1, editing global rules, managing staff, or downloading D1 cloud backups. Separate from your simple Studio Lock Password.</p>
+    <div class="field" style="margin-top:12px;"><label>Cloud Username</label><input id="cl-user" value="librarian" autocomplete="username" /></div>
+    <div class="field" style="margin-top:10px;"><label>Cloud Password</label><input id="cl-pass" type="password" autocomplete="current-password" /></div>
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">Sign In to Cloud</button></div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  const doLogin = async () => {
+    const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('cl-user').value, password: document.getElementById('cl-pass').value }) });
+    const d = await res.json();
+    if (!res.ok) { beep(false); return toast(d.error || 'Sign in failed'); }
+    c.authenticated = true; c.user = d.user; c.updatePill();
+    await c.pullState();
+    closeModal(); toast(`Cloud D1 connected (${d.user.displayName})`); openSettingsModal('security');
+  };
+  document.getElementById('m-ok').onclick = doLogin;
+  document.getElementById('cl-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 }
 
 function openHoldModal(bookId) {
@@ -3243,35 +3296,46 @@ function downloadFile(name, content, type = 'application/json') {
 function openSettingsModal(startTab = 'security') {
   const c = window.RJC_CLOUD;
   const isD1 = Boolean(c && c.mode === 'd1');
-  if (isD1 && !c.authenticated) { openPinModal(); return; }
-  if (!isD1 && role !== 'librarian') { openPinModal(); return; }
+  if (role !== 'librarian') { openPinModal(); return; }
+  const isCloudAuthed = Boolean(isD1 && c.authenticated);
   let tab = startTab;
   const prefs = (() => { try { return JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}'); } catch { return {}; } })();
 
   const render = async () => {
-    const isAdmin = !isD1 || (c.user && c.user.role === 'admin');
+    const isAdmin = !isCloudAuthed || (c.user && c.user.role === 'admin');
     const st = c.settings || { max_books_student: 2, max_books_teacher: 6, loan_days: 14, block_on_overdue: true, require_consent_photo: true };
     let body = '';
     if (tab === 'security') {
       body = `
         <div class="set-card">
-          <h4>Signed-In Session</h4>
-          <div class="set-row">
-            <span><strong>${esc(isD1 ? (c.user?.name || c.user?.displayName || 'Admin') : 'Offline Librarian')}</strong> · ${esc(isD1 ? (c.user?.role || 'admin').toUpperCase() : 'LOCAL')}</span>
-            <button class="btn-soft" id="st-lock" style="color:var(--terra);padding:6px 12px;font-size:12px;">${isD1 ? 'Sign Out & Lock' : 'Lock Studio'}</button>
+          <h4>Librarian Studio Lock Password <span style="font-weight:500;color:var(--ink-3);">(Separate from Cloud Password)</span></h4>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Simple password just for unlocking Librarian Studio from the Student screen. Always starts locked in Student View on refresh.</p>
+          <input class="set-in" id="st-pin-old" type="password" placeholder="Current Studio Lock Password (required)" maxlength="32" />
+          <input class="set-in" id="st-pin-new" type="password" placeholder="New Studio Lock Password (min 4 chars)" maxlength="32" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-main" id="st-pin-save" style="flex:1;justify-content:center;">Update Studio Password</button>
+            <button class="btn-soft" id="st-lock" style="color:var(--terra);justify-content:center;">🔒 Lock Now</button>
           </div>
-          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">${isD1 ? 'Protected by a signed HttpOnly cookie (12h). Refreshing keeps your own browser signed in; other PCs must enter username &amp; password.' : 'Offline local mode. Click Lock Studio when stepping away.'}</p>
         </div>
-        ${isD1 ? `
+        <div class="set-card">
+          <h4>Student Fullscreen Kiosk Mode</h4>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Locks the web page cleanly to Student Find in fullscreen. <em>Note: browsers cannot block OS keys like Alt+Tab — for true Windows 11 lockdown, run the shortcut below once on the library PC:</em></p>
+          <div class="mono" style="font-size:10.5px;background:var(--surface);padding:7px 9px;border-radius:8px;word-break:break-all;color:var(--ink-2);">msedge.exe --kiosk https://rjc-library-3d.colossas895.workers.dev --edge-kiosk-type=fullscreen</div>
+          <button class="btn-soft sage" id="st-kiosk-go" style="justify-content:center;">⛶ Enter Fullscreen Student Kiosk Now</button>
+        </div>
+        ${isD1 ? (isCloudAuthed ? `
           <div class="set-card">
-            <h4>Change Your Cloud Password</h4>
-            <input class="set-in" id="st-pw-cur" type="password" placeholder="Current password (required)" autocomplete="current-password" />
-            <input class="set-in" id="st-pw-new" type="password" placeholder="New password (min 8 characters)" autocomplete="new-password" />
-            <input class="set-in" id="st-pw-cf" type="password" placeholder="Confirm new password" autocomplete="new-password" />
-            <button class="btn-main" id="st-pw-save" style="justify-content:center;">Update Cloud Password</button>
+            <h4>Cloud D1 Admin Session (${esc(c.user?.name || 'Admin')} · ${esc((c.user?.role||'admin').toUpperCase())})</h4>
+            <input class="set-in" id="st-pw-cur" type="password" placeholder="Current Cloud password (required)" autocomplete="current-password" />
+            <input class="set-in" id="st-pw-new" type="password" placeholder="New Cloud password (min 8 chars)" autocomplete="new-password" />
+            <input class="set-in" id="st-pw-cf" type="password" placeholder="Confirm new Cloud password" autocomplete="new-password" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-main" id="st-pw-save" style="flex:1;justify-content:center;">Update Cloud Password</button>
+              <button class="btn-soft" id="st-cloud-out" style="color:var(--terra);justify-content:center;">Sign Out Cloud</button>
+            </div>
           </div>
           ${isAdmin ? `<div class="set-card">
-            <h4>Staff / Librarian Accounts</h4>
+            <h4>Staff / Librarian Cloud Accounts</h4>
             <div id="st-staff-list" style="font-size:12px;color:var(--ink-2);">Loading accounts…</div>
             <div class="form-row">
               <input class="set-in" id="st-u-name" placeholder="Username (e.g. desk2)" />
@@ -3285,12 +3349,11 @@ function openSettingsModal(startTab = 'security') {
           </div>` : ''}
         ` : `
           <div class="set-card">
-            <h4>Change Offline Local PIN</h4>
-            <input class="set-in" id="st-pin-old" type="password" inputmode="numeric" placeholder="Current PIN (required)" maxlength="8" />
-            <input class="set-in" id="st-pin-new" type="password" inputmode="numeric" placeholder="New PIN (min 4 characters)" maxlength="8" />
-            <button class="btn-main" id="st-pin-save" style="justify-content:center;">Update Offline PIN</button>
+            <h4>Optional Cloud D1 Admin Sign In</h4>
+            <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Your Studio is already unlocked! Sign in to Cloud D1 only when you want to sync records across PCs, edit global D1 rules, manage staff accounts, or download live D1 backups.</p>
+            <button class="btn-soft sage" id="st-cloud-in" style="justify-content:center;">☁ Sign In to Cloud D1 Admin</button>
           </div>
-        `}
+        `) : ''}
       `;
     } else if (tab === 'rules') {
       body = `
@@ -3351,12 +3414,22 @@ function openSettingsModal(startTab = 'security') {
     document.querySelectorAll('.set-tab').forEach(b => b.onclick = () => { tab = b.dataset.st; render(); });
 
     const lock = document.getElementById('st-lock');
-    if (lock) lock.onclick = async () => {
-      if (isD1) {
-        await fetch('/api/auth/logout', { method: 'POST' });
-        c.authenticated = false; c.user = null; c.updatePill();
-      }
-      closeModal(); setRole('student'); toast('Signed out & locked!');
+    if (lock) lock.onclick = () => {
+      closeModal(); setRole('student'); toast('Librarian Studio locked');
+    };
+    const kioskGo = document.getElementById('st-kiosk-go');
+    if (kioskGo) kioskGo.onclick = async () => {
+      closeModal(); setRole('student'); switchView('find');
+      try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch (_) {}
+      toast('Student Fullscreen Kiosk active');
+    };
+    const ci = document.getElementById('st-cloud-in');
+    if (ci) ci.onclick = () => { closeModal(); openCloudAdminLoginModal(); };
+    const co = document.getElementById('st-cloud-out');
+    if (co) co.onclick = async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      c.authenticated = false; c.user = null; c.updatePill();
+      toast('Signed out of Cloud D1'); render();
     };
     const pwBtn = document.getElementById('st-pw-save');
     if (pwBtn) pwBtn.onclick = async () => {
@@ -3371,10 +3444,10 @@ function openSettingsModal(startTab = 'security') {
     };
     const pinBtn = document.getElementById('st-pin-save');
     if (pinBtn) pinBtn.onclick = () => {
-      if (document.getElementById('st-pin-old').value !== state.pin) { beep(false); return toast('Current PIN incorrect'); }
-      const np = document.getElementById('st-pin-new').value.trim();
-      if (np.length < 4) return toast('Min 4 characters');
-      state.pin = np; persist(); beep(true); toast('Offline PIN updated');
+    if (document.getElementById('st-pin-old').value !== (state.pin || '1234')) { beep(false); return toast('Current Studio Lock Password is incorrect'); }
+    const np = document.getElementById('st-pin-new').value.trim();
+    if (np.length < 4) return toast('New password must be at least 4 characters');
+    state.pin = np; persist(); beep(true); toast('Studio Lock Password updated!'); document.getElementById('st-pin-old').value = ''; document.getElementById('st-pin-new').value = '';
     };
     const sl = document.getElementById('st-staff-list');
     if (sl) {
@@ -4002,7 +4075,7 @@ window.RJC_CLOUD = {
 };
 
 document.getElementById('btn-cloud-status')?.addEventListener('click', () => {
-  if (window.RJC_CLOUD.mode === 'd1' && !window.RJC_CLOUD.authenticated) openPinModal();
+  if (window.RJC_CLOUD.mode === 'd1' && !window.RJC_CLOUD.authenticated) openCloudAdminLoginModal();
   else openSettingsModal('security');
 });
 window.addEventListener('online', () => {
@@ -4013,6 +4086,8 @@ window.addEventListener('online', () => {
 
 (async function boot() {
   await loadPersisted();
+  // Always start in clean Student Find view on every fresh load / refresh
+  setRole('student');
   rebuildBookIndex();
   populateRackSelects();
   renderFindCats();
