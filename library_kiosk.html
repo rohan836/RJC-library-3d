@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2D5A4C" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-<title>R. J. Chavre School Library — Live Kiosk & Automation</title>
+<title>R. J. Chaware School &amp; Convent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -42,6 +42,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
+  html { scrollbar-gutter: stable; }
   body {
     font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     background: var(--bg);
@@ -64,18 +65,26 @@
       radial-gradient(900px 420px at 8% -4%, rgba(200, 154, 60, 0.09), transparent 70%),
       radial-gradient(760px 460px at 94% 2%, rgba(45, 90, 76, 0.08), transparent 70%),
       var(--bg);
+    padding-top: 68px;
     padding-bottom: 40px;
   }
 
-  /* ===== HEADER (FLOATING FROSTED-GLASS CORNER PILLS — NO SOLID BAND!) ===== */
+  /* ===== HEADER (FIXED 3-COL GRID — ZERO JITTER OR SHIFTING BETWEEN TABS!) ===== */
   .topbar {
-    position: sticky; top: 0; z-index: 50;
-    padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    height: 64px;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
     background: transparent;
     pointer-events: none;
   }
   .topbar > * { pointer-events: auto; }
+  .brand { justify-self: start; }
+  .topbar .dock { justify-self: center; }
+  .top-actions { justify-self: end; }
   .brand {
     display: flex; align-items: center; gap: 10px;
     background: rgba(255, 253, 249, 0.78);
@@ -153,7 +162,7 @@
   .audit-item { padding:7px 10px; border-radius:10px; background:var(--surface); display:flex; justify-content:space-between; gap:8px; }
   /* ===== MAIN CONTENT CONTAINER ===== */
   .container { max-width: 1320px; margin: 0 auto; padding: 12px 26px 24px; }
-  .view { display: none; animation: fadeUp 0.28s var(--ease); }
+  .view { display: none; }
   .view.active { display: block; }
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(8px); }
@@ -566,17 +575,13 @@
 
   /* ===== FULL-SCREEN EDGE-TO-EDGE 3D MAP STAGE (ZERO CROPPING!) ===== */
   body.is-map-view { overflow: hidden; }
-  body.is-map-view .app-shell { padding-bottom: 0; min-height: 100vh; }
-  body.is-map-view .topbar {
-    position: fixed; left: 0; right: 0; top: 0; z-index: 55;
-    padding: 10px 14px;
-  }
+  body.is-map-view .app-shell { padding-top: 0; padding-bottom: 0; min-height: 100vh; }
   body.is-map-view.zen-ui .topbar .brand,
   body.is-map-view.zen-ui .topbar .dock,
   body.is-map-view.zen-ui .topbar .icon-btn:not(#btn-zen-ui),
-  body.is-map-view.zen-ui .topbar .mode-pill { opacity: 0; pointer-events: none; transform: translateY(-10px); }
-  #btn-zen-ui { display: none; }
-  body.is-map-view #btn-zen-ui { display: inline-flex; }
+  body.is-map-view.zen-ui .topbar .mode-pill { opacity: 0; pointer-events: none; }
+  #btn-zen-ui { display: inline-flex; visibility: hidden; pointer-events: none; }
+  body.is-map-view #btn-zen-ui { visibility: visible; pointer-events: auto; }
   .container.map-mode { max-width: 100%; padding: 0; margin: 0; }
   .map-stage-wrap {
     position: fixed; inset: 0; width: 100vw; height: 100vh;
@@ -763,7 +768,7 @@
     <div class="brand">
       <div class="brand-mark">RJC</div>
       <div>
-        <div class="brand-name">R. J. Chavre School Library</div>
+        <div class="brand-name">R. J. Chaware School &amp; Convent</div>
         <div class="brand-sub"><span class="live-dot" id="sync-dot"></span><span id="hdr-stats">Loading catalog…</span></div>
       </div>
     </div>
@@ -1436,7 +1441,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229e' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229f' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
