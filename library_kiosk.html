@@ -2787,7 +2787,10 @@ function switchView(v) {
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.querySelector('main.container').classList.toggle('map-mode', v === 'map');
   window.scrollTo(0, 0);
-  if (v === 'map') ensureMapMounted();
+  if (v === 'map') {
+    ensureMapMounted();
+    setTimeout(() => { try { document.getElementById('map-iframe')?.focus(); } catch (_) {} }, 180);
+  }
   renderCurrent();
 }
 function renderCurrent() {
