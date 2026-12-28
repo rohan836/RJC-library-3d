@@ -164,10 +164,11 @@
 
   /* Right Detail Card (matches warm kiosk card) */
   #detail-card {
-    position: fixed; top: 68px; right: 12px; width: 274px;
+    position: fixed; top: 68px; right: 12px; width: 268px;
+    max-height: calc(100vh - 142px); overflow-y: auto;
     background: var(--panel); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border: none; border-radius: 22px;
-    padding: 16px; z-index: 20; box-shadow: var(--shadow-lg);
+    padding: 13px; z-index: 28; box-shadow: var(--shadow-lg);
     display: none;
   }
   #detail-card.show { display: block; }
@@ -219,9 +220,9 @@
   .dock-btn.active { background: #FFFDF9; color: var(--accent); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14); }
   .dock-btn.toggle-on { background: rgba(110, 231, 183, 0.20); color: #B4F2D7; }
 
-  /* Tooltip */
+  /* Tooltip (always below panels so it never covers detail card text!) */
   #tooltip {
-    position: fixed; pointer-events: none; z-index: 30;
+    position: fixed; pointer-events: none; z-index: 16;
     background: var(--surface); border: none; color: var(--text);
     padding: 8px 12px; border-radius: 14px; font-size: 11.5px; max-width: 240px;
     box-shadow: var(--shadow-lg); display: none;
@@ -249,12 +250,12 @@
   /* Seamless single-page embed mode (?embed=1 inside library_kiosk.html) */
   body.embed #topbar .brand,
   body.embed .kiosk-back-link { display: none !important; }
-  body.embed #topbar { justify-content: flex-end; top: 14px; right: 14px; left: 14px; }
-  body.embed #sidebar { top: 14px; bottom: 14px; }
-  body.embed #toggle-sidebar { top: 22px; }
-  body.embed #detail-card { top: 64px; right: 14px; }
-  body.embed #bottom-bar { bottom: 14px; }
-  body.embed #legend-pill { bottom: 64px; right: 14px; }
+  body.embed #topbar { justify-content: flex-end; top: 12px; right: 12px; left: 12px; }
+  body.embed #sidebar { top: 12px; bottom: 68px; }
+  body.embed #toggle-sidebar { top: 20px; }
+  body.embed #detail-card { top: 60px; right: 12px; max-height: calc(100vh - 134px); }
+  body.embed #bottom-bar { bottom: 12px; }
+  body.embed #legend-pill { bottom: 64px; right: 12px; }
   body.embed #walk-hint { bottom: 64px; }
 
   @media (max-width: 900px) {
@@ -618,7 +619,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.target.set(6.35, 1.0, 5.6);
 controls.maxPolarAngle = Math.PI * 0.495;
-controls.minDistance = 1.2;
+controls.minDistance = 0.42;
 controls.maxDistance = 38;
 
 const hemiLight = new THREE.HemisphereLight('#eef6ff', '#4b433b', 0.88);
@@ -1909,11 +1910,15 @@ function buildVRHeroBook(payload) {
   // Real 3D hardcover book with hinged front cover, spine, cream pages & real QR back cover!
   const grp = new THREE.Group();
   const bw = 0.24, bh = 0.34, bd = 0.044;
-  const spineMat = new THREE.MeshStandardMaterial({ map: makeSpineTex(payload, accentHex), roughness: 0.62 });
-  const coverMat = new THREE.MeshStandardMaterial({ map: makeCoverTex(payload, accentHex), roughness: 0.52 });
-  const backMat  = new THREE.MeshStandardMaterial({ map: makeBackQRTex(payload, accentHex), roughness: 0.48 });
+  const coverTex = makeCoverTex(payload, accentHex);
+  const spineTex = makeSpineTex(payload, accentHex);
+  const backTex  = makeBackQRTex(payload, accentHex);
+  const insideTex = makeInsidePageTex(payload);
+  const spineMat = new THREE.MeshStandardMaterial({ map: spineTex, emissiveMap: spineTex, emissive: '#ffffff', emissiveIntensity: 0.22, roughness: 0.62 });
+  const coverMat = new THREE.MeshStandardMaterial({ map: coverTex, emissiveMap: coverTex, emissive: '#ffffff', emissiveIntensity: 0.24, roughness: 0.52 });
+  const backMat  = new THREE.MeshStandardMaterial({ map: backTex, emissiveMap: backTex, emissive: '#ffffff', emissiveIntensity: 0.28, roughness: 0.48 });
   const pageEdgeMat = new THREE.MeshStandardMaterial({ map: makePagesEdgeTex(), roughness: 0.9 });
-  const insideMat = new THREE.MeshStandardMaterial({ map: makeInsidePageTex(payload), roughness: 0.85 });
+  const insideMat = new THREE.MeshStandardMaterial({ map: insideTex, emissiveMap: insideTex, emissive: '#ffffff', emissiveIntensity: 0.24, roughness: 0.85 });
 
   // Page block + Back board
   const pages = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.008, bh - 0.012, bd - 0.008), [
@@ -1939,8 +1944,13 @@ function buildVRHeroBook(payload) {
   coverPivot.add(frontBoard);
   grp.add(coverPivot);
 
-  const homePos = new THREE.Vector3(rack.x + rack.faceX * 0.14, ry, rz);
-  const targetPos = new THREE.Vector3(rack.x + rack.faceX * 0.84, Math.max(1.05, ry + 0.08), rz);
+  // Guaranteed safe aisle positions (never clip inside opposite rack's dark backPanel; ~0.85m hero framing!)
+  const aisleHalf = Math.abs(rack.aisleX - rack.x);
+  const safeDist  = Math.min(aisleHalf * 0.42, 0.44);
+  const camDist   = Math.min(aisleHalf * 1.48, 1.32);
+  const homePos   = new THREE.Vector3(rack.x + rack.faceX * 0.16, ry, rz);
+  const targetPos = new THREE.Vector3(rack.x + rack.faceX * safeDist, Math.max(1.06, Math.min(1.86, ry + 0.06)), rz);
+  const safeCamX  = rack.x + rack.faceX * camDist;
   grp.position.copy(homePos);
   // Orient front cover directly toward the viewer standing in the aisle!
   grp.rotation.y = rack.faceX > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -1955,9 +1965,9 @@ function buildVRHeroBook(payload) {
     curSpin: 0,
   };
 
-  // Frame camera right in front of the pulled-out real book inside the open aisle!
-  const camX = rack.x + rack.faceX * 1.48;
-  flyCamera([camX, targetPos.y + 0.08, rz], [targetPos.x, targetPos.y, rz], 0.72);
+  // Frame camera safely inside the open aisle corridor, looking cleanly straight at the floating book & shelf!
+  tooltip.style.display = 'none';
+  flyCamera([safeCamX, targetPos.y + 0.07, rz], [targetPos.x, targetPos.y, rz], 0.72);
 
   // Wire VR UI buttons
   document.getElementById('vr-book-controls').style.display = 'flex';
@@ -2162,7 +2172,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 
 function handleHover(e) {
-  if (e.target !== renderer.domElement) { tooltip.style.display = 'none'; return; }
+  if (e.target !== renderer.domElement || vrState) { tooltip.style.display = 'none'; return; }
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
