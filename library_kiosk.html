@@ -64,7 +64,7 @@
       radial-gradient(900px 420px at 8% -4%, rgba(200, 154, 60, 0.09), transparent 70%),
       radial-gradient(760px 460px at 94% 2%, rgba(45, 90, 76, 0.08), transparent 70%),
       var(--bg);
-    padding-bottom: 140px;
+    padding-bottom: 40px;
   }
 
   /* ===== HEADER (FLOATING FROSTED-GLASS CORNER PILLS — NO SOLID BAND!) ===== */
@@ -160,32 +160,34 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ===== FLOATING BOTTOM PILL DOCK ===== */
-  .dock-wrap {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 45;
-  }
+  /* ===== UNIFIED TOP NAV (SINGLE BAR — NO BOTTOM DOCK!) ===== */
+  .dock-wrap { display: contents; }
   .dock {
-    display: flex; align-items: center; gap: 4px;
-    padding: 6px;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px;
     border-radius: var(--radius-pill);
-    background: rgba(35, 31, 27, 0.90);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 18px 46px rgba(35, 31, 27, 0.28);
+    background: rgba(255, 253, 249, 0.84);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 26px rgba(42, 30, 18, 0.09);
+    flex-wrap: nowrap;
   }
   .dock-btn {
-    padding: 10px 18px; border-radius: var(--radius-pill);
-    font-size: 13px; font-weight: 600; color: rgba(255, 253, 249, 0.72);
-    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: var(--radius-pill);
+    font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px;
     white-space: nowrap;
-    transition: all 0.24s var(--ease);
+    transition: all 0.2s var(--ease);
   }
-  .dock-btn:hover { color: #FFFDF9; }
+  .dock-btn:hover { color: var(--ink); background: rgba(45, 90, 76, 0.06); }
   .dock-btn.active {
-    background: #FFFDF9; color: var(--sage);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    background: var(--sage); color: #FFFDF9;
+    box-shadow: 0 4px 12px rgba(45, 90, 76, 0.24);
   }
   .dock-btn.locked { display: none; }
+  /* Strict Student Mode Isolation: zero admin/backup/settings/sync clutter */
+  body.role-student .admin-only { display: none !important; }
+  body.role-librarian #mode-librarian { display: none !important; }
+  body.role-student #mode-student { display: none !important; }
 
   /* ===== HERO / SEARCH (FIND VIEW) ===== */
   .hero { text-align: center; padding: 14px 0 14px; max-width: 780px; margin: 0 auto; }
@@ -569,12 +571,10 @@
     position: fixed; left: 0; right: 0; top: 0; z-index: 55;
     padding: 10px 14px;
   }
-  body.is-map-view .dock-wrap { bottom: 60px; }
   body.is-map-view.zen-ui .topbar .brand,
-  body.is-map-view.zen-ui .topbar .mode-switch,
+  body.is-map-view.zen-ui .topbar .dock,
   body.is-map-view.zen-ui .topbar .icon-btn:not(#btn-zen-ui),
-  body.is-map-view.zen-ui .dock-wrap { opacity: 0; pointer-events: none; transform: translateY(-10px); }
-  body.is-map-view.zen-ui .dock-wrap { transform: translate(-50%, 14px); }
+  body.is-map-view.zen-ui .topbar .mode-pill { opacity: 0; pointer-events: none; transform: translateY(-10px); }
   #btn-zen-ui { display: none; }
   body.is-map-view #btn-zen-ui { display: inline-flex; }
   .container.map-mode { max-width: 100%; padding: 0; margin: 0; }
@@ -756,9 +756,9 @@
   }
 </style>
 </head>
-<body>
+<body class="role-student">
 <div class="app-shell">
-  <!-- ===== TOP BAR ===== -->
+  <!-- ===== UNIFIED SINGLE TOP BAR (Student view stays clean; admin controls only inside Librarian Studio) ===== -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">RJC</div>
@@ -768,17 +768,23 @@
       </div>
     </div>
 
-    <div class="mode-switch" role="tablist" aria-label="Workspace mode">
-      <button class="mode-pill active" id="mode-student" data-role="student">Student Find</button>
-      <button class="mode-pill" id="mode-librarian" data-role="librarian">🔒 Librarian Studio</button>
-    </div>
+    <nav class="dock no-print" aria-label="Primary navigation">
+      <button class="dock-btn active" data-view="find">⌕ Find Books</button>
+      <button class="dock-btn" data-view="map">◈ 3D Map</button>
+      <button class="dock-btn locked admin-only" data-view="desk">⇄ Desk</button>
+      <button class="dock-btn locked admin-only" data-view="catalog">▤ Catalog</button>
+      <button class="dock-btn locked admin-only" data-view="studio">▥ Shelf Studio</button>
+      <button class="dock-btn locked admin-only" data-view="scan">◫ Scan &amp; Print</button>
+    </nav>
 
     <div class="top-actions">
-      <button class="icon-btn" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
-      <button class="icon-btn" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
       <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
-      <button class="icon-btn" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
-      <button class="icon-btn" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
+      <button class="icon-btn admin-only" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
+      <button class="icon-btn admin-only" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
+      <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶ Undo</button>
+      <button class="icon-btn admin-only" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
+      <button class="icon-btn" id="mode-student" data-role="student" title="Exit &amp; lock Librarian Studio back to Student Find">← Exit &amp; Lock</button>
+      <button class="icon-btn primary" id="mode-librarian" data-role="librarian" title="Unlock Librarian Studio with password">🔒 Librarian Studio</button>
     </div>
   </header>
 
@@ -1046,18 +1052,6 @@
       </div>
     </section>
   </main>
-
-  <!-- ===== FLOATING PILL NAVIGATION DOCK ===== -->
-  <nav class="dock-wrap no-print" aria-label="Primary navigation">
-    <div class="dock">
-      <button class="dock-btn active" data-view="find">⌕ Find Books</button>
-      <button class="dock-btn" data-view="map">◈ 3D Map</button>
-      <button class="dock-btn locked" data-view="desk">⇄ Desk</button>
-      <button class="dock-btn locked" data-view="catalog">▤ Catalog</button>
-      <button class="dock-btn locked" data-view="studio">▥ Shelf Studio</button>
-      <button class="dock-btn locked" data-view="scan">◫ Scan &amp; Print</button>
-    </div>
-  </nav>
 </div>
 
 <!-- ===== MODAL ===== -->
@@ -1442,7 +1436,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229d' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229e' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3481,6 +3475,8 @@ function exportLoansCSV() {
 // =========================================================================
 function setRole(newRole) {
   role = newRole;
+  document.body.classList.toggle('role-student', role !== 'librarian');
+  document.body.classList.toggle('role-librarian', role === 'librarian');
   document.getElementById('mode-student').classList.toggle('active', role === 'student');
   document.getElementById('mode-librarian').classList.toggle('active', role === 'librarian');
   document.querySelectorAll('.dock-btn[data-view="desk"], .dock-btn[data-view="catalog"], .dock-btn[data-view="studio"], .dock-btn[data-view="scan"]').forEach(b => {
@@ -3548,7 +3544,16 @@ window.addEventListener('keydown', e => {
 });
 
 // Wire all UI controls
-document.getElementById('mode-student').onclick = () => setRole('student');
+document.getElementById('mode-student').onclick = async () => {
+  if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+    window.RJC_CLOUD.authenticated = false;
+    window.RJC_CLOUD.user = null;
+    window.RJC_CLOUD.updatePill();
+    toast('Locked & signed out back to Student Find');
+  }
+  setRole('student');
+};
 document.getElementById('mode-librarian').onclick = () => role === 'librarian' ? null : openPinModal();
 document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.getElementById('btn-undo').onclick = doUndo;
