@@ -684,7 +684,12 @@
 
       <div class="results-bar">
         <span id="find-count">Showing <strong>0</strong> books</span>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div style="display:inline-flex;gap:4px;background:var(--bg-warm);padding:3px;border-radius:999px;" id="find-lang-pills">
+            <button class="chip active" style="padding:4px 10px;font-size:11.5px;box-shadow:none;" data-lang="all">All · सर्व</button>
+            <button class="chip" style="padding:4px 10px;font-size:11.5px;box-shadow:none;background:transparent;" data-lang="en">English</button>
+            <button class="chip" style="padding:4px 10px;font-size:11.5px;box-shadow:none;background:transparent;" data-lang="mr">मराठी</button>
+          </div>
           <button class="soft-toggle" id="find-avail-only">✓ Available only</button>
           <select id="find-sort" style="border:none;background:var(--bg-warm);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-2);">
             <option value="rel">Sort: Relevance</option>
@@ -1048,6 +1053,7 @@ let selectedRack = 13;
 let deskSelectedBookId = null;
 let deskTab = 'issued';
 let findCat = 'all';
+let findLang = 'all';
 let findAvailOnly = false;
 let findLimit = 48;
 let catFlagFilter = 'all';
@@ -1229,6 +1235,50 @@ function devToRom(str) {
   return out.toLowerCase();
 }
 
+const WORD_EN = {
+  'डॉ.':'Dr.','डॉ':'Dr.','श्री.':'Shri','श्री':'Shri','प्रा.':'Prof.','प्रा':'Prof.','सौ.':'Sau.','सौ':'Sau.',
+  'आणि':'Ani','कथा':'Katha','कथासंग्रह':'Katha Sangrah','कादंबरी':'Kadambari','गोष्टी':'Goshti',
+  'कविता':'Kavita','विज्ञान':'Vidnyan','इतिहास':'Itihas','भारत':'Bharat','मराठी':'Marathi',
+  'भाग':'Part','एक':'Ek','दोन':'Don','तीन':'Teen','धर्म':'Dharm','लोकसाहित्य':'Loksahitya',
+  'पुस्तक':'Pustak','माझी':'Majhi','माझे':'Majhe','सालिम':'Salim','अली':'Ali','तुकाराम':'Tukaram',
+  'वीणा':'Vina','गवाणकर':'Gavankar','आत्मचरित्र':'Atmacharitra','आत्मचरीत्र':'Atmacharitra',
+  'बालसाहित्य':'Balsahitya','संदर्भ':'Sandarbha','माहितीपर':'Mahitipar','नाटक':'Natak',
+  'दि':'The','द':'The','ऑफ':'Of','इन':'In','अँड':'And','अॅण्ड':'And','दिवाळी':'Diwali','विशेषांक':'Special',
+};
+function devWordToEn(w) {
+  if (!w) return '';
+  if (WORD_EN[w]) return WORD_EN[w];
+  if (!/[\u0900-\u097F]/.test(w)) return w;
+  let s = '';
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i], nx = w[i + 1] || '';
+    const r = DEV_ROM[ch];
+    if (r !== undefined) {
+      s += r;
+      // Add schwa 'a' between consonants except word-final consonant
+      if (DEV_CONS_SET.has(ch) && nx && !/[ािीुूृेैोौंँः्ॅॉ\s.,\-?!():"']/.test(nx)) {
+        const isLastCons = i === w.length - 1;
+        if (!isLastCons) s += 'a';
+      }
+    } else s += ch;
+  }
+  s = s.replace(/aa+/g, 'a').replace(/([aeiou])a\b/i, '$1');
+  if (!s) return w;
+  return s[0].toUpperCase() + s.slice(1);
+}
+function toEnglishText(str) {
+  if (!str || !/[\u0900-\u097F]/.test(str)) return '';
+  return str.trim().split(/(\s+|\.)/).map(tok => /^\s+$|^\.$/.test(tok) ? tok : devWordToEn(tok)).join('').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/\s+\./g, '.').trim();
+}
+function bucketLabel(bk) {
+  if (!bk) return '?';
+  if (/[\u0900-\u097F]/.test(bk) && DEV_ROM[bk]) {
+    const r = DEV_ROM[bk];
+    return `${bk} (${r[0].toUpperCase() + r.slice(1)})`;
+  }
+  return bk;
+}
+
 function rebuildBookIndex() {
   const raw = Array.isArray(window.RJC_CATALOG) ? window.RJC_CATALOG : [];
   const combined = raw.concat(state.addedBooks || []);
@@ -1238,8 +1288,10 @@ function rebuildBookIndex() {
     b.b = b.b || bucketOf(b.t);
     const catMeta = CATS[b.c] || CATS.other;
     const romT = devToRom(b.t), romA = devToRom(b.a), romC = devToRom(catMeta.label);
-    b._rom = romT;
-    b._q = `${b.no} ${b.t} ${b.a} ${b.rt || ''} ${catMeta.label} ${catMeta.en} ${romT} ${romA} ${romC} ${lineOf(b.r)} r${b.r} rack ${b.r}`.toLowerCase();
+    b._en = b.titleEn || toEnglishText(b.t);
+    b._aen = b.authorEn || toEnglishText(b.a);
+    b._rom = (romT + ' ' + b._en).toLowerCase();
+    b._q = `${b.no} ${b.t} ${b.a} ${b._en} ${b._aen} ${b.rt || ''} ${catMeta.label} ${catMeta.en} ${romT} ${romA} ${romC} ${lineOf(b.r)} r${b.r} rack ${b.r}`.toLowerCase();
     return b;
   });
   bookById = new Map();
@@ -1409,8 +1461,8 @@ function renderSearchSuggestions() {
         return `<button class="sug-item" data-sug-book="${b.id}" role="option">
           <div class="sug-mini-book" style="background:${cm.color};">${esc((b.b || '?').slice(0, 1))}</div>
           <div class="sug-meta">
-            <div class="sug-title">${esc(b.t)}</div>
-            <div class="sug-sub">${esc(b.a || 'Author unlisted')} · ${esc(cm.en)} · ${esc(b.no || b.id)} · ${fmtAddr(b)}</div>
+            <div class="sug-title">${esc(b.t)}${b._en ? ` <span style="font-weight:500;font-size:11.5px;color:var(--ink-3);">· ${esc(b._en)}</span>` : ''}</div>
+            <div class="sug-sub">${esc(b.a || 'Author unlisted')}${b._aen ? ` (${esc(b._aen)})` : ''} · ${esc(cm.en)} · ${esc(b.no || b.id)} · ${fmtAddr(b)}</div>
           </div>
           <span class="status-pill st-${st}" style="font-size:10px;">${st === 'available' ? 'Avail' : st}</span>
         </button>`;
@@ -1459,7 +1511,8 @@ function openBookPreviewModal(bookId) {
       <div style="flex:1;min-width:210px;">
         <span class="status-pill st-${st}">${st === 'available' ? '● Available Now' : st === 'issued' ? `● Out · ${esc(mem.name)} (due ${fmtDate(loan.dueAt)})` : '● ' + st.toUpperCase()}</span>
         <h3 style="margin-top:10px;font-size:21px;line-height:1.25;">${esc(b.t)}</h3>
-        <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed')}</div>
+        ${b._en ? `<div style="font-size:14px;color:var(--sage);font-weight:700;margin-top:2px;">${esc(b._en)}</div>` : ''}
+        <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
         <div style="font-size:12px;color:var(--sage);font-weight:700;margin-top:6px;">${esc(cm.en)} · ${esc(cm.label)}</div>
         <div class="addr-strip" style="margin-top:10px;background:var(--bg-warm);">▦ ${esc(fmtAddr(b))}</div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--surface-soft);padding:10px;border-radius:14px;">
@@ -1493,6 +1546,8 @@ function getFilteredFindBooks() {
   const sort = document.getElementById('find-sort').value;
   let arr = books.filter(b => {
     if (findCat !== 'all' && b.c !== findCat) return false;
+    if (findLang === 'en' && /[\u0900-\u097F]/.test(b.t)) return false;
+    if (findLang === 'mr' && !/[\u0900-\u097F]/.test(b.t)) return false;
     if (findAvailOnly && statusOf(b) !== 'available') return false;
     if (terms.length && !terms.every(t => b._q.includes(t))) return false;
     return true;
@@ -1530,20 +1585,21 @@ function renderFindResults() {
     const copies = titleCounts[b.t] || 1;
     const stText = st === 'available' ? 'Available' : st === 'issued' ? `Out · ${mem.name.split(' ')[0]} · due ${fmtDate(loan.dueAt)}` : st === 'reserved' ? `Hold (${holdsFor(b.id).length})` : st.toUpperCase();
     return `<article class="book-card">
-      <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="Tap to preview book &amp; QR">
+      <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — Tap to preview book &amp; QR">
         <div class="rb-top">RJC<div class="rb-rule"></div></div>
-        <div class="rb-title">${esc(b.t)}</div>
+        <div class="rb-title">${esc(b.t)}${b._en ? `<div style="font-size:8px;font-weight:600;opacity:.88;margin-top:3px;">${esc(b._en)}</div>` : ''}</div>
         <div>
           <div class="rb-rule"></div>
-          <div class="rb-foot">${esc(b.a || cm.en)}</div>
+          <div class="rb-foot">${esc(b._aen || b.a || cm.en)}</div>
         </div>
       </div>
       <div class="book-body">
         <div class="book-head">
           <div style="min-width:0;">
             <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
-            <div class="book-author">${b.a ? esc(b.a) : '<span style="opacity:.6;">Author unlisted</span>'}</div>
-            <div style="font-size:11px;color:${cm.color};font-weight:700;margin-top:2px;">${esc(cm.en)} · ${esc(cm.label)}</div>
+            ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:600;margin-top:1px;">${esc(b._en)}</div>` : ''}
+            <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.6;">Author unlisted</span>'}</div>
+            <div style="font-size:10.8px;color:${cm.color};font-weight:700;margin-top:2px;">${esc(cm.en)} · ${esc(cm.label)}</div>
           </div>
           <span class="book-code mono">${esc(b.no || b.id)}</span>
         </div>
@@ -1640,9 +1696,10 @@ function renderDeskHydrated() {
   box.innerHTML = `<div class="hydrated-card">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
       <div>
-        <div style="font-size:11px;font-weight:700;color:${cm.color};text-transform:uppercase;letter-spacing:.05em;">${esc(cm.label)} · ${esc(b.no || 'No legacy code')} · ${b.id}</div>
+        <div style="font-size:11px;font-weight:700;color:${cm.color};text-transform:uppercase;letter-spacing:.05em;">${esc(cm.en)} · ${esc(cm.label)} · ${esc(b.no || 'No legacy code')} · ${b.id}</div>
         <h4 style="font-size:19px;font-weight:800;margin-top:3px;">${esc(b.t)}</h4>
-        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) : 'Author unlisted'} · Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong></div>
+        ${b._en ? `<div style="font-size:12.5px;color:var(--sage);font-weight:600;">${esc(b._en)}</div>` : ''}
+        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : 'Author unlisted'} · Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong></div>
       </div>
       <button class="btn-soft sage" id="dh-3d">3D ↗</button>
     </div>
@@ -1810,8 +1867,8 @@ function renderCatalogTable() {
     const st = statusOf(b);
     return `<tr>
       <td><span class="mono" style="font-weight:700;font-size:12px;">${esc(b.no || '—')}</span><div style="font-size:10.5px;color:var(--ink-3);">${b.id}</div></td>
-      <td><div style="font-weight:700;">${esc(b.t)}</div><div style="font-size:12px;color:var(--ink-2);">${b.a ? esc(b.a) : '<span style="opacity:.55;">No author</span>'}</div></td>
-      <td><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:${cm.color};"></span>${esc(cm.label)}</span></td>
+      <td><div style="font-weight:700;">${esc(b.t)}</div>${b._en ? `<div style="font-size:11.5px;color:var(--sage);font-weight:600;">${esc(b._en)}</div>` : ''}<div style="font-size:12px;color:var(--ink-2);">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.55;">No author</span>'}</div></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:${cm.color};"></span>${esc(cm.en)} · ${esc(cm.label)}</span></td>
       <td><span class="mono" style="font-size:12px;font-weight:600;">R${String(b.r).padStart(2,'0')} · S${b.rw} · P${b.ps}</span></td>
       <td>${b.pr != null ? '₹' + b.pr : '—'}</td>
       <td><span class="status-pill st-${st}">${st}</span></td>
@@ -1954,13 +2011,13 @@ function renderStudio() {
     const letterChips = Array.from(letterMap.entries()).map(([bk, cnt]) => {
       const isCont = seenLetters.has(bk);
       seenLetters.add(bk);
-      return `<span class="letter-chip ${isCont?'cont':''}" draggable="true" data-drag="BUCKET:${selectedRack}:${rw}:${esc(bk)}" title="Drag entire letter bucket to another row or rack">${esc(bk)}${isCont?' (cont.)':''} · ${cnt}</span>`;
+      return `<span class="letter-chip ${isCont?'cont':''}" draggable="true" data-drag="BUCKET:${selectedRack}:${rw}:${esc(bk)}" title="Drag entire letter bucket to another row or rack">${esc(bucketLabel(bk))}${isCont?' (cont.)':''} · ${cnt}</span>`;
     }).join('');
     const bookChips = rowItems.slice(0, 60).map(b => {
       const cm = CATS[b.c] || CATS.other;
-      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''}" draggable="true" data-drag="BOOK:${b.id}" data-edit="${b.id}" title="${esc(b.t)} — ${esc(b.no)}">
+      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''}" draggable="true" data-drag="BOOK:${b.id}" data-edit="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — ${esc(b.no)}">
         <span class="mb-dot" style="background:${cm.color};"></span>
-        <span class="mb-txt">${esc(b.t)}</span>
+        <span class="mb-txt">${esc(b.t)}${b._en ? ` · ${esc(b._en)}` : ''}</span>
         <span class="mb-b mono">${esc(b.b)}</span>
       </span>`;
     }).join('') + (rowItems.length > 60 ? `<span style="font-size:11px;color:var(--ink-3);align-self:center;padding:0 6px;">+${rowItems.length - 60} more</span>` : '');
@@ -2017,7 +2074,7 @@ function renderInsights() {
   document.getElementById('insights-bars').innerHTML = sorted.map(([k, v]) => {
     const m = CATS[k] || CATS.other;
     return `<div class="bar-row">
-      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.label)}</div>
+      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.en)} · ${esc(m.label)}</div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxV*100)}%;background:${m.color};"></div></div>
       <div class="mono" style="text-align:right;font-weight:700;font-size:12px;">${v.toLocaleString()}</div>
     </div>`;
@@ -2107,7 +2164,8 @@ function renderQRSheet() {
       <div class="qr-meta">
         <div class="q-no mono">${esc(b.no || b.id)} <span style="opacity:.6;font-size:9.5px;">· ${esc(b.id)}</span></div>
         <div class="q-ti" title="${esc(b.t)}">${esc(b.t)}</div>
-        <div class="q-ad">${esc(b.a || '—')}</div>
+        ${b._en ? `<div class="q-ad" style="font-size:10px;color:var(--sage);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b._en)}</div>` : ''}
+        <div class="q-ad">${esc(b.a || '—')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
         <div class="q-ad mono" style="color:var(--sage);">${lc} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps).padStart(2,'0')} · ${esc(b.b)}</div>
       </div>
     </div>`;
@@ -2445,8 +2503,14 @@ function openEditBookModal(bookId = null) {
       <div class="field"><label>Book No (1D Barcode)</label><input id="eb-no" value="${esc(b.no)}" /></div>
       <div class="field"><label>Price (₹)</label><input id="eb-pr" type="number" step="0.01" value="${b.pr ?? ''}" /></div>
     </div>
-    <div class="field" style="margin-top:10px;"><label>Book Title</label><input id="eb-t" value="${esc(b.t)}" /></div>
-    <div class="field" style="margin-top:10px;"><label>Author</label><input id="eb-a" value="${esc(b.a)}" /></div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field"><label>Book Title (Marathi / Original)</label><input id="eb-t" value="${esc(b.t)}" /></div>
+      <div class="field"><label>English Title (Optional override)</label><input id="eb-ten" placeholder="${esc(b._en || 'Auto transliterated')}" value="${esc(b.titleEn || '')}" /></div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field"><label>Author (Marathi / Original)</label><input id="eb-a" value="${esc(b.a)}" /></div>
+      <div class="field"><label>English Author (Optional override)</label><input id="eb-aen" placeholder="${esc(b._aen || 'Auto transliterated')}" value="${esc(b.authorEn || '')}" /></div>
+    </div>
     <div class="form-row" style="margin-top:10px;">
       <div class="field"><label>Category</label><select id="eb-c">${catOpts}</select></div>
       <div class="field"><label>Condition / Status</label>
@@ -2472,7 +2536,9 @@ function openEditBookModal(bookId = null) {
     const fields = {
       no: document.getElementById('eb-no').value.trim(),
       t: title,
+      titleEn: document.getElementById('eb-ten').value.trim(),
       a: document.getElementById('eb-a').value.trim(),
+      authorEn: document.getElementById('eb-aen').value.trim(),
       c: document.getElementById('eb-c').value,
       pr: document.getElementById('eb-pr').value ? Number(document.getElementById('eb-pr').value) : null,
       r: Math.max(1, Math.min(32, Number(document.getElementById('eb-r').value) || 1)),
@@ -2786,6 +2852,16 @@ document.getElementById('find-sort').addEventListener('change', renderFindResult
 document.getElementById('find-avail-only').addEventListener('click', e => {
   findAvailOnly = !findAvailOnly; e.currentTarget.classList.toggle('on', findAvailOnly); renderFindResults();
 });
+document.querySelectorAll('#find-lang-pills [data-lang]').forEach(btn => btn.addEventListener('click', () => {
+  findLang = btn.dataset.lang;
+  document.querySelectorAll('#find-lang-pills [data-lang]').forEach(x => {
+    const on = x === btn;
+    x.classList.toggle('active', on);
+    x.style.background = on ? '' : 'transparent';
+  });
+  findLimit = 48;
+  renderFindResults();
+}));
 
 document.getElementById('desk-lookup-btn').onclick = () => lookupDeskQuery(document.getElementById('desk-scan').value);
 document.getElementById('desk-scan').addEventListener('keydown', e => { if (e.key === 'Enter') lookupDeskQuery(e.target.value); });
