@@ -335,14 +335,16 @@
   /* Custom matching Sort Popover + expanded status filter pills */
   .sort-pop-wrap { position: relative; }
   .sort-trigger {
-    height: 34px; padding: 0 14px; border-radius: var(--radius-pill);
+    height: 34px; width: 224px; min-width: 224px; max-width: 224px;
+    padding: 0 14px; border-radius: var(--radius-pill);
     background: var(--surface); color: var(--ink);
     font-size: 12px; font-weight: 700;
-    display: inline-flex; align-items: center; gap: 7px;
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 7px;
     box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 30, 18, 0.08);
     transition: all 0.18s var(--ease);
-    white-space: nowrap;
+    white-space: nowrap; flex-shrink: 0;
   }
+  .sort-trigger #sort-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sort-trigger:hover { background: var(--bg-warm); }
   .sort-trigger svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.4; fill: none; }
   .sort-menu {
@@ -519,6 +521,48 @@
   .st-issued { background: var(--terra-soft); color: var(--terra); }
   .st-reserved { background: var(--ochre-soft); color: var(--ochre); }
   .st-repair { background: #FBF2DC; color: #785310; }
+  /* Clean flat editorial book cards — zero nested rounded-box soup, crisp 8px buttons, zero L-shape! */
+  .book-card .book-code {
+    background: transparent; color: var(--sage); padding: 0; border-radius: 0;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.01em;
+  }
+  .book-card:hover .book-code { background: transparent; color: var(--sage-hover); }
+  .book-card .book-code small { color: var(--ink-3); font-size: 8.5px; }
+  .book-card .rt-badge {
+    background: transparent; color: #785310; padding: 0; margin-left: 0; border-radius: 0;
+    font-size: 10.8px; font-weight: 700;
+  }
+  .book-card .rt-badge::before { content: "· "; color: var(--ink-3); }
+  .book-card .rt-badge:hover { background: transparent; text-decoration: underline; }
+  .book-card .addr-strip {
+    background: transparent; border: none; border-top: 1px solid rgba(42, 30, 18, 0.08);
+    border-radius: 0; padding: 6px 0 2px; width: 100%; align-self: stretch;
+    font-size: 11px; color: var(--ink);
+  }
+  .book-card .addr-strip:hover { background: transparent; color: var(--sage); border-top-color: rgba(45, 90, 76, 0.25); }
+  .book-card .status-pill {
+    background: transparent; padding: 0; border-radius: 0; font-size: 11.2px; font-weight: 700;
+  }
+  .book-card .status-pill.st-available { color: var(--sage); }
+  .book-card .status-pill.st-issued { color: var(--terra); }
+  .book-card .status-pill.st-reserved { color: var(--ochre); }
+  .book-card .status-pill.st-repair { color: #9A6B12; }
+  .book-card .status-pill.st-lost, .book-card .status-pill.st-missing { color: #A62E1F; }
+  .book-card .note-chip {
+    background: transparent; color: var(--sky); padding: 0; border-radius: 0; font-size: 11px;
+  }
+  .book-card .card-foot {
+    margin-top: auto; padding-top: 4px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; flex-wrap: nowrap;
+  }
+  .book-card .card-foot > div:first-child {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+  }
+  .book-card .card-foot > div:last-child {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; width: 100%;
+  }
+  .book-card .card-foot .btn-soft { border-radius: 8px; justify-content: center; padding: 7px 8px; font-size: 11.5px; }
+  .results-bar { min-height: 44px; }
   .st-lost, .st-missing { background: #FDE7E3; color: #992B1B; }
   .note-chip { font-size: 10.5px; font-weight: 700; color: var(--sky); background: var(--sky-soft); padding: 3px 8px; border-radius: 999px; cursor: pointer; }
   .notes-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -1662,7 +1706,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229m' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229n' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
