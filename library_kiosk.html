@@ -2159,6 +2159,36 @@
     #sort-trigger { width: 196px !important; }
     .shelf-sec-title { font-size: 22px; }
   }
+  /* Custom storybook dropdown for Book Preview Comments & Issue Reports (zero harsh OS blue!) */
+  .bp-type-wrap { position: relative; flex: 0 0 auto; }
+  .bp-type-btn {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-width: 158px; padding: 7px 11px; border-radius: 12px;
+    border: 1.5px solid rgba(52, 42, 44, 0.16); background: var(--surface);
+    color: var(--ink); font-family: var(--font-playful); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.25s var(--spring-bounce);
+  }
+  .bp-type-btn:hover { border-color: rgba(43, 91, 83, 0.42); }
+  .bp-type-btn:active { transform: scale(0.96); }
+  .bp-type-btn svg { width: 14px; height: 14px; stroke: var(--ink-2); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+  .bp-type-wrap.open .bp-type-btn { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(43, 91, 83, 0.14); }
+  .bp-type-wrap.open .bp-type-btn svg { transform: rotate(180deg); }
+  .bp-type-menu {
+    position: absolute; left: 0; bottom: calc(100% + 6px); min-width: 190px; z-index: 90;
+    background: rgba(255, 253, 248, 0.98); backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(52, 42, 44, 0.14); border-radius: 14px;
+    padding: 5px; box-shadow: 0 14px 32px rgba(52, 42, 44, 0.16);
+    display: none; flex-direction: column; gap: 2px;
+  }
+  .bp-type-wrap.open .bp-type-menu { display: flex; }
+  .bp-type-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px;
+    font-family: var(--font-playful); font-size: 12.5px; font-weight: 600; color: var(--ink);
+    background: transparent; transition: background 0.14s ease, color 0.14s ease;
+  }
+  .bp-type-opt:hover { background: var(--bg-warm); }
+  .bp-type-opt.active { background: var(--sage-soft); color: var(--sage); font-weight: 800; }
   @media print {
     #smart-scan { display:none; }
     .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper { display: none !important; }
@@ -3106,7 +3136,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r11' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r12' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3430,13 +3460,20 @@ function openBookPreviewModal(bookId) {
     <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-soft);">
       <div style="font-size:12px;font-weight:800;color:var(--ink);">Comments &amp; Issue Reports <span style="font-weight:500;color:var(--ink-3);">(reviews, torn pages, missing book notice)</span></div>
       <div class="notes-list" id="bp-notes-list"><div style="font-size:11.5px;color:var(--ink-3);">Loading notes…</div></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-        <select id="bp-n-type" style="padding:7px 9px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:11.5px;font-weight:600;">
-          <option value="comment">Comment</option>
-          <option value="missing">Not Found / Missing</option>
-          <option value="damaged">Damaged Pages</option>
-          <option value="request">Book Request</option>
-        </select>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+        <div class="bp-type-wrap" id="bp-type-wrap">
+          <button type="button" class="bp-type-btn" id="bp-n-type-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="bp-n-type-label">Comment</span>
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="bp-type-menu" id="bp-n-type-menu" role="listbox">
+            <button type="button" class="bp-type-opt active" data-ntype="comment"><span>Comment</span><span>✓</span></button>
+            <button type="button" class="bp-type-opt" data-ntype="missing"><span>Not Found / Missing</span><span></span></button>
+            <button type="button" class="bp-type-opt" data-ntype="damaged"><span>Damaged Pages</span><span></span></button>
+            <button type="button" class="bp-type-opt" data-ntype="request"><span>Book Request</span><span></span></button>
+          </div>
+          <input type="hidden" id="bp-n-type" value="comment" />
+        </div>
         ${role !== 'librarian' ? `<input id="bp-n-who" placeholder="Your name / class" style="flex:0 0 130px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />` : ''}
         <input id="bp-n-txt" placeholder="Write a comment or report an issue…" style="flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />
         <button class="btn-soft sage" id="bp-n-post" style="padding:7px 12px;font-size:12px;">Post</button>
@@ -3446,8 +3483,21 @@ function openBookPreviewModal(bookId) {
       <div style="font-size:12px;font-weight:800;color:var(--ink);">Related Books <span style="font-weight:500;color:var(--ink-3);">(same author or exact PDF category)</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
         ${(() => {
-          const rel = books.filter(x => x.id !== b.id && ((b.a && x.a === b.a) || (b.rt && normPdfCat(x.rt) === normPdfCat(b.rt)))).slice(0, 4);
-          return rel.map(rx => `<button class="btn-soft" data-rel-book="${rx.id}" style="padding:6px 10px;font-size:11.5px;text-align:left;"><strong>${esc(rx.t.slice(0, 26))}</strong>${rx.a && rx.a === b.a ? ' · same author' : ''}</button>`).join('') || '<span style="font-size:11.5px;color:var(--ink-3);">No close matches in catalog.</span>';
+          const curTitle = String(b.t || '').trim().toLowerCase();
+          const curRt = b.rt ? normPdfCat(b.rt) : '';
+          const seen = new Set([curTitle]);
+          const byAuthor = [];
+          const byCat = [];
+          for (const x of books) {
+            if (x.id === b.id) continue;
+            const xt = String(x.t || '').trim().toLowerCase();
+            if (!xt || seen.has(xt)) continue;
+            if (b.a && x.a && x.a === b.a) { seen.add(xt); byAuthor.push(x); }
+            else if (curRt && normPdfCat(x.rt) === curRt) { seen.add(xt); byCat.push(x); }
+            if (byAuthor.length + byCat.length >= 12) break;
+          }
+          const rel = byAuthor.concat(byCat).slice(0, 4);
+          return rel.map(rx => `<button class="btn-soft" data-rel-book="${rx.id}" style="padding:6px 11px;font-size:11.5px;text-align:left;border-radius:10px;"><strong>${esc(rx.t.slice(0, 28))}</strong>${rx.a && rx.a === b.a ? ' <span style="opacity:.68;">· same author</span>' : ''}</button>`).join('') || '<span style="font-size:11.5px;color:var(--ink-3);">No other close titles in catalog.</span>';
         })()}
       </div>
     </div>
@@ -3462,6 +3512,33 @@ function openBookPreviewModal(bookId) {
     </div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
+  (() => {
+    const wrap = document.getElementById('bp-type-wrap');
+    const btn = document.getElementById('bp-n-type-btn');
+    const lbl = document.getElementById('bp-n-type-label');
+    const inp = document.getElementById('bp-n-type');
+    if (!wrap || !btn || !inp) return;
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    wrap.querySelectorAll('.bp-type-opt').forEach(opt => opt.addEventListener('click', () => {
+      inp.value = opt.dataset.ntype;
+      lbl.textContent = opt.querySelector('span').textContent;
+      wrap.querySelectorAll('.bp-type-opt').forEach(o => {
+        const act = o === opt;
+        o.classList.toggle('active', act);
+        o.lastElementChild.textContent = act ? '✓' : '';
+      });
+      wrap.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }));
+    wrap.closest('.modal')?.addEventListener('click', () => {
+      wrap.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  })();
   document.querySelectorAll('[data-rel-book]').forEach(btn => btn.onclick = () => openBookPreviewModal(btn.dataset.relBook));
   document.getElementById('bp-3d')?.addEventListener('click', () => { closeModal(); locateIn3D(b, true); });
   document.getElementById('bp-share')?.addEventListener('click', () => {
