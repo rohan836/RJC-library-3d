@@ -467,7 +467,7 @@
     <div class="brand-badge" style="background:transparent;border:none;box-shadow:none;padding:0;width:30px;height:40px;"><img src="./rjc_logo.png" alt="R. J. Chaware School &amp; Convent logo" style="width:100%;height:100%;object-fit:contain;display:block;" /></div>
     <div>
       <h1>R. J. Chaware School &amp; Convent</h1>
-      <p>32 Numbered Racks · Reading Hall (18 Seats) · Overhead Boards · Interactive Digital Twin</p>
+      <p>Virtual Library Map · आभासी ग्रंथालय · 32 Racks · Reading Hall</p>
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
@@ -520,7 +520,7 @@
   <div class="detail-row"><strong>Overhead Board:</strong> <span id="detail-board"></span></div>
   <div class="detail-row"><strong>From Entrance Door:</strong> <span id="detail-loc"></span></div>
   <div class="detail-row"><strong>Aisle / Side:</strong> <span id="detail-aisle"></span></div>
-  <div class="detail-row"><strong>Shelf Config:</strong> <span id="detail-shelf-cfg">5 Rows (S01 top → S05 bottom) · 1.00 m W</span></div>
+  <div class="detail-row"><strong>Shelves:</strong> <span id="detail-shelf-cfg">5 Shelves (Top S01 → Bottom S05) · 1.00 m W</span></div>
   <div class="detail-note" id="detail-note" style="display:none"></div>
   <div id="vr-book-controls" style="display:none;margin-top:9px;flex-direction:column;gap:5px;">
     <div class="btn-row" style="margin-top:0;">
@@ -532,7 +532,7 @@
       <button class="btn-sm sec" id="vr-btn-next">Next →</button>
       <button class="btn-sm sec" id="vr-btn-putback">Put Back</button>
     </div>
-    <button class="btn-sm" id="vr-btn-borrow" style="width:100%;background:#DE6E3F;box-shadow:0 4px 12px rgba(196,101,67,0.28);">Borrow / Return Book</button>
+    <button class="btn-sm" id="vr-btn-borrow" style="width:100%;background:#DE6E3F;box-shadow:0 4px 12px rgba(196,101,67,0.28);">QR Pass / Return Request</button>
   </div>
   <div class="btn-row">
     <button class="btn-sm" id="btn-focus-rack">Zoom to Rack</button>
@@ -2247,7 +2247,9 @@ function buildVRHeroBook(payload) {
   document.getElementById('vr-book-controls').style.display = 'flex';
   document.getElementById('vr-btn-open').textContent = 'Open Cover';
   document.getElementById('vr-btn-flip').textContent = 'Flip QR Back';
-  document.getElementById('vr-btn-borrow').textContent = (payload.status === 'issued') ? 'Return This Book' : 'Borrow This Book';
+  document.getElementById('vr-btn-borrow').textContent = (payload.status === 'issued')
+    ? (payload.isLibrarian ? 'Return This Book' : 'Return Request')
+    : (payload.isLibrarian ? 'Issue This Book' : 'QR Desk Pass');
   const pw = document.getElementById('detail-photo-wrap');
   if (payload.borrowerPhoto) {
     pw.style.display = 'flex';
@@ -2291,8 +2293,9 @@ function highlightBookFromKiosk(payload) {
   document.getElementById('detail-badge').textContent = `${badge} · Row ${row}`;
   if (payload.title) document.getElementById('detail-title').textContent = payload.title;
   if (payload.author) document.getElementById('detail-mr').textContent = payload.author;
-  const stLine = payload.status ? `Live Status: ${payload.status.toUpperCase()}` : '';
-  const addrLine = payload.addr ? `Address: ${payload.addr}` : `Rack #${rackNum}, Row ${row}`;
+  const stLabelMap = { available: 'Available · उपलब्ध', issued: 'Checked Out · दिलेले', reserved: 'Reserved · आरक्षित', repair: 'In Repair · दुरुस्ती', lost: 'Missing · गहाळ' };
+  const stLine = payload.status ? (stLabelMap[String(payload.status).toLowerCase()] || payload.status) : '';
+  const addrLine = payload.addr ? `Shelf: ${payload.addr}` : `Rack #${rackNum}, Row ${row}`;
   const noteEl = document.getElementById('detail-note');
   noteEl.textContent = [addrLine, stLine].filter(Boolean).join(' · ');
   noteEl.style.display = 'block';

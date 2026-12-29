@@ -9,6 +9,8 @@ worker.js
 .git/
 .github/
 .github/**
+.agents/
+.agents/**
 backups/
 backups/**
 .gitignore

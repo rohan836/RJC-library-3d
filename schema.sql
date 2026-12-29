@@ -110,3 +110,32 @@ CREATE TABLE IF NOT EXISTS book_notes (
 );
 
 CREATE INDEX IF NOT EXISTS idx_notes_book ON book_notes(book_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS return_requests (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL,
+  book_no TEXT NOT NULL DEFAULT '',
+  student_name TEXT NOT NULL,
+  student_cls TEXT NOT NULL DEFAULT '',
+  student_id TEXT NOT NULL DEFAULT '',
+  condition TEXT NOT NULL DEFAULT 'good' CHECK (condition IN ('good', 'damaged')),
+  note_text TEXT NOT NULL DEFAULT '',
+  photo_sha256 TEXT,           -- Local-only drop proof hash (photo never uploaded)
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'dismissed')),
+  reviewed_by TEXT,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_retreq_status ON return_requests(status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS student_requests (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  cls TEXT NOT NULL DEFAULT '',
+  roll TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'dismissed')),
+  reviewed_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);

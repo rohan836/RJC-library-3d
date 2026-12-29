@@ -541,6 +541,9 @@ async function handleApi(request, env) {
     const nowIso = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare('UPDATE loans SET returned_at = ? WHERE id = ?').bind(nowIso, loan.id),
+      env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE book_id = ? AND status = ?').bind(
+        'approved', sess.name || sess.uid, nowIso, bookId, 'pending'
+      ),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
         sess.name || sess.uid,
         'return',
@@ -550,6 +553,92 @@ async function handleApi(request, env) {
       ),
     ]);
     return json({ ok: true, loanId: loan.id, returnedAt: nowIso });
+  }
+
+  // Public student self-service Return Drop Request (NEVER clears the loan directly!)
+  if (path === '/api/return-requests' && method === 'POST') {
+    const body = await readJson(request);
+    const bookId = String(body?.bookId || '').trim().slice(0, 48);
+    const bookNo = String(body?.bookNo || '').trim().slice(0, 48);
+    const studentName = String(body?.studentName || '').trim().slice(0, 64);
+    const studentCls = String(body?.studentCls || '').trim().slice(0, 24);
+    const studentId = String(body?.studentId || '').trim().slice(0, 32);
+    const condition = body?.condition === 'damaged' ? 'damaged' : 'good';
+    const noteText = String(body?.noteText || '').trim().slice(0, 200);
+    const photoSha256 = body?.photoSha256 ? String(body.photoSha256).slice(0, 64) : null;
+    if (!bookId || studentName.length < 2) {
+      return json({ error: 'Book ID and student name are required.' }, 400);
+    }
+    const id = 'RR-' + crypto.randomUUID().slice(0, 10);
+    const createdAt = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare(
+        'INSERT INTO return_requests (id, book_id, book_no, student_name, student_cls, student_id, condition, note_text, photo_sha256, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, bookId, bookNo, studentName, studentCls, studentId, condition, noteText, photoSha256, 'pending', createdAt),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        studentName, 'return_drop_request', 'book', bookId, JSON.stringify({ id, condition, cls: studentCls })
+      ),
+    ]);
+    // Privacy-safe confirmation: never reveals borrower identity or loan details
+    return json({ ok: true, id, status: 'pending', message: 'Return drop recorded. Please place the book in the Return Box.' }, 201);
+  }
+
+  // Librarian-only: list pending return drop requests
+  if (path === '/api/return-requests' && method === 'GET') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const { results } = await env.DB.prepare(
+      'SELECT id, book_id AS bookId, book_no AS bookNo, student_name AS studentName, student_cls AS studentCls, student_id AS studentId, condition, note_text AS noteText, status, created_at AS createdAt FROM return_requests WHERE status = ? ORDER BY created_at DESC LIMIT 200'
+    ).bind('pending').all();
+    return json({ requests: results || [] });
+  }
+
+  // Librarian-only: approve or dismiss a student return drop request
+  if (path.startsWith('/api/return-requests/') && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const segs = path.slice('/api/return-requests/'.length).split('/');
+    const reqId = (segs[0] || '').trim();
+    const action = (segs[1] || '').trim();
+    if (!reqId || !['approve', 'dismiss'].includes(action)) return json({ error: 'Invalid request action.' }, 400);
+    const rr = await env.DB.prepare('SELECT id, book_id FROM return_requests WHERE id = ?').bind(reqId).first();
+    if (!rr) return json({ error: 'Return request not found.' }, 404);
+    const nowIso = new Date().toISOString();
+    const stmts = [
+      env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?').bind(
+        action === 'approve' ? 'approved' : 'dismissed', sess.name || sess.uid, nowIso, reqId
+      ),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, `return_request_${action}`, 'return_request', reqId, JSON.stringify({ bookId: rr.book_id })
+      ),
+    ];
+    if (action === 'approve') {
+      stmts.push(
+        env.DB.prepare('UPDATE loans SET returned_at = ? WHERE book_id = ? AND returned_at IS NULL').bind(nowIso, rr.book_id)
+      );
+    }
+    await env.DB.batch(stmts);
+    return json({ ok: true, id: reqId, status: action === 'approve' ? 'approved' : 'dismissed' });
+  }
+
+  // Public student registration request (queued for librarian approval — never grants instant borrowing)
+  if (path === '/api/student-requests' && method === 'POST') {
+    const body = await readJson(request);
+    const name = String(body?.name || '').trim().slice(0, 64);
+    const cls = String(body?.cls || '').trim().slice(0, 24);
+    const roll = String(body?.roll || '').trim().slice(0, 16);
+    const phone = String(body?.phone || '').trim().slice(0, 20);
+    if (name.length < 2 || !cls) return json({ error: 'Name and class are required.' }, 400);
+    const id = 'SR-' + crypto.randomUUID().slice(0, 10);
+    await env.DB.batch([
+      env.DB.prepare(
+        'INSERT INTO student_requests (id, name, cls, roll, phone, status) VALUES (?, ?, ?, ?, ?, ?)'
+      ).bind(id, name, cls, roll, phone, 'pending'),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        name, 'student_reg_request', 'student_request', id, JSON.stringify({ cls, roll })
+      ),
+    ]);
+    return json({ ok: true, id, status: 'pending' }, 201);
   }
 
   // Librarian bulk state sync (for Shelf Studio edits, custom racks, members, migration from IndexedDB)

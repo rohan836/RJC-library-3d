@@ -132,9 +132,21 @@
   .brand-mark img { width: 100%; height: 100%; max-width: 30px; max-height: 34px; object-fit: contain; display: block; }
   .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
   .brand-sub { font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
-  .live-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: #3D9B72; display: inline-block;
-    box-shadow: 0 0 0 3px rgba(61, 155, 114, 0.2);
+  .search-cam-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: none; cursor: pointer;
+    background: var(--sage); color: #FFF; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(43, 91, 83, 0.24);
+    transition: transform .16s ease, background .16s ease;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .search-cam-btn:hover { background: var(--sage-deep, #214942); transform: translateY(-1px); }
+  .search-cam-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.1; fill: none; }
+  @media (max-width: 520px) { .search-cam-btn span { display: none; } .search-cam-btn { padding: 9px; } }
+  .pend-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--terra); color: #FFF; font-size: 10.5px; font-weight: 800; margin-left: 4px;
   }
 
   .mode-switch {
@@ -1471,7 +1483,7 @@
       <div class="brand-mark"><img src="./rjc_logo.png" alt="R. J. Chaware School &amp; Convent logo" /></div>
       <div>
         <div class="brand-name">R. J. Chaware School &amp; Convent</div>
-        <div class="brand-sub"><span class="live-dot" id="sync-dot"></span><span id="hdr-stats">Loading catalog…</span></div>
+        <div class="brand-sub"><span id="hdr-stats">School Library · ग्रंथालय</span></div>
       </div>
     </div>
 
@@ -1486,7 +1498,7 @@
 
     <div class="top-actions">
       <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
-      <button class="icon-btn admin-only" id="btn-cloud-status" title="Cloud D1 Sync Status">● Local</button>
+      <button class="icon-btn admin-only" id="btn-cloud-status" title="Cloud Sync Status">Offline Mode</button>
       <button class="icon-btn admin-only" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
       <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶</button>
       <button class="icon-btn admin-only" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
@@ -1502,7 +1514,7 @@
         <div class="hero-split">
           <div class="hero-left">
             <h1>Find any book <em>in seconds.</em></h1>
-            <p>पुस्तक, लेखक किंवा Book No शोधा — exact 5-row shelf, live status &amp; 3D view.</p>
+            <p>पुस्तक, लेखक किंवा क्रमांक शोधा — अचूक शेल्फ आणि ३डी नकाशासह.<br /><span style="font-size:0.92em;opacity:0.84;">Find books by title, author, or number — with exact shelf location.</span></p>
 
             <div class="search-wrap" id="search-wrap">
               <div class="readers-stage" aria-hidden="true">
@@ -1517,7 +1529,10 @@
               <div class="search-orb">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                 <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
-                <span class="search-hint">Press /</span>
+                <button type="button" class="search-cam-btn" id="btn-find-scan" title="Scan Book QR, Barcode, or Student ID" aria-label="Scan QR or Barcode">
+                  <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+                  <span>Scan QR</span>
+                </button>
               </div>
               <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
             </div>
@@ -1553,8 +1568,8 @@
             <button class="sf-pill" data-stf="available">Available</button>
             <button class="sf-pill" data-stf="issued">Issued</button>
             <button class="sf-pill" data-stf="reserved">Reserved</button>
-            <button class="sf-pill" data-stf="issues">Missing/Repair</button>
-            <button class="sf-pill" data-stf="notes">With Notes</button>
+            <button class="sf-pill" data-stf="issues">Repair / Missing</button>
+            <button class="sf-pill" data-stf="notes">Reader Notes</button>
           </div>
           <div class="sort-pop-wrap" id="sort-pop-wrap">
             <button type="button" class="sort-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
@@ -1593,15 +1608,15 @@
         <div class="steps-strip">
           <div class="step-card s1">
             <div class="step-num">01</div>
-            <div><div class="step-title">Search</div><div class="step-desc">Type English, Marathi, or Book No — instant smart suggestions.</div></div>
+            <div><div class="step-title">Search · शोध घ्या</div><div class="step-desc">इंग्रजी, मराठी किंवा पुस्तक क्रमांक टाका — त्वरित सूचना मिळवा.</div></div>
           </div>
           <div class="step-card s2">
             <div class="step-num">02</div>
-            <div><div class="step-title">Locate in 3D</div><div class="step-desc">Fly right to the 5-row shelf and pull out the hardcover book.</div></div>
+            <div><div class="step-title">Locate in 3D · ३डी शेल्फ</div><div class="step-desc">योग्य रॅक आणि शेल्फवर थेट ३डी नकाशात पुस्तक पहा.</div></div>
           </div>
           <div class="step-card s3">
             <div class="step-num">03</div>
-            <div><div class="step-title">QR Desk Pass</div><div class="step-desc">Show the book QR pass at the counter for fast checkout.</div></div>
+            <div><div class="step-title">Borrow &amp; Return · देवाणघेवाण</div><div class="step-desc">पुस्तकाचा QR स्कॅन करा — पास घ्या किंवा सुरक्षित परत नोंदवा.</div></div>
           </div>
         </div>
       </div>
@@ -1610,7 +1625,7 @@
     <!-- ==================== 1B. INTEGRATED 3D LIBRARY MAP (SAME PAGE) ==================== -->
     <section class="view" id="view-map">
       <div class="map-stage-wrap">
-        <iframe id="map-iframe" title="R. J. Chavre School Library 3D Map" loading="lazy"></iframe>
+        <iframe id="map-iframe" title="R. J. Chaware School &amp; Convent 3D Library Map" loading="lazy"></iframe>
       </div>
     </section>
 
@@ -1619,7 +1634,7 @@
       <div class="view-head">
         <div>
           <h2>Circulation Desk</h2>
-          <p>Scan any existing 1D barcode or new QR — auto-fills title, author, price &amp; exact return shelf. No more flashcards or blank Excel rows.</p>
+          <p>Scan a barcode or QR code to view book details, issue, approve student returns, and find the exact return shelf.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-soft" id="btn-export-loans">Export Register (CSV)</button>
@@ -1645,8 +1660,9 @@
         <div class="panel">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <h3 style="font-size:16px;font-weight:800;">Active Loans &amp; Holds</h3>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="chip active" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="issued">Issued</button>
+              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="pending">Pending Returns <span class="pend-badge" id="pend-tab-badge" style="display:none;">0</span></button>
               <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="overdue">Overdue</button>
               <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="holds">Holds</button>
               <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="nodues">No-Dues</button>
@@ -1672,7 +1688,7 @@
 
       <div class="panel">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-          <input id="cat-q" type="search" placeholder="Filter by title, author, Book No, raw PDF type…" style="flex:1;min-width:240px;border:none;background:var(--bg-warm);padding:11px 16px;border-radius:999px;font-size:13.5px;" />
+          <input id="cat-q" type="search" placeholder="Search by title, author, Book No, or category…" style="flex:1;min-width:240px;border:none;background:var(--bg-warm);padding:11px 16px;border-radius:999px;font-size:13.5px;" />
           <div style="display:flex;gap:6px;flex-wrap:wrap;" id="cat-flags"></div>
         </div>
         <div class="table-wrap">
@@ -1939,6 +1955,8 @@ let state = {
   members: SEED_MEMBERS.slice(),
   loans: [],         // { id, bookId, memberId, issuedAt, dueAt, returnedAt, renewCount }
   holds: [],         // { id, bookId, memberId, createdAt }
+  returnRequests: [], // { id, bookId, bookNo, studentName, studentCls, studentId, condition, noteText, createdAt, status }
+  studentRequests: [], // { id, name, cls, roll, phone, createdAt, status }
   events: [],        // compact audit trail
 };
 let undoStack = [];
@@ -2219,8 +2237,11 @@ function rebuildBookIndex() {
       booksByNo.get(k).push(b);
     }
   }
-  const issuedCount = state.loans.filter(l => !l.returnedAt).length;
-  document.getElementById('hdr-stats').textContent = `${books.length.toLocaleString()} books · ${issuedCount} issued · 32 racks live`;
+  const hdrEl = document.getElementById('hdr-stats');
+  if (hdrEl) hdrEl.textContent = 'School Library · ग्रंथालय';
+  const pendCnt = (state.returnRequests || []).filter(r => r.status === 'pending').length;
+  const pendBadge = document.getElementById('pend-tab-badge');
+  if (pendBadge) { pendBadge.textContent = String(pendCnt); pendBadge.style.display = pendCnt ? 'inline-flex' : 'none'; }
 }
 
 // =========================================================================
@@ -2233,7 +2254,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p2' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p3' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -2252,6 +2273,7 @@ function ensureMapMounted(initialQuery = '') {
 function locateIn3D(b, switchToMap = true) {
   const loan = activeLoanFor(b.id);
   const mem = loan ? memberById(loan.memberId) : null;
+  const isLib = role === 'librarian';
   const payload = {
     type: 'locate_book',
     rack: b.r,
@@ -2266,10 +2288,11 @@ function locateIn3D(b, switchToMap = true) {
     author: b.a,
     status: statusOf(b),
     addr: fmtAddr(b),
-    borrowerName: mem ? mem.name : '',
-    borrowerCls: mem ? mem.cls : '',
+    isLibrarian: isLib,
+    borrowerName: isLib && mem ? mem.name : '',
+    borrowerCls: isLib && mem ? mem.cls : '',
     dueAt: loan ? fmtDate(loan.dueAt) : '',
-    borrowerPhoto: loan && loan.photo ? loan.photo : '',
+    borrowerPhoto: isLib && loan && loan.photo ? loan.photo : '',
   };
   if (syncBC) syncBC.postMessage(payload);
   toast(`Pulling ${b.no || b.id} out in 3D → Rack #${b.r}, Row ${b.rw}`);
@@ -2300,6 +2323,10 @@ window.addEventListener('message', e => {
   const b = bookById.get(e.data.bookId);
   if (!b) return;
   if (e.data.action === 'return') {
+    if (role !== 'librarian') {
+      openStudentReturnModal(b.id);
+      return;
+    }
     const loan = activeLoanFor(b.id);
     if (loan) {
       returnLoan(loan.id);
@@ -2514,15 +2541,15 @@ function openBookPreviewModal(bookId) {
         <div class="rb-title">${esc(b.t)}</div>
         <div>
           <div class="rb-rule"></div>
-          <div class="rb-foot">${esc(b.a || 'Author unlisted')}</div>
+          <div class="rb-foot">${esc(b.a || 'Author not listed')}</div>
           <div class="rb-foot mono" style="opacity:.85;margin-top:2px;">${esc(b.no || b.id)}</div>
         </div>
       </div>
       <div style="flex:1;min-width:210px;">
-        <span class="status-pill st-${st}">${st === 'available' ? '● Available Now' : st === 'issued' ? `● Out · ${esc(mem.name)} (due ${fmtDate(loan.dueAt)})` : '● ' + st.toUpperCase()}</span>
+        <span class="status-pill st-${st}">${st === 'available' ? '● Available Now · उपलब्ध' : st === 'issued' ? (role === 'librarian' && mem ? `● Out · ${esc(mem.name)} (due ${fmtDate(loan.dueAt)})` : `● Checked Out · Due ${fmtDate(loan.dueAt)}`) : '● ' + st.toUpperCase()}</span>
         <h3 style="margin-top:10px;font-size:21px;line-height:1.25;">${esc(b.t)}</h3>
         ${b._en ? `<div style="font-size:14px;color:var(--sage);font-weight:700;margin-top:2px;">${esc(b._en)}</div>` : ''}
-        <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
+        <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed · लेखक अज्ञात')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
         <div style="font-size:12px;color:var(--sage);font-weight:700;margin-top:6px;">${esc(cm.en)} · ${esc(cm.label)}${b.rt ? ` <span class="rt-badge" style="background:var(--ochre-soft);color:#785310;">PDF: ${esc(b.rt)}</span>` : ''}</div>
         <div class="addr-strip" style="margin-top:10px;background:var(--bg-warm);">▦ ${esc(fmtAddr(b))}</div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--surface-soft);padding:10px;border-radius:14px;">
@@ -2569,6 +2596,7 @@ function openBookPreviewModal(bookId) {
       <button class="btn-soft" id="m-cancel">Close</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${st === 'available' ? `<button class="btn-soft terra" id="bp-borrow">${role === 'librarian' ? 'Issue Book' : 'Book QR Pass'}</button>` : `<button class="btn-soft ochre" id="bp-hold">Reserve</button>`}
+        ${role !== 'librarian' && st === 'issued' ? `<button class="btn-soft sage" id="bp-ret-req">Return Request</button>` : ''}
         ${role === 'librarian' ? `<button class="btn-soft" id="bp-edit">Edit</button>` : ''}
         <button class="btn-main" id="bp-3d">Open in 3D Shelf</button>
       </div>
@@ -2578,6 +2606,7 @@ function openBookPreviewModal(bookId) {
   document.querySelectorAll('[data-rel-book]').forEach(btn => btn.onclick = () => openBookPreviewModal(btn.dataset.relBook));
   document.getElementById('bp-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
   document.getElementById('bp-borrow')?.addEventListener('click', () => openSelfBorrowModal(b.id));
+  document.getElementById('bp-ret-req')?.addEventListener('click', () => openStudentReturnModal(b.id));
   document.getElementById('bp-hold')?.addEventListener('click', () => openHoldModal(b.id));
   document.getElementById('bp-edit')?.addEventListener('click', () => openEditBookModal(b.id));
   const setBookStatus = (newSt, label) => {
@@ -2696,7 +2725,7 @@ function buildBookCardHTML(b, titleCounts) {
         <div style="min-width:0;">
           <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
           ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:700;margin-top:1px;">${esc(b._en)}</div>` : ''}
-          <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.6;">Author unlisted</span>'}</div>
+          <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.65;">Author not listed · लेखक अज्ञात</span>'}</div>
           <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
             <span class="cat-click" data-f-cat="${esc(b.c)}" title="Filter by ${esc(cm.en)}">${esc(cm.en)} · ${esc(cm.label)}</span>
             ${b.rt ? `<span class="rt-badge" data-f-rt="${esc(normPdfCat(b.rt))}" title="Filter by exact PDF category">${esc(b.rt)}</span>` : ''}
@@ -2718,6 +2747,7 @@ function buildBookCardHTML(b, titleCounts) {
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">${role === 'librarian' ? 'Issue' : 'QR Pass'}</button>` : ''}
           ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
+          ${role !== 'librarian' && st === 'issued' ? `<button class="btn-soft sage" data-ret-req="${b.id}">Return</button>` : ''}
           ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
           <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
         </div>
@@ -2736,6 +2766,7 @@ function wireBookCards(root) {
   }));
   root.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
   root.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
+  root.querySelectorAll('[data-ret-req]').forEach(btn => btn.addEventListener('click', () => openStudentReturnModal(btn.dataset.retReq)));
   root.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
   root.querySelectorAll('[data-desk-open]').forEach(btn => btn.addEventListener('click', () => {
     deskSelectedBookId = btn.dataset.deskOpen;
@@ -2820,7 +2851,7 @@ function renderFindResults() {
   const stagingBanner = unassignedCnt ? `<div class="staging-alert"><span>⚠ <strong>${unassignedCnt}</strong> book(s) are currently in the <strong>Unassigned / Staging Box</strong> waiting for a rack position.</span><button class="btn-soft" id="btn-show-staging">View Staging Books</button></div>` : '';
 
   if (isDefaultShelfMode) {
-    document.getElementById('find-count').innerHTML = `Browsing <strong>${books.length.toLocaleString()}</strong> books — drag rows sideways or click <strong>‹ ›</strong> (mouse wheel scrolls page)`;
+    document.getElementById('find-count').innerHTML = `<strong>${books.length.toLocaleString()}</strong> पुस्तकांचा संग्रह · Explore our collection <span style="opacity:.7;font-size:12px;">— swipe or use arrows</span>`;
     grid.innerHTML = '';
     more.innerHTML = '';
     const shelfGroups = [
@@ -2928,12 +2959,19 @@ function renderDeskKPIs() {
   const overdue = active.filter(isOverdue);
   const todayStr = new Date().toISOString().slice(0, 10);
   const dueToday = active.filter(l => l.dueAt === todayStr);
+  const pendCnt = (state.returnRequests || []).filter(r => r.status === 'pending').length;
   document.getElementById('desk-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Total Catalog</div><div class="kpi-val">${books.length.toLocaleString()}</div><div class="kpi-sub">All 32 racks mapped</div></div>
     <div class="kpi-card"><div class="kpi-label">Currently Issued</div><div class="kpi-val" style="color:var(--sage);">${active.length}</div><div class="kpi-sub">${dueToday.length} due today</div></div>
+    <div class="kpi-card" style="cursor:pointer;" id="kpi-pending-ret"><div class="kpi-label">Pending Returns</div><div class="kpi-val" style="color:${pendCnt?'var(--terra)':'var(--ink)'};">${pendCnt}</div><div class="kpi-sub">Student drop box queue</div></div>
     <div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-val" style="color:${overdue.length?'var(--terra)':'var(--ink)'};">${overdue.length}</div><div class="kpi-sub">Ready for reminder slips</div></div>
     <div class="kpi-card"><div class="kpi-label">Waitlist Holds</div><div class="kpi-val" style="color:var(--ochre);">${state.holds.length}</div><div class="kpi-sub">Auto-alert on return</div></div>
   `;
+  document.getElementById('kpi-pending-ret')?.addEventListener('click', () => {
+    deskTab = 'pending';
+    document.querySelectorAll('[data-desk-tab]').forEach(x => x.classList.toggle('active', x.dataset.deskTab === 'pending'));
+    renderDeskList();
+  });
 }
 
 function lookupDeskQuery(raw) {
@@ -2983,7 +3021,7 @@ function renderDeskHydrated() {
         <div style="font-size:11px;font-weight:700;color:${cm.color};text-transform:uppercase;letter-spacing:.05em;">${esc(cm.en)} · ${esc(cm.label)} · ${esc(b.no || 'No legacy code')} · ${b.id}</div>
         <h4 style="font-size:19px;font-weight:800;margin-top:3px;">${esc(b.t)}</h4>
         ${b._en ? `<div style="font-size:12.5px;color:var(--sage);font-weight:600;">${esc(b._en)}</div>` : ''}
-        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : 'Author unlisted'} · Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong></div>
+        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : 'Author not listed'} · Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong></div>
       </div>
       <button class="btn-soft sage" id="dh-3d">3D ↗</button>
     </div>
@@ -3097,6 +3135,50 @@ function renderDeskList() {
     }).join('');
     el.querySelectorAll('[data-ret]').forEach(x => x.addEventListener('click', () => returnLoan(x.dataset.ret)));
     el.querySelectorAll('[data-slp]').forEach(x => x.addEventListener('click', () => openReminderSlip(state.loans.find(l => l.id === x.dataset.slp))));
+  } else if (deskTab === 'pending') {
+    const reqs = (state.returnRequests || []).filter(r => r.status === 'pending');
+    if (!reqs.length) { el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:18px 0;">No pending student return requests right now.</p>`; return; }
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:12px;color:var(--ink-2);">Verify each physical book in the Return Box, then approve:</span>
+      <button class="btn-soft sage" id="btn-approve-all-ret" style="padding:5px 11px;font-size:11.5px;">Approve All (${reqs.length})</button>
+    </div>` + reqs.map(rq => {
+      const b = bookById.get(rq.bookId) || { t: rq.bookNo || rq.bookId, no: rq.bookNo || '', r: 0, rw: 0 };
+      const dmg = rq.condition === 'damaged';
+      return `<div class="loan-row ${dmg ? 'overdue' : ''}">
+        <div class="loan-meta">
+          <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no || rq.bookNo)}</span></h4>
+          <p>Drop by <strong>${esc(rq.studentName)}</strong> (${esc(rq.studentCls || '—')})${rq.studentId ? ` · ID ${esc(rq.studentId)}` : ''} · <strong>${dmg ? '⚠ Damaged' : 'Good'}</strong>${rq.noteText ? ` · "${esc(rq.noteText)}"` : ''} · Home: R${b.r}/Row ${b.rw}</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-soft sage" data-rr-ok="${esc(rq.id)}">✓ Approve</button>
+          <button class="btn-soft terra" data-rr-no="${esc(rq.id)}">Dismiss</button>
+        </div>
+      </div>`;
+    }).join('');
+    const settleReq = async (id, action) => {
+      const rq = (state.returnRequests || []).find(x => x.id === id);
+      if (!rq) return;
+      snapshotUndo();
+      rq.status = action === 'approve' ? 'approved' : 'dismissed';
+      rq.reviewedAt = new Date().toISOString();
+      if (action === 'approve') {
+        const loan = activeLoanFor(rq.bookId);
+        if (loan) loan.returnedAt = rq.reviewedAt;
+        if (rq.condition === 'damaged') state.overrides[rq.bookId] = Object.assign({}, state.overrides[rq.bookId] || {}, { s: 'repair' });
+      }
+      rebuildBookIndex(); persist();
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        try { await fetch(`/api/return-requests/${encodeURIComponent(id)}/${action}`, { method: 'POST' }); } catch (_) {}
+      }
+      renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
+      toast(action === 'approve' ? `Approved return for ${rq.bookNo || rq.bookId}!` : 'Request dismissed.');
+    };
+    el.querySelectorAll('[data-rr-ok]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrOk, 'approve')));
+    el.querySelectorAll('[data-rr-no]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrNo, 'dismiss')));
+    document.getElementById('btn-approve-all-ret')?.addEventListener('click', async () => {
+      if (!confirm(`Confirm all ${reqs.length} physical books are present in the Return Box?`)) return;
+      for (const rq of reqs) await settleReq(rq.id, 'approve');
+    });
   } else if (deskTab === 'holds') {
     if (!state.holds.length) { el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:18px 0;">No active reservations / waitlist holds.</p>`; return; }
     el.innerHTML = state.holds.map(h => {
@@ -3658,9 +3740,9 @@ function openSelfBorrowModal(bookId) {
     try { const qr = window.qrcode(0, 'M'); qr.addData(qrPayload); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (_) {}
   }
 
-  // Strict Student Mode Gate: students get a read-only QR Desk Pass so nobody can fake/bypass checkouts!
+  // Strict Student Mode Gate (online & offline): students get a read-only QR Desk Pass + Return Request option!
   const isD1 = window.RJC_CLOUD?.mode === 'd1';
-  if (isD1 && role !== 'librarian') {
+  if (role !== 'librarian') {
     openModal(`
       <div style="display:flex;gap:14px;align-items:center;">
         <div style="width:78px;height:78px;border-radius:12px;background:#FFF;padding:5px;flex-shrink:0;box-shadow:var(--shadow-sm);">${qrSvg || '<div class="mono" style="font-size:10px;text-align:center;padding-top:24px;">QR</div>'}</div>
@@ -3670,15 +3752,18 @@ function openSelfBorrowModal(bookId) {
           <div style="font-size:12px;color:var(--ink-2);">${esc(b._en || '')}${b.a ? ' · ' + esc(b.a) : ''}</div>
         </div>
       </div>
-      <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--sage-soft);color:var(--sage);font-size:13px;line-height:1.45;">
-        <strong>Book QR Pass Ready:</strong> Pick this book from <strong>Rack #${b.r}, Row ${b.rw}</strong> and show this QR pass to the librarian at the desk to check it out securely.
+      <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--sage-soft);color:var(--sage);font-size:13px;line-height:1.5;">
+        <strong>पुस्तक QR पास तयार आहे · Book QR Pass Ready</strong><br />
+        Pick this book from <strong>Rack #${b.r}, Row ${b.rw}</strong> and show this QR pass at the library desk to check it out.
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="flex-wrap:wrap;">
         <button class="btn-soft" id="m-cancel">Close</button>
+        <button class="btn-soft sage" id="m-ret-req">Return This Book</button>
         <button class="btn-main" id="m-3d">Show in 3D Map</button>
       </div>
     `);
     document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-ret-req').onclick = () => openStudentReturnModal(b.id);
     document.getElementById('m-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
     return;
   }
@@ -3693,7 +3778,7 @@ function openSelfBorrowModal(bookId) {
       <div>
         <div class="mono" style="font-size:11px;font-weight:700;color:var(--sage);">${esc(b.no||b.id)} · Rack #${b.r}, Row ${b.rw}</div>
         <h3 style="margin-top:2px;font-size:18px;">${esc(b.t)}</h3>
-        <div style="font-size:12px;color:var(--ink-2);">${esc(b.a||'Author unlisted')}</div>
+        <div style="font-size:12px;color:var(--ink-2);">${esc(b.a||'Author not listed')}</div>
       </div>
     </div>
     <div class="form-row" style="margin-top:14px;">
@@ -3802,6 +3887,208 @@ function openSelfBorrowModal(bookId) {
     toast(`Checked out "${b.t}" to ${nm}${capturedPhoto?' (📸 verified)':''}!`);
   };
 }
+function openStudentReturnModal(bookId, prefillMem = null) {
+  const b = bookById.get(bookId);
+  if (!b) return;
+  openModal(`
+    <h3>पुस्तक परत नोंदणी · Return Request</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.45;"><strong>${esc(b.t)}</strong> <span class="mono" style="color:var(--sage);">(${esc(b.no || b.id)})</span><br />आपली माहिती भरा आणि पुस्तक <strong>Return Drop Box</strong> मध्ये ठेवा. ग्रंथपाल तपासणी करून नोंद पूर्ण करतील.</p>
+    <div class="form-row" style="margin-top:12px;">
+      <div class="field"><label>Your Name · विद्यार्थ्याचे नाव *</label><input id="sr-name" placeholder="Full name" value="${esc(prefillMem?.name || '')}" autocomplete="off" autofocus /></div>
+      <div class="field"><label>Class / Roll · वर्ग *</label><input id="sr-cls" placeholder="e.g. 8A · 14" value="${esc(prefillMem?.cls || '')}" autocomplete="off" /></div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field"><label>Student ID (Optional)</label><input id="sr-id" placeholder="e.g. M-101" value="${esc(prefillMem?.id || '')}" autocomplete="off" /></div>
+      <div class="field"><label>Book Condition · स्थिती</label><select id="sr-cond"><option value="good" selected>Good Condition · चांगले</option><option value="damaged">Needs Repair / Torn · दुरुस्ती आवश्यक</option></select></div>
+    </div>
+    <div class="field" style="margin-top:10px;"><label>Short Note (Optional)</label><input id="sr-note" placeholder="Any missing page or quick message…" maxlength="160" autocomplete="off" /></div>
+    <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ochre-soft);color:#785310;font-size:12px;line-height:1.45;">
+      <strong>Safe Drop Verification:</strong> Your return is recorded as <em>Pending Return Check</em>. The loan clears automatically once the librarian confirms the physical book in the Return Box.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-soft" id="m-cancel">Cancel</button>
+      <button class="btn-main" id="sr-submit">Submit Return Request</button>
+    </div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  document.getElementById('sr-submit').onclick = async () => {
+    const studentName = document.getElementById('sr-name').value.trim();
+    const studentCls = document.getElementById('sr-cls').value.trim();
+    if (studentName.length < 2) return toast('Please enter your name');
+    if (!studentCls) return toast('Please enter your class / roll number');
+    const studentId = document.getElementById('sr-id').value.trim();
+    const condition = document.getElementById('sr-cond').value;
+    const noteText = document.getElementById('sr-note').value.trim();
+    const reqObj = {
+      id: 'RR-' + Date.now(), bookId: b.id, bookNo: b.no || b.id,
+      studentName, studentCls, studentId, condition, noteText,
+      status: 'pending', createdAt: new Date().toISOString()
+    };
+    state.returnRequests = state.returnRequests || [];
+    state.returnRequests.unshift(reqObj);
+    persist();
+    if (window.RJC_CLOUD?.mode === 'd1') {
+      try {
+        await fetch('/api/return-requests', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ bookId: b.id, bookNo: b.no || b.id, studentName, studentCls, studentId, condition, noteText })
+        });
+      } catch (_) {}
+    }
+    rebuildBookIndex(); closeModal(); renderCurrent(); beep(true);
+    toast('Return request saved! Please place the book in the Return Box.');
+  };
+}
+
+function openStudentRegModal() {
+  openModal(`
+    <h3>विद्यार्थी नोंदणी विनंती · Student Registration</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Submit your basic details for the librarian to approve your library card.</p>
+    <div class="form-row" style="margin-top:12px;">
+      <div class="field"><label>Full Name · नाव *</label><input id="rg-name" placeholder="Full name" autocomplete="off" autofocus /></div>
+      <div class="field"><label>Class · वर्ग *</label><input id="rg-cls" placeholder="e.g. 9B" autocomplete="off" /></div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field"><label>Roll No</label><input id="rg-roll" placeholder="e.g. 12" autocomplete="off" /></div>
+      <div class="field"><label>Parent Phone (Optional)</label><input id="rg-phone" placeholder="Optional" autocomplete="off" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-soft" id="m-cancel">Cancel</button>
+      <button class="btn-main" id="rg-submit">Send Request</button>
+    </div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  document.getElementById('rg-submit').onclick = async () => {
+    const name = document.getElementById('rg-name').value.trim();
+    const cls = document.getElementById('rg-cls').value.trim();
+    if (name.length < 2 || !cls) return toast('Name and class are required');
+    const roll = document.getElementById('rg-roll').value.trim();
+    const phone = document.getElementById('rg-phone').value.trim();
+    state.studentRequests = state.studentRequests || [];
+    state.studentRequests.unshift({ id: 'SR-' + Date.now(), name, cls, roll, phone, status: 'pending', createdAt: new Date().toISOString() });
+    persist();
+    if (window.RJC_CLOUD?.mode === 'd1') {
+      try {
+        await fetch('/api/student-requests', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name, cls, roll, phone })
+        });
+      } catch (_) {}
+    }
+    closeModal(); beep(true);
+    toast('Registration request sent! Librarian will verify your card.');
+  };
+}
+
+function openStudentScannerModal() {
+  let sStream = null, sLoop = null, active = true;
+  let scannedMem = null;
+  const stopSc = () => {
+    active = false;
+    if (sLoop) cancelAnimationFrame(sLoop);
+    if (sStream) sStream.getTracks().forEach(t => t.stop());
+    sStream = null;
+  };
+  openModal(`
+    <h3>QR किंवा बारकोड स्कॅन करा · Scan Book or ID</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">Hold a book QR/barcode or Student ID QR in front of the camera, or enter the Book No below.</p>
+    <div class="cam-stage" style="margin-top:12px;min-height:220px;border-radius:16px;position:relative;overflow:hidden;background:#1D1A17;display:grid;place-items:center;">
+      <video id="sq-vid" playsinline webkit-playsinline autoplay muted style="width:100%;max-height:260px;object-fit:cover;display:none;"></video>
+      <div class="cam-reticle" id="sq-ret" style="display:none;"></div>
+      <div id="sq-msg" style="color:#F6F0E4;font-size:12.5px;padding:18px;text-align:center;">Starting camera…</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <input id="sq-manual" type="text" placeholder="Or type Book No (e.g. JC8244)…" style="flex:1;min-width:160px;border:none;background:var(--bg-warm);padding:10px 14px;border-radius:999px;font-size:13.5px;" />
+      <button class="btn-soft sage" id="sq-go">Find Book</button>
+    </div>
+    <div id="sq-result" style="margin-top:10px;"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;">
+      <button class="btn-soft" id="sq-reg">New Student Card Request</button>
+      <button class="btn-soft" id="m-cancel">Close</button>
+    </div>
+  `);
+  const closeSc = () => { stopSc(); closeModal(); };
+  document.getElementById('m-cancel').onclick = closeSc;
+  document.getElementById('sq-reg').onclick = () => { stopSc(); openStudentRegModal(); };
+  const handleCode = (raw) => {
+    const code = String(raw || '').trim();
+    if (!code) return;
+    if (code.startsWith('RJC-MEM|')) {
+      const mid = code.split('|')[1];
+      const m = memberById(mid);
+      scannedMem = m || { id: mid, name: '', cls: '' };
+      beep(true);
+      document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-size:12.5px;">ID detected (<strong>${esc(mid)}</strong>) — now scan your book QR!</div>`;
+      return;
+    }
+    let b = null;
+    if (code.startsWith('RJC|')) {
+      const tok = code.split('|')[1];
+      b = books.find(x => (x.qrAlias || '') === code || (x.qrAlias || '') === tok) || bookById.get(tok);
+    }
+    if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
+    if (!b) { beep(false); document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;">No book matched <strong>${esc(code)}</strong>. Try typing the Book No.</div>`; return; }
+    beep(true);
+    stopSc();
+    const st = statusOf(b);
+    document.getElementById('sq-result').innerHTML = `
+      <div style="padding:12px;border-radius:14px;background:var(--bg-warm);">
+        <div class="mono" style="font-size:11px;color:var(--sage);font-weight:700;">${esc(b.no || b.id)} · ${esc(fmtAddr(b))}</div>
+        <div style="font-size:15.5px;font-weight:800;margin-top:2px;">${esc(b.t)}</div>
+        <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${esc(b.a || 'Author not listed')}</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn-main" id="sq-3d" style="padding:7px 13px;font-size:12.5px;">Show in 3D</button>
+          <button class="btn-soft sage" id="sq-ret" style="padding:7px 13px;font-size:12.5px;">Return Request</button>
+          ${st === 'available' ? `<button class="btn-soft ochre" id="sq-pass" style="padding:7px 13px;font-size:12.5px;">QR Desk Pass</button>` : ''}
+          <button class="btn-soft" id="sq-info" style="padding:7px 13px;font-size:12.5px;">Details &amp; Notes</button>
+        </div>
+      </div>`;
+    document.getElementById('sq-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
+    document.getElementById('sq-ret').onclick = () => openStudentReturnModal(b.id, scannedMem);
+    document.getElementById('sq-pass')?.addEventListener('click', () => openSelfBorrowModal(b.id));
+    document.getElementById('sq-info').onclick = () => openBookPreviewModal(b.id);
+  };
+  document.getElementById('sq-go').onclick = () => handleCode(document.getElementById('sq-manual').value);
+  document.getElementById('sq-manual').addEventListener('keydown', e => { if (e.key === 'Enter') handleCode(e.target.value); });
+  (async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
+      try { sStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); }
+      catch (_) { sStream = await navigator.mediaDevices.getUserMedia({ video: true }); }
+      if (!active) { sStream.getTracks().forEach(t => t.stop()); return; }
+      const v = document.getElementById('sq-vid');
+      if (!v) return;
+      v.srcObject = sStream; await v.play();
+      v.style.display = 'block';
+      document.getElementById('sq-ret').style.display = 'block';
+      document.getElementById('sq-msg').style.display = 'none';
+      const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] }) : null;
+      const wc = document.createElement('canvas');
+      const wx = wc.getContext('2d', { willReadFrequently: true });
+      const tick = async () => {
+        if (!active) return;
+        if (v.videoWidth > 0) {
+          let hit = null;
+          if (det) { try { const h = await det.detect(v); if (h.length) hit = h[0].rawValue; } catch (_) {} }
+          if (!hit && typeof window.jsQR === 'function') {
+            wc.width = v.videoWidth; wc.height = v.videoHeight;
+            wx.drawImage(v, 0, 0);
+            const im = wx.getImageData(0, 0, wc.width, wc.height);
+            const qr = window.jsQR(im.data, im.width, im.height, { inversionAttempts: 'dontInvert' });
+            if (qr && qr.data) hit = qr.data;
+          }
+          if (hit) { handleCode(hit); return; }
+        }
+        sLoop = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (_) {
+      const msg = document.getElementById('sq-msg');
+      if (msg) msg.textContent = 'Camera not available — type or scan Book No below.';
+    }
+  })();
+}
+
 function stopCamera() {
   camRunning = false;
   if (camLoop) cancelAnimationFrame(camLoop);
@@ -3889,6 +4176,30 @@ function openCloudAdminLoginModal() {
 
 function openHoldModal(bookId) {
   const b = bookById.get(bookId);
+  if (!b) return;
+  if (role !== 'librarian') {
+    openModal(`
+      <h3>पुस्तक राखीव ठेवा · Reserve Book</h3>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:4px;"><strong>${esc(b.t)}</strong> — leave your details and the desk will hold it once returned.</p>
+      <div class="form-row" style="margin-top:12px;">
+        <div class="field"><label>Your Name · नाव *</label><input id="hm-name" placeholder="Full name" autocomplete="off" autofocus /></div>
+        <div class="field"><label>Class / Roll · वर्ग *</label><input id="hm-cls" placeholder="e.g. 8A · 14" autocomplete="off" /></div>
+      </div>
+      <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">Save Reservation</button></div>
+    `);
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-ok').onclick = () => {
+      const nm = document.getElementById('hm-name').value.trim();
+      const cls = document.getElementById('hm-cls').value.trim();
+      if (!nm || !cls) return toast('Please enter your name and class');
+      let mem = state.members.find(m => m.name.toLowerCase() === nm.toLowerCase() && m.cls.toLowerCase() === cls.toLowerCase());
+      if (!mem) { mem = { id: 'M-' + Date.now().toString().slice(-5), name: nm, role: 'student', cls, roll: '—', phone: '', limit: 2 }; state.members.push(mem); }
+      state.holds.push({ id: 'HD-' + Date.now(), bookId, memberId: mem.id, createdAt: new Date().toISOString() });
+      persist(); closeModal(); renderCurrent();
+      toast(`Reservation saved for "${b.t}"`);
+    };
+    return;
+  }
   const opts = state.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.cls)})</option>`).join('');
   openModal(`
     <h3>Reserve / Waitlist Hold</h3>
@@ -4727,16 +5038,14 @@ window.RJC_CLOUD = {
   syncTimer: null,
   updatePill() {
     const pill = document.getElementById('btn-cloud-status');
-    const dot = document.getElementById('sync-dot');
+    const pill = document.getElementById('btn-cloud-status');
     if (!pill) return;
     if (this.mode === 'd1') {
-      pill.textContent = this.authenticated ? '☁ D1 Synced' : (this.needsBootstrap ? '☁ Setup Admin' : '☁ D1 Live');
-      if (dot) dot.style.background = this.authenticated ? '#2D5A4C' : '#B98624';
+      pill.textContent = this.authenticated ? 'Cloud Synced' : (this.needsBootstrap ? 'Setup Admin' : 'Cloud Ready');
     } else if (this.mode === 'offline') {
-      pill.textContent = '● Offline';
-      if (dot) dot.style.background = '#C46543';
+      pill.textContent = 'Offline Mode';
     } else {
-      pill.textContent = '● Local';
+      pill.textContent = 'Local Mode';
     }
   },
   async sha256Hex(str) {
@@ -4793,6 +5102,10 @@ window.RJC_CLOUD = {
         if (Array.isArray(d.members) && d.members.length) state.members = d.members;
         if (Array.isArray(d.loans)) state.loans = d.loans;
         if (Array.isArray(d.holds)) state.holds = d.holds;
+        try {
+          const rr = await fetch('/api/return-requests', { cache: 'no-store' });
+          if (rr.ok) state.returnRequests = (await rr.json()).requests || [];
+        } catch (_) {}
       }
       rebuildBookIndex();
       renderCurrent();
@@ -4858,6 +5171,7 @@ window.addEventListener('online', () => {
   populateRackSelects();
   renderFindCats();
   renderFindResults();
+  document.getElementById('btn-find-scan')?.addEventListener('click', openStudentScannerModal);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
