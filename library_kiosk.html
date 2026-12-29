@@ -1554,10 +1554,14 @@
     z-index: 70;
   }
   body.is-map-view #magic-graphite-canvas,
-  body.is-map-view .sketch-pencil.is-free { display: none !important; }
+  body.is-map-view .sketch-pencil.is-free,
+  body.is-map-view .search-eraser-btn.is-free { display: none !important; }
   body.magic-draw-active { cursor: crosshair !important; }
   body.magic-draw-active * { cursor: crosshair !important; }
   body.magic-draw-active #sketch-pencil { cursor: grab !important; }
+  body.magic-erase-active { cursor: cell !important; }
+  body.magic-erase-active * { cursor: cell !important; }
+  body.magic-erase-active #btn-find-eraser { cursor: grab !important; }
 
   /* Free-roaming physics pencil — completely freed from the search-bar container! */
   .sketch-pencil.is-free {
@@ -1659,23 +1663,56 @@
   #find-q::-webkit-search-cancel-button,
   #find-q::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 
-  /* Clean frameless hand-drawn Eraser icon button (NO circle border/background!) */
+  /* Clean frameless hand-drawn Eraser icon button (always visible, draggable onto the UI!) */
   .search-eraser-btn {
+    position: relative;
     flex: 0 0 auto;
-    width: 0; height: 34px; padding: 0; margin: 0;
-    opacity: 0; pointer-events: none; overflow: hidden;
+    width: 34px; height: 34px; padding: 0; margin: 0;
+    opacity: 0.88; pointer-events: auto; overflow: visible;
     background: transparent; border: none; border-radius: 0; box-shadow: none;
     display: inline-flex; align-items: center; justify-content: center;
-    transform: scale(0.5) rotate(-18deg);
-    transition: width 0.24s var(--spring-bounce), opacity 0.18s ease, transform 0.26s var(--spring-bounce);
-  }
-  .search-eraser-btn.show {
-    width: 34px; opacity: 1; pointer-events: auto;
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
     transform: scale(1) rotate(0deg);
+    transition: opacity 0.18s ease, transform 0.24s var(--spring-bounce), filter 0.18s ease;
   }
-  .search-eraser-btn:hover { transform: scale(1.16) rotate(-10deg); filter: drop-shadow(0 3px 4px rgba(212, 102, 66, 0.28)); }
-  .search-eraser-btn:active { transform: scale(0.88, 1.08) rotate(12deg); }
-  .search-eraser-btn svg { width: 26px; height: 26px; display: block; }
+  .search-eraser-btn.has-text {
+    opacity: 1;
+    filter: drop-shadow(0 2px 3px rgba(212, 102, 66, 0.24));
+  }
+  .search-eraser-btn:focus-visible { outline: 2px dashed rgba(212, 102, 66, 0.7); outline-offset: 2px; border-radius: 8px; }
+  @media (hover: hover) and (pointer: fine) {
+    .search-eraser-btn:not(.is-free):hover { transform: scale(1.16) rotate(-10deg); opacity: 1; filter: drop-shadow(0 3px 4px rgba(212, 102, 66, 0.28)); }
+  }
+  .search-eraser-btn:not(.is-free):active { transform: scale(0.88, 1.08) rotate(12deg); }
+  .search-eraser-btn svg { width: 26px; height: 26px; display: block; pointer-events: none; }
+  .search-eraser-slot { flex: 0 0 34px; width: 34px; height: 34px; pointer-events: none; }
+  /* Free-roaming physics rubber eraser — rubs UI into temporary cream paper & bounces! */
+  .search-eraser-btn.is-free {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    margin: 0 !important;
+    z-index: 73 !important;
+    width: 40px !important;
+    height: 40px !important;
+    opacity: 1 !important;
+    cursor: grab;
+    touch-action: none;
+    transform-origin: 20px 20px !important;
+    transition: none !important;
+    filter: drop-shadow(0 6px 10px rgba(52, 42, 44, 0.24));
+  }
+  .search-eraser-btn.is-free svg { width: 36px; height: 36px; }
+  .search-eraser-btn.is-toy { cursor: grabbing !important; }
+  .search-eraser-btn.is-erase-mode::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid #D46642;
+    box-shadow: 0 0 0 4px rgba(231, 164, 160, 0.36);
+    pointer-events: none;
+  }
 
   .eraser-crumb {
     position: absolute; bottom: -10px; left: 10px;
@@ -2515,7 +2552,7 @@
   }
   @media print {
     #smart-scan { display:none; }
-    .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper, #magic-graphite-canvas, .sketch-pencil { display: none !important; }
+    .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper, #magic-graphite-canvas, .sketch-pencil, .search-eraser-btn.is-free { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
     .view { display: none !important; }
     .view.active { display: block !important; }
@@ -2607,7 +2644,7 @@
                   </div>
                   <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
                 </div>
-                <button type="button" class="search-eraser-btn" id="btn-find-eraser" title="Erase search · खोडा" aria-label="Erase search text">
+                <button type="button" class="search-eraser-btn" id="btn-find-eraser" title="Tap to erase search · Drag or tap empty to rub UI (खोडा)" aria-label="Eraser — clear search or drag to erase screen">
                   <svg viewBox="0 0 28 28" fill="none">
                     <path d="M6 17 L16 7 L23 14 L13 24 Z" fill="#E7A4A0" stroke="#342A2C" stroke-width="1.7" stroke-linejoin="round"/>
                     <path d="M12.5 10.5 L19.5 17.5 L13 24 L6 17 Z" fill="#FFFDF8" stroke="#342A2C" stroke-width="1.5" stroke-linejoin="round"/>
@@ -3488,7 +3525,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r29' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r30' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6713,7 +6750,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r29</span>
+            <span class="mono">Build v20261230r30</span>
           </div>
         </div>
       `;
@@ -7511,7 +7548,10 @@ function setupPencilHeroAnimation() {
   let prevLen = inp.value.length;
   let wipeTimer = null;
   const eraserBtn = document.getElementById('btn-find-eraser');
-  const syncEraserBtn = () => eraserBtn?.classList.toggle('show', inp.value.length > 0);
+  const syncEraserBtn = () => {
+    if (!eraserBtn) return;
+    eraserBtn.classList.toggle('has-text', inp.value.length > 0);
+  };
   syncEraserBtn();
   const playNoise = (mode = 'write') => {
     try {
@@ -7632,7 +7672,7 @@ function setupPencilHeroAnimation() {
   inp.addEventListener('keyup', () => placePencil('idle'));
   inp.addEventListener('click', () => placePencil('idle'));
   inp.addEventListener('scroll', () => placePencil('idle'));
-  eraserBtn?.addEventListener('click', () => {
+  const wipeSearchText = () => {
     if (!inp.value.length) return;
     if (wipeTimer) { clearInterval(wipeTimer); wipeTimer = null; }
     inp.focus();
@@ -7649,15 +7689,26 @@ function setupPencilHeroAnimation() {
       inp.setSelectionRange?.(prevLen, prevLen);
       placePencil('erase');
     }, 34);
+  };
+  // Keyboard accessibility (Enter/Space) triggers search wipe cleanly; pointer taps run inside pointerup
+  eraserBtn?.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    if (inp.value.length > 0) wipeSearchText();
+    else setEraseMode(!eraseMode);
   });
-  // ===== FREE-ROAMING REAL-PHYSICS MAGICAL GRAPHITE PENCIL (TRUE RANDOM ANGLES + VANISHING 1.5" GRAPHITE RIBBON!) =====
+  // ===== FREE-ROAMING REAL-PHYSICS MAGICAL GRAPHITE PENCIL & UI RUBBER ERASER =====
   const NIB_OX = 5.5, NIB_OY = 37.9; // exact graphite tip inside 44x44 scaled SVG (4.5,31 on 36x36 viewBox)
+  const ER_HALF = 20; // center of 40x40 free rubber eraser button
   const magicCanvas = document.getElementById('magic-graphite-canvas');
   const mctx = magicCanvas ? magicCanvas.getContext('2d') : null;
   let mDpr = 1, mW = innerWidth, mH = innerHeight;
   const isFree = () => pencil.classList.contains('is-free');
+  const isEraserFree = () => Boolean(eraserBtn && eraserBtn.classList.contains('is-free'));
   const homeParent = pencil.parentElement;
   const homeNext = pencil.nextSibling;
+  const erHomeParent = eraserBtn ? eraserBtn.parentElement : null;
+  const erHomeNext = eraserBtn ? eraserBtn.nextSibling : null;
+  let erHomeSlot = null;
 
   let toyRaf = 0, toyActive = false, toyDrag = false;
   let restX = 18, restAng = 46; // remembers last natural angle (nose-left OR nose-right!)
@@ -7665,6 +7716,11 @@ function setupPencilHeroAnimation() {
   let tx = restX, ty = 4, tvx = 0, tvy = 0, tang = 46, tvang = 0;
   let lastPX = 0, lastPY = 0, lastPT = 0, movedDist = 0;
   let grabNibDX = 0, grabNibDY = 0;
+
+  let erRaf = 0, erDown = false, erDrag = false, erPenDown = false, eraseMode = false;
+  let erX = 0, erY = 0, erVx = 0, erVy = 0, erAng = 0, erVAng = 0;
+  let erStartX = 0, erStartY = 0, erLastPX = 0, erLastPY = 0, erLastPT = 0, erMoved = 0;
+  let erGrabDX = 0, erGrabDY = 0, erLastRubAt = 0;
   const searchOrbEl = inp.closest('.search-orb') || pencil.parentElement;
 
   const resizeMagicCanvas = () => {
@@ -7679,12 +7735,18 @@ function setupPencilHeroAnimation() {
       fy = Math.max(26, Math.min(mH - 18, fy));
       pencil.style.transform = `translate3d(${(fx - NIB_OX).toFixed(1)}px, ${(fy - NIB_OY).toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
     }
+    if (isEraserFree() && eraserBtn) {
+      erX = Math.max(20, Math.min(mW - 20, erX));
+      erY = Math.max(20, Math.min(mH - 20, erY));
+      eraserBtn.style.transform = `translate3d(${(erX - ER_HALF).toFixed(1)}px, ${(erY - ER_HALF).toFixed(1)}px, 0) rotate(${erAng.toFixed(1)}deg)`;
+    }
   };
   resizeMagicCanvas();
   window.addEventListener('resize', resizeMagicCanvas);
 
-  const strokes = []; // active/fading strokes; each point holds deterministic graphite tooth jitter
-  const gDust = [];   // falling real graphite shavings / dust particles
+  const strokes = [];   // active/fading graphite strokes
+  const eraseDabs = []; // temporary cream-paper UI erase blotches (fades smoothly back to reveal real HTML!)
+  const gDust = [];     // falling graphite shavings & oblong pink/cream rubber eraser crumbs
   let activeStroke = null;
   let magicRaf = 0;
   let lastScrapeAt = 0;
@@ -7771,6 +7833,95 @@ function setupPencilHeroAnimation() {
     ensureMagicLoop();
   };
 
+  const playRubberRub = (speed = 6, pressure = 0.6) => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+      if (prefs.beep === false) return;
+      const now = performance.now();
+      const gap = Math.max(36, 78 - Math.min(34, speed * 2));
+      if (now - erLastRubAt < gap) return;
+      erLastRubAt = now;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!pencilAudioCtx) pencilAudioCtx = new AC();
+      if (pencilAudioCtx.state === 'suspended') pencilAudioCtx.resume().catch(() => {});
+      const ctx = pencilAudioCtx;
+      const dur = 0.055 + Math.random() * 0.025;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 480 + Math.min(380, speed * 22) + Math.random() * 140;
+      filter.Q.value = 1.05;
+      const gain = ctx.createGain();
+      gain.gain.value = Math.min(0.075, 0.02 + Math.min(0.032, speed * 0.002) + pressure * 0.016);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  };
+
+  const spawnRubberCrumbs = (x, y, count = 2) => {
+    if (document.hidden || gDust.length > 110) return;
+    const cols = ['231,164,160', '244,223,216', '214,195,165'];
+    for (let i = 0; i < count; i++) {
+      gDust.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: (Math.random() - 0.5) * 1.9,
+        vy: -0.4 + Math.random() * 1.4,
+        r: 1.6 + Math.random() * 2.1,
+        alpha: 0.72 + Math.random() * 0.25,
+        life: 0,
+        maxLife: 480 + Math.random() * 380,
+        col: cols[(Math.random() * cols.length) | 0],
+        isCrumb: true,
+        rot: Math.random() * Math.PI,
+      });
+    }
+    ensureMagicLoop();
+  };
+
+  const addEraseDab = (x, y, pressure = 0.65, speed = 4) => {
+    if (document.body.classList.contains('is-map-view') || !mctx) return;
+    const now = performance.now();
+    // 1. Actually erase any drawn graphite pencil strokes underneath the rubber!
+    for (let si = 0; si < strokes.length; si++) {
+      const pts = strokes[si].pts;
+      for (let i = 0; i < pts.length; i++) {
+        if (pts[i].born && Math.hypot(pts[i].x - x, pts[i].y - y) < 28) {
+          pts[i].born = 0;
+        }
+      }
+    }
+    // 2. Paint a soft cream-paper mask dab that temporarily hides real HTML UI & smoothly dissolves back!
+    const r = 24 + Math.min(10, pressure * 8) + Math.random() * 5;
+    eraseDabs.push({
+      x, y, r, born: now,
+      jx: (Math.random() - 0.5) * 5,
+      jy: (Math.random() - 0.5) * 4,
+      sp: Math.random(),
+    });
+    if (eraseDabs.length > 450) eraseDabs.shift();
+    if (Math.random() < Math.min(0.75, 0.22 + speed * 0.03)) spawnRubberCrumbs(x, y, 1);
+    playRubberRub(speed, pressure);
+    ensureMagicLoop();
+  };
+
+  const scrubEraseSegment = (x0, y0, x1, y1, pressure = 0.65) => {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const steps = Math.max(1, Math.min(20, Math.ceil(dist / 8)));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      addEraseDab(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, pressure, dist);
+    }
+  };
+
   const ensureMagicLoop = () => {
     if (!magicRaf && mctx && !document.hidden) {
       magicRaf = requestAnimationFrame(renderMagicCanvas);
@@ -7841,6 +7992,7 @@ function setupPencilHeroAnimation() {
       let anyAlive = false;
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i];
+        if (!a.born || !b.born) continue;
         const age = now - b.born;
         const distBehind = s.headDist - b.d;
         // Full-stroke visible while drawing: smoothly dissolves from where you STARTED → forward over time!
@@ -7881,23 +8033,57 @@ function setupPencilHeroAnimation() {
       }
     }
 
-    // 2. Falling graphite dust grains (drifts down gently like real pencil shavings on paper)
+    // 2. Non-destructive cream-paper UI erase blotches (solid 1.8s → fades smoothly back over 2.0s so real UI reappears!)
+    const erHoldMs = 1800, erFadeMs = 2000;
+    for (let i = eraseDabs.length - 1; i >= 0; i--) {
+      const d = eraseDabs[i];
+      const age = now - d.born;
+      if (age >= erHoldMs + erFadeMs) { eraseDabs.splice(i, 1); continue; }
+      const alpha = age <= erHoldMs ? 1 : Math.max(0, 1 - (age - erHoldMs) / erFadeMs);
+      if (alpha <= 0.015) continue;
+      const rr = d.r * (age <= erHoldMs ? 1 : (0.76 + 0.24 * alpha));
+      const cx = d.x + d.jx, cy = d.y + d.jy;
+      const grad = mctx.createRadialGradient(cx, cy, rr * 0.25, cx, cy, rr);
+      grad.addColorStop(0, `rgba(247, 241, 227, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.62, `rgba(247, 241, 227, ${(alpha * 0.96).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(247, 241, 227, 0)`);
+      mctx.fillStyle = grad;
+      mctx.beginPath();
+      mctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      mctx.fill();
+      if (alpha > 0.22 && d.sp > 0.42) {
+        mctx.fillStyle = `rgba(214, 195, 165, ${(alpha * 0.26).toFixed(3)})`;
+        mctx.fillRect(cx + d.jx * 1.6, cy - d.jy * 1.8, 2.2, 1.8);
+      }
+    }
+
+    // 3. Falling graphite dust grains & pink/cream rubber eraser crumbs
     for (let i = gDust.length - 1; i >= 0; i--) {
       const p = gDust[i];
       p.life += 16.6;
       if (p.life >= p.maxLife) { gDust.splice(i, 1); continue; }
-      p.vy += 0.085;
+      p.vy += p.isCrumb ? 0.14 : 0.085;
       p.vx *= 0.985;
       p.x += p.vx;
       p.y += p.vy;
       const a = p.alpha * (1 - p.life / p.maxLife);
       mctx.fillStyle = `rgba(${p.col}, ${a.toFixed(3)})`;
-      mctx.beginPath();
-      mctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      mctx.fill();
+      if (p.isCrumb) {
+        mctx.save();
+        mctx.translate(p.x, p.y);
+        mctx.rotate((p.rot || 0) + p.life * 0.008);
+        mctx.beginPath();
+        mctx.ellipse(0, 0, p.r * 1.4, p.r * 0.65, 0, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.restore();
+      } else {
+        mctx.beginPath();
+        mctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        mctx.fill();
+      }
     }
 
-    if ((strokes.length || gDust.length) && !document.hidden) {
+    if ((strokes.length || eraseDabs.length || gDust.length) && !document.hidden) {
       magicRaf = requestAnimationFrame(renderMagicCanvas);
     }
   };
@@ -7931,9 +8117,156 @@ function setupPencilHeroAnimation() {
 
   const setDrawMode = (on) => {
     drawMode = Boolean(on);
+    if (drawMode && eraseMode) setEraseMode(false);
     document.body.classList.toggle('magic-draw-active', drawMode);
     pencil.classList.toggle('is-draw-mode', drawMode);
   };
+
+  // ===== FREE-ROAMING RUBBER ERASER PHYSICS & MAGIC UI ERASE MODE =====
+  const applyEraserTransform = () => {
+    if (!eraserBtn) return;
+    eraserBtn.style.transform = `translate3d(${(erX - ER_HALF).toFixed(1)}px, ${(erY - ER_HALF).toFixed(1)}px, 0) rotate(${erAng.toFixed(1)}deg)`;
+  };
+
+  const stopEraserPhysics = () => {
+    if (erRaf) { cancelAnimationFrame(erRaf); erRaf = 0; }
+    erDrag = false;
+    eraserBtn?.classList.remove('is-toy');
+  };
+
+  const enterEraserFreeMode = () => {
+    if (!eraserBtn || isEraserFree()) return;
+    const r = eraserBtn.getBoundingClientRect();
+    erX = r.left + r.width / 2;
+    erY = r.top + r.height / 2;
+    erAng = 0;
+    if (erHomeParent && !erHomeSlot) {
+      erHomeSlot = document.createElement('span');
+      erHomeSlot.className = 'search-eraser-slot';
+      erHomeSlot.setAttribute('aria-hidden', 'true');
+      erHomeParent.insertBefore(erHomeSlot, eraserBtn);
+    }
+    document.body.appendChild(eraserBtn);
+    eraserBtn.classList.add('is-free');
+    applyEraserTransform();
+  };
+
+  const dockEraserHome = () => {
+    if (!eraserBtn) return;
+    stopEraserPhysics();
+    setEraseMode(false);
+    if (isEraserFree()) {
+      eraserBtn.classList.remove('is-free', 'is-toy');
+      eraserBtn.style.transform = '';
+      if (erHomeSlot && erHomeSlot.parentElement) {
+        erHomeSlot.parentElement.insertBefore(eraserBtn, erHomeSlot);
+        erHomeSlot.remove();
+        erHomeSlot = null;
+      } else if (erHomeParent) {
+        if (erHomeNext && erHomeNext.parentElement === erHomeParent) erHomeParent.insertBefore(eraserBtn, erHomeNext);
+        else erHomeParent.appendChild(eraserBtn);
+      }
+    }
+    erVx = 0; erVy = 0; erAng = 0; erVAng = 0;
+  };
+
+  const setEraseMode = (on) => {
+    eraseMode = Boolean(on);
+    if (eraseMode && drawMode) setDrawMode(false);
+    if (eraseMode && eraserBtn && !isEraserFree()) enterEraserFreeMode();
+    document.body.classList.toggle('magic-erase-active', eraseMode);
+    eraserBtn?.classList.toggle('is-erase-mode', eraseMode);
+  };
+
+  // Chunky vinyl eraser lands naturally on whichever of its 4 flat faces physics ends on!
+  const nearestEraserRestAngle = (deg) => {
+    const n = ((deg % 360) + 360) % 360;
+    const faces = [45, 135, 225, 315];
+    let best = 45, bestD = 999;
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      const d = Math.min(Math.abs(n - f), 360 - Math.abs(n - f));
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    return best;
+  };
+
+  const freeEraserStep = () => {
+    if (erDrag || document.hidden || !isEraserFree()) { erRaf = 0; return; }
+    const minX = 20, maxX = Math.max(40, mW - 20);
+    const minY = 20, floorY = Math.max(80, mH - 20);
+
+    erVy += 0.78;   // slightly heavier vinyl feel
+    erVx *= 0.99;
+    erVy *= 0.994;
+    erVAng *= 0.97;
+    erX += erVx; erY += erVy; erAng += erVAng;
+
+    if (erX < minX) {
+      erX = minX; erVx = Math.abs(erVx) * 0.68; erVAng += erVy * 0.55;
+      playBounceTap(Math.abs(erVx) / 14); spawnRubberCrumbs(erX, erY, 2);
+    }
+    if (erX > maxX) {
+      erX = maxX; erVx = -Math.abs(erVx) * 0.68; erVAng -= erVy * 0.55;
+      playBounceTap(Math.abs(erVx) / 14); spawnRubberCrumbs(erX, erY, 2);
+    }
+    if (erY < minY) {
+      erY = minY; erVy = Math.abs(erVy) * 0.58;
+      playBounceTap(Math.abs(erVy) / 14);
+    }
+    if (erY >= floorY) {
+      erY = floorY;
+      const impact = Math.abs(erVy);
+      if (impact > 1.9) {
+        erVy = -impact * 0.6;
+        erVx *= 0.85;
+        erVAng = erVx * 1.6 + (Math.random() - 0.5) * 6;
+        playBounceTap(impact / 16);
+        spawnRubberCrumbs(erX, erY, 2);
+      } else {
+        erVy = 0; erVx *= 0.78; erVAng *= 0.62;
+        const target = nearestEraserRestAngle(erAng);
+        const diff = ((target - erAng + 540) % 360) - 180;
+        erAng += diff * 0.24;
+      }
+    }
+    applyEraserTransform();
+    const targetEnd = nearestEraserRestAngle(erAng);
+    const remAng = Math.abs(((targetEnd - erAng + 540) % 360) - 180);
+    if (Math.abs(erVx) > 0.16 || Math.abs(erVy) > 0.18 || erY < floorY - 0.6 || Math.abs(erVAng) > 0.4 || remAng > 1.5) {
+      erRaf = requestAnimationFrame(freeEraserStep);
+    } else {
+      erAng = targetEnd;
+      erVx = 0; erVy = 0; erVAng = 0;
+      erRaf = 0;
+      eraserBtn?.classList.remove('is-toy');
+      applyEraserTransform();
+    }
+  };
+
+  eraserBtn?.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    stopEraserPhysics();
+    erDown = true; erMoved = 0;
+    erStartX = e.clientX; erStartY = e.clientY;
+    erLastPX = e.clientX; erLastPY = e.clientY; erLastPT = performance.now();
+    const r = eraserBtn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    erGrabDX = e.clientX - cx; erGrabDY = e.clientY - cy;
+    erVx = 0; erVy = 0; erVAng = 0;
+    try { eraserBtn.setPointerCapture?.(e.pointerId); } catch (_) {}
+    if (isEraserFree()) {
+      erDrag = true;
+      erX = cx; erY = cy;
+      eraserBtn.classList.add('is-toy');
+    }
+  });
+  eraserBtn?.addEventListener('dblclick', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    dockEraserHome();
+    toast('Eraser docked back in the search bar.', 'info');
+  });
 
   const stopToyPhysics = (resetAngle = false) => {
     if (toyRaf) { cancelAnimationFrame(toyRaf); toyRaf = 0; }
@@ -8024,12 +8357,25 @@ function setupPencilHeroAnimation() {
     applyFreeTransform();
   });
 
-  // Apple Pencil / Stylus OR Free-Draw mode draws graphite anywhere on the page!
+  // Apple Pencil / Stylus, Free-Draw mode, OR Magic UI Erase Mode anywhere on the page!
   let penDrawing = false;
   document.addEventListener('pointerdown', e => {
     if (e.target === pencil || pencil.contains(e.target)) return;
-    if (e.target.closest?.('input, textarea, select, button, .modal, .topbar') && !drawMode) return;
+    if (eraserBtn && (e.target === eraserBtn || eraserBtn.contains(e.target))) return;
+    if (e.target.closest?.('input, textarea, select, button, .modal, .topbar') && !drawMode && !eraseMode) return;
     if (document.body.classList.contains('is-map-view')) return;
+    if (eraseMode) {
+      if (e.target.closest?.('.modal, .backdrop')) return;
+      e.preventDefault();
+      enterEraserFreeMode();
+      stopEraserPhysics();
+      erPenDown = true;
+      erX = e.clientX; erY = e.clientY; erAng = -14;
+      eraserBtn?.classList.add('is-toy');
+      addEraseDab(erX, erY, e.pressure || 0.7, 6);
+      applyEraserTransform();
+      return;
+    }
     if (drawMode || e.pointerType === 'pen') {
       if (drawMode) e.preventDefault();
       enterFreeMode();
@@ -8043,6 +8389,40 @@ function setupPencilHeroAnimation() {
   });
 
   window.addEventListener('pointermove', e => {
+    if (erPenDown) {
+      const nx = Math.max(12, Math.min(mW - 12, e.clientX));
+      const ny = Math.max(12, Math.min(mH - 12, e.clientY));
+      const dx = nx - erX;
+      scrubEraseSegment(erX, erY, nx, ny, e.pressure || 0.7);
+      erX = nx; erY = ny;
+      erAng = Math.max(-32, Math.min(32, dx * 0.9));
+      applyEraserTransform();
+      return;
+    }
+    if (erDown) {
+      const moved = Math.hypot(e.clientX - erStartX, e.clientY - erStartY);
+      erMoved += Math.hypot(e.clientX - erLastPX, e.clientY - erLastPY);
+      if (!isEraserFree() && moved > 6) {
+        enterEraserFreeMode();
+        erDrag = true;
+        eraserBtn?.classList.add('is-toy');
+        scrubEraseSegment(erStartX, erStartY, e.clientX - erGrabDX, e.clientY - erGrabDY, e.pressure || 0.7);
+      }
+      if (erDrag) {
+        const now = performance.now(), dt = Math.max(8, now - erLastPT);
+        const nx = Math.max(12, Math.min(mW - 12, e.clientX - erGrabDX));
+        const ny = Math.max(12, Math.min(mH - 12, e.clientY - erGrabDY));
+        erVx = Math.max(-28, Math.min(28, ((e.clientX - erLastPX) / dt) * 16));
+        erVy = Math.max(-28, Math.min(28, ((e.clientY - erLastPY) / dt) * 16));
+        erVAng = erVx * 1.15;
+        scrubEraseSegment(erX, erY, nx, ny, e.pressure || 0.7);
+        erX = nx; erY = ny;
+        erAng = Math.max(-55, Math.min(55, erVx * 1.8));
+        applyEraserTransform();
+      }
+      erLastPX = e.clientX; erLastPY = e.clientY; erLastPT = performance.now();
+      return;
+    }
     if (penDrawing) {
       const dx = e.clientX - fx, dy = e.clientY - fy;
       fx = e.clientX; fy = e.clientY;
@@ -8067,6 +8447,40 @@ function setupPencilHeroAnimation() {
   });
 
   const finishPointer = () => {
+    if (erPenDown) {
+      erPenDown = false;
+      eraserBtn?.classList.remove('is-toy');
+      erAng = nearestEraserRestAngle(erAng + (Math.random() < 0.5 ? 18 : 110));
+      applyEraserTransform();
+      return;
+    }
+    if (erDown) {
+      erDown = false;
+      erDrag = false;
+      if (erMoved < 7) {
+        if (eraseMode) {
+          setEraseMode(false);
+          erVx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
+          erVy = -11;
+          erVAng = erVx * 3.8;
+          playBounceTap(0.7);
+          toast('Magic Eraser off — dropped!', 'info');
+          erRaf = requestAnimationFrame(freeEraserStep);
+        } else if (inp.value.length > 0) {
+          eraserBtn?.classList.remove('is-toy');
+          wipeSearchText();
+        } else {
+          setEraseMode(true);
+          eraserBtn?.classList.remove('is-toy');
+          toast('Magic Eraser ON — scrub anything on screen! UI fades right back. Tap eraser, dbl-click to dock, or Esc.', 'info');
+        }
+        return;
+      }
+      // Natural toss across the screen after scrubbing!
+      erVAng += (Math.random() - 0.5) * 9;
+      erRaf = requestAnimationFrame(freeEraserStep);
+      return;
+    }
     if (penDrawing) {
       penDrawing = false;
       endStroke();
@@ -8100,17 +8514,33 @@ function setupPencilHeroAnimation() {
   window.addEventListener('pointerup', finishPointer);
   window.addEventListener('pointercancel', finishPointer);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && drawMode) {
-      setDrawMode(false);
-      tvx = (Math.random() < 0.5 ? -1 : 1) * 3;
-      tvy = -4;
-      tvang = tvx * 2.5;
-      toyRaf = requestAnimationFrame(freeToyStep);
+    if (e.key === 'Escape' && (drawMode || eraseMode)) {
+      if (drawMode) {
+        setDrawMode(false);
+        tvx = (Math.random() < 0.5 ? -1 : 1) * 3;
+        tvy = -4;
+        tvang = tvx * 2.5;
+        toyRaf = requestAnimationFrame(freeToyStep);
+      }
+      if (eraseMode) {
+        setEraseMode(false);
+        erVx = (Math.random() < 0.5 ? -1 : 1) * 3.5;
+        erVy = -5;
+        erVAng = erVx * 3;
+        erRaf = requestAnimationFrame(freeEraserStep);
+      }
     }
   });
 
   // Focusing or typing inside #find-q gracefully calls the pencil back home onto the exact caret!
-  inp.addEventListener('focus', () => { dockPencilHome(); placePencil('idle'); });
+  inp.addEventListener('focus', () => {
+    if (eraseMode) {
+      setEraseMode(false);
+      erVx = 2.5; erVy = -4; erVAng = 6;
+      erRaf = requestAnimationFrame(freeEraserStep);
+    }
+    dockPencilHome(); placePencil('idle');
+  });
   inp.addEventListener('blur', () => {
     clearTimeout(writeTimer);
     pencil.classList.remove('writing', 'erasing', 'is-ready');
