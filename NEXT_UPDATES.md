@@ -129,6 +129,7 @@ Use the numbered checklist above as the scope. This is a plan awaiting approval.
 | 18 | Test one rack, one shelf and one loan before mass printing. Check sign routing before treating a scan as a book. | One selected rack produces one rack sign, five rows and no unrelated signs. Only a return task can return a book. |
 | 19 | Run vision in observation mode first. Compare detections with staff checks. Keep manual review for uncertain evidence. | Staff see a short exception list with a reason and next action. A scan alone cannot clear a loan. |
 | 20 | Share one filtered result set across counts, cards and sorting. Restore searches after opening a book. Share only a stable public book link. | Students can narrow results, inspect a copy, read notes and share it without losing their place. |
+| 21 | Update the Desk controls, `lookupDeskQuery`, `renderDeskHydrated` and `renderDeskList`. Replace the camera redirect with an inline scanner. Require an explicit copy choice for duplicate numbers or ambiguous title matches. Clear stale selections on a failed lookup. | Staff stay on the Desk. Choosing a copy shows its title, author, unique copy ID and shelf before a transaction can proceed. |
 
 ### Visual examples
 
@@ -189,14 +190,31 @@ Use a real QR in the print preview. Keep its clear margin empty. Size labels to 
 - **Student** — Search in English and Marathi, combine filters, reach zero results, clear filters, open a card, find the shelf in 3D and return to the same results. Open a shared link in a signed-out browser.
 - **Camera** — Confirm no permission request on page load. Open, deny, retry, scan, close and verify capture stops. Try an unknown code, a duplicate, another student's book and an interrupted return.
 - **Librarian** — Sign in, issue a test copy, receive a request, verify the book and confirm the updated count on a second device. Check damaged and already returned copies. Sign out and verify staff data disappears.
+- **Library Desk** — Test all four actions with camera, USB and typed input. Try duplicate book numbers, a failed scan after a successful one, an already returned copy and 100+ loans. Verify lookup changes no records, the wrong copy cannot be selected silently and staff stay on the Desk.
 - **Physical setup** — Select one rack, preview labels, print a test sheet, scan with a phone, verify all five shelf positions and move one test book back and forth. Check that printing leaves the catalog unchanged.
 - **Layout and wording** — Check narrow Android, iPad portrait and landscape, and desktop at normal and enlarged text sizes. Try keyboard, touch, pointer and reduced motion. Verify the Marathi and English instructions describe the same action. Record which checks used emulation and which used real hardware.
 
 ## Pending Checklist (Add New Items Anytime)
-- [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
-  - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
-  - Replace the oversized, inconsistent rounded cards/pills with a clean, balanced, uniform layout (no mismatched small/big pills or cluttered nested boxes).
-  - Fix **Active Loans & Holds** for **100+ loans**: replace endless vertical scrolling with a compact fixed-height or **paged + searchable/filterable table** (`‹ Prev · Page X of Y · Next ›`).
+- [ ] **21. Library Desk · ग्रंथालय कक्ष — simplify daily circulation.** A first-time librarian should be able to issue a book, accept a return or check a student's loans without leaving the Desk.
+  - [ ] Replace the competing statistics cards with four equally sized actions. Use one row on desktop, a two-by-two grid on smaller screens and a single column when text needs more space. Keep Add Member and Export Register accessible as secondary actions.
+  - [ ] **Issue Book** — identify the student, scan or select the exact copy, check availability and borrowing limits, then show the due date before confirmation.
+  - [ ] **Return Book** — show the active loan, confirm the physical copy and condition, then display the shelf destination or repair instructions. Keep pending student requests separate until verified.
+  - [ ] **Find Student** — search by name or student ID. Show current loans, due dates, borrowing history and whether all books have been returned. Replace “No-Dues” with “All books returned” or a count of outstanding books.
+  - [ ] **Scan Book** — open the camera inline, with USB scanning and manual number entry as alternatives. Show one short bilingual instruction for the current task. Lookup alone must never issue or return a book.
+  - [ ] Replace “Holds” with “Reservations”. Put counts beside each list name. Keep search and pagination visible for 100+ loans. Preserve list position after opening a record. Use stacked rows on phones and keep the header steady when counts change.
+
+```text
+Library Desk · ग्रंथालय कक्ष                     Add Member   Export Register
+[ Issue Book ]  [ Return Book ]  [ Find Student ]  [ Scan Book ]
+[ Scan or type a book number                        ] [ Look up ]
+[ Selected copy, current status and next step                    ]
+
+Issued Books | Pending Returns | Overdue Books | Reservations
+[ Search this list by student, title or book number               ]
+Book                  Student             Due date       Action
+Previous                     Page 1 of 5                    Next
+```
+
 - [ ] **Shelf Studio Redesign (Librarian Mode) — Simple Purpose & Visual Workflow:**
   - Explain clearly (in crisp visual cues/icons/tags, *not* essays) what Shelf Studio is for: arranging books onto physical racks/rows (`S01..S05`) and syncing directly to the 3D Map.
   - Simplify the toolbar & controls so any librarian can understand drag-and-drop and Auto-Arrange at a glance.
