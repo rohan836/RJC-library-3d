@@ -3434,7 +3434,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r23' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r24' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3959,8 +3959,11 @@ function getFilteredFindBooks() {
   else if (sort === 'rack') arr.sort((a, b) => a.r - b.r || a.rw - b.rw || a.ps - b.ps);
   else if (sort === 'no') arr.sort((a, b) => enCollator.compare(a.no || '', b.no || ''));
   else if (sort === 'no_desc') arr.sort((a, b) => enCollator.compare(b.no || '', a.no || ''));
-  else if (sort === 'pr_desc') arr.sort((a, b) => (Number(b.pr) || 0) - (Number(a.pr) || 0));
-  else if (sort === 'pr_asc') arr.sort((a, b) => (Number(a.pr) || 999999) - (Number(b.pr) || 999999));
+  else if (sort === 'pr_desc') arr.sort((a, b) => (parseFloat(b.pr) || 0) - (parseFloat(a.pr) || 0));
+  else if (sort === 'pr_asc') arr.sort((a, b) => {
+    const pa = parseFloat(a.pr), pb = parseFloat(b.pr);
+    return (pa > 0 ? pa : 999999) - (pb > 0 ? pb : 999999);
+  });
   else if (q) {
     arr.sort((a, b) => {
       const sa = (a.no.toLowerCase() === q ? 6 : 0) + (a.t.toLowerCase().startsWith(q) || (a._rom && a._rom.startsWith(q)) ? 3 : 0);
@@ -4129,7 +4132,8 @@ function renderAlphaRail() {
 
 function renderFindResults() {
   const q = document.getElementById('find-q').value.trim();
-  const isDefaultShelfMode = !q && findCat === 'all' && !findPdfCat && findLetter === 'all' && findLang === 'all' && findStatusFilter === 'all' && !findAvailOnly;
+  const curSort = document.getElementById('find-sort')?.value || 'rel';
+  const isDefaultShelfMode = !q && findCat === 'all' && !findPdfCat && findLetter === 'all' && findLang === 'all' && findStatusFilter === 'all' && !findAvailOnly && curSort === 'rel';
   const titleCounts = {}, availCounts = {};
   for (const b of books) {
     titleCounts[b.t] = (titleCounts[b.t] || 0) + 1;
@@ -4140,6 +4144,15 @@ function renderFindResults() {
     clearAllBtn.style.visibility = isDefaultShelfMode ? 'hidden' : 'visible';
     clearAllBtn.onclick = () => {
       document.getElementById('find-q').value = '';
+      const sortEl = document.getElementById('find-sort');
+      if (sortEl) sortEl.value = 'rel';
+      const sortLbl = document.getElementById('sort-label');
+      if (sortLbl) sortLbl.textContent = 'Sort: Relevance';
+      document.querySelectorAll('#sort-menu .sort-opt').forEach(x => {
+        const act = x.dataset.sort === 'rel';
+        x.classList.toggle('active', act);
+        if (x.lastElementChild) x.lastElementChild.textContent = act ? '✓' : '';
+      });
       findCat = 'all'; findPdfCat = ''; findLetter = 'all'; findLang = 'all'; findStatusFilter = 'all'; findAvailOnly = false; findPage = 1;
       document.querySelectorAll('#find-status-pills .sf-pill').forEach(x => x.classList.toggle('active', x.dataset.stf === 'all'));
       document.querySelectorAll('#find-lang-pills .chip').forEach(x => { const act = x.dataset.lang === 'all'; x.classList.toggle('active', act); x.style.background = act ? '' : 'transparent'; });
