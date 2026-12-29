@@ -238,29 +238,51 @@
     box-shadow: 0 10px 28px rgba(42, 30, 18, 0.11), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
   }
   .dock-btn.locked { display: none; }
-  /* Librarian mode: all 6 tabs + admin controls fit cleanly on ONE row with ZERO overlap! */
+  /* Librarian mode: ALL 3 topbar groups share identical 46px Liquid Glass capsule geometry! */
   body.role-librarian .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 0 12px;
+    gap: 10px;
+    padding: 0 14px;
   }
-  body.role-librarian .brand { padding: 4px 10px 4px 6px; gap: 7px; flex-shrink: 1; min-width: 0; }
+  body.role-librarian .brand {
+    height: 46px; padding: 0 13px 0 7px; gap: 7px; flex-shrink: 1; min-width: 0;
+  }
   body.role-librarian .brand-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
   body.role-librarian .brand-sub { font-size: 10px; white-space: nowrap; }
-  body.role-librarian .topbar .dock { flex-shrink: 0; gap: 2px; padding: 3px; }
-  body.role-librarian .dock-btn { padding: 6px 10px; font-size: 11.5px; gap: 4px; }
-  body.role-librarian .top-actions { gap: 4px; flex-shrink: 0; }
-  body.role-librarian .icon-btn { padding: 6px 9px; font-size: 11px; gap: 4px; }
-  body.role-librarian #btn-backup { display: none; } /* Lives cleanly inside ⚙ Settings -> Data & Audit */
+  body.role-librarian .topbar .dock { height: 46px; flex-shrink: 0; gap: 2px; padding: 4px; }
+  body.role-librarian .dock-btn { height: 38px; padding: 0 11px; font-size: 11.8px; gap: 4px; }
+  body.role-librarian .top-actions {
+    height: 46px; padding: 4px; gap: 2px; flex-shrink: 0;
+    display: inline-flex; align-items: center;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 253, 249, 0.56);
+    backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    box-shadow: 0 10px 28px rgba(42, 30, 18, 0.11), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(42, 30, 18, 0.05);
+  }
+  body.role-librarian .top-actions .icon-btn {
+    height: 38px; padding: 0 11px; font-size: 11.5px; font-weight: 700; gap: 4px;
+    border-radius: var(--radius-pill);
+    background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+    color: var(--ink-2);
+  }
+  body.role-librarian .top-actions .icon-btn:hover { background: rgba(43, 91, 83, 0.09); color: var(--sage); transform: none; box-shadow: none; }
+  body.role-librarian .top-actions #mode-student {
+    background: rgba(222, 110, 63, 0.12); color: #A64720;
+  }
+  body.role-librarian .top-actions #mode-student:hover {
+    background: var(--terra); color: #FFFDF8;
+  }
+  body.role-librarian #btn-backup { display: none; }
   body.role-librarian #btn-zen-ui { display: none; }
   body.role-librarian.is-map-view #btn-zen-ui { display: inline-flex; visibility: visible; pointer-events: auto; }
   @media (max-width: 1320px) {
     body.role-librarian .brand-sub { display: none; }
-    body.role-librarian .brand-name { max-width: 130px; }
-    body.role-librarian .dock-btn { padding: 5px 8px; font-size: 11px; }
-    body.role-librarian .icon-btn { padding: 5px 8px; font-size: 10.5px; }
+    body.role-librarian .brand-name { max-width: 128px; }
+    body.role-librarian .dock-btn { padding: 0 9px; font-size: 11px; }
+    body.role-librarian .top-actions .icon-btn { padding: 0 8px; font-size: 11px; }
   }
   @media (max-width: 1020px) {
     body.role-librarian .brand > div:last-child { display: none; }
@@ -1341,6 +1363,93 @@
     .step-desc { font-size: 11.5px; }
   }
 
+
+  /* ===== POLISH V2: COMPACT SPLIT HERO, BIG SEARCH BAR, RICHER TOPICS & FOOTER BAND ===== */
+  .hero { max-width: 1320px; margin: 0 auto; padding: 10px 6px 6px; text-align: left; }
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: 24px;
+    padding: 6px 6px 2px;
+  }
+  .hero-left { min-width: 0; }
+  .hero-left h1 {
+    font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.032em;
+    font-size: clamp(30px, 4vw, 48px); line-height: 1.04; color: var(--ink); margin: 0;
+  }
+  .hero-left p {
+    font-size: 14.5px; color: var(--ink-2); margin: 8px 0 0; max-width: 580px; line-height: 1.45;
+  }
+  .hero-left .search-wrap { margin: 4px 0 0; max-width: 100%; }
+  .hero-left .readers-stage { width: min(440px, 90%); margin: 4px auto -4px; }
+  .hero-left .search-orb {
+    height: 64px; padding: 6px 14px 6px 22px; gap: 12px;
+    border-radius: 999px;
+    border: 2px solid rgba(42, 33, 26, 0.80);
+    box-shadow: 0 6px 0 rgba(42, 33, 26, 0.08), 0 18px 34px rgba(42, 30, 18, 0.12);
+  }
+  .hero-left .search-orb input { font-size: 17.5px; font-weight: 500; padding: 12px 0; }
+  .hero-left .doodle-left { left: -26px; bottom: 20px; width: 26px; }
+  .hero-left .doodle-right { right: -24px; bottom: 26px; width: 28px; }
+
+  .hero-right { position: relative; min-width: 0; }
+  .hero-shelf-stage {
+    max-width: 100%; margin: 0 auto; padding: 26px 8px 18px;
+  }
+  .hero-shelf-img {
+    border-radius: 16px;
+    filter: brightness(1.05) contrast(1.04);
+  }
+  /* Richer floating topic cloud orbiting the sunlit wooden bookshelf */
+  .shelf-sticker { font-size: 11px; padding: 5px 11px; box-shadow: 0 6px 18px rgba(42, 30, 18, 0.13), inset 0 0 0 1px rgba(42, 33, 26, 0.09); }
+  .stk-a { left: 4%; top: 2px; transform: rotate(-2.5deg); }
+  .stk-b { left: 38%; top: 0px; transform: rotate(1.8deg); }
+  .stk-c { right: 3%; top: 4px; transform: rotate(-1.5deg); }
+  .stk-d { left: 1%; top: 38%; transform: rotate(-3deg); }
+  .stk-e { right: 1%; top: 41%; transform: rotate(2.2deg); }
+  .stk-f { left: 12%; bottom: 2px; transform: rotate(1.5deg); }
+  .stk-g { left: 46%; bottom: 0px; transform: rotate(-2deg); }
+  .stk-h { right: 6%; bottom: 3px; transform: rotate(2.5deg); }
+
+  /* Tighter category chip strip sitting RIGHT above the books (above the fold!) */
+  .hero .chip-row { margin: 10px auto 0; max-width: 100%; justify-content: flex-start; padding: 0 2px; gap: 6px 7px; }
+  .hero .chip { padding: 6px 12px; font-size: 12px; }
+  .results-bar { margin: 14px 0 8px; }
+
+  /* Connected editorial bottom footer band (01 Search · 02 Locate in 3D · 03 QR Desk Pass) */
+  .find-footer-band {
+    margin: 28px 0 8px;
+    padding: 0;
+  }
+  .find-footer-band .ed-wave-wrap { max-width: 100%; margin: 0 0 -4px; }
+  .find-footer-band .steps-strip { max-width: 100%; margin: 0; padding: 14px 0 6px; gap: 14px; }
+
+  /* Cohesive editorial serif headings across ALL secondary views */
+  .panel h3, .modal h3 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.02em; }
+  .kpi-val { font-family: var(--font-serif); }
+  .kpi-card { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 33, 26, 0.05); }
+  .panel { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 33, 26, 0.05); }
+
+  @media (max-width: 1023px) {
+    .hero-split { grid-template-columns: 1fr; gap: 12px; text-align: center; }
+    .hero-left p { margin-left: auto; margin-right: auto; }
+    .hero-left .search-orb { height: 58px; }
+    .hero-shelf-stage { max-width: 560px; padding: 24px 4px 20px; }
+    .hero .chip-row { justify-content: center; }
+  }
+  @media (max-width: 767px) {
+    .hero { padding: 6px 2px 2px; }
+    .hero-left h1 { font-size: clamp(26px, 7.2vw, 32px); }
+    .hero-left .search-orb { height: 56px; padding: 4px 12px 4px 16px; }
+    .hero-left .search-orb input { font-size: 16px !important; }
+    .hero-shelf-stage { padding: 20px 2px 18px; }
+    .shelf-sticker { font-size: 9.5px; padding: 3.5px 8px; }
+    .stk-d, .stk-g { display: none; } /* Keep compact mobile shelf airy & uncluttered */
+    .hero .chip-row { justify-content: flex-start; flex-wrap: nowrap; }
+    .find-footer-band { margin-top: 18px; }
+  }
+
   @media print {
     .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
@@ -1390,72 +1499,44 @@
     <!-- ==================== 1. STUDENT FIND KIOSK ==================== -->
     <section class="view active" id="view-find">
       <div class="hero">
-        <div class="hero-watermark" aria-hidden="true">Library</div>
-        <div class="palette-dots" aria-hidden="true">
-          <span style="background:#2A211A;"></span>
-          <span style="background:#DE6E3F;"></span>
-          <span style="background:#E7B23B;"></span>
-          <span style="background:#2B5B53;"></span>
-          <span style="background:#4A6B82;"></span>
-        </div>
-        <div class="hero-kicker">Issue No. 01 · Racks 1–32 · 7,031 Books · EN + मराठी</div>
-        <h1>Find any book <em>in seconds.</em></h1>
-        <p>पुस्तक, लेखक किंवा Book No शोधा — exact 5-row shelf, live status &amp; 3D view.</p>
+        <div class="hero-split">
+          <div class="hero-left">
+            <h1>Find any book <em>in seconds.</em></h1>
+            <p>पुस्तक, लेखक किंवा Book No शोधा — exact 5-row shelf, live status &amp; 3D view.</p>
 
-        <!-- Image-4 inspired: 3 Friendly Illustrated Students Leaning Over the Search Bar -->
-        <div class="search-wrap" id="search-wrap">
-          <div class="readers-stage" aria-hidden="true">
-            <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
+            <div class="search-wrap" id="search-wrap">
+              <div class="readers-stage" aria-hidden="true">
+                <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
+              </div>
+              <svg class="doodle-star doodle-left" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M20 4 L23 16 L35 19 L23 22 L20 34 L17 22 L5 19 L17 16 Z" fill="#F1BE42"/>
+              </svg>
+              <svg class="doodle-star doodle-right" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M8 10 L14 4 M20 14 L29 6 M24 24 L35 20" stroke="#DE6E3F" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <div class="search-orb">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
+                <span class="search-hint">Press /</span>
+              </div>
+              <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
+            </div>
           </div>
 
-          <svg class="doodle-star doodle-left" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <path d="M20 4 L23 16 L35 19 L23 22 L20 34 L17 22 L5 19 L17 16 Z" fill="#F1BE42"/>
-            <path d="M36 33 Q22 39 10 34" stroke="#2A211A" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
-          </svg>
-          <svg class="doodle-star doodle-right" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <path d="M8 10 L14 4 M20 14 L29 6 M24 24 L35 20" stroke="#DE6E3F" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="12" cy="30" r="3" fill="#2B5B53"/>
-          </svg>
-
-          <div class="search-orb">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
-            <span class="search-hint">Press /</span>
-            <span class="search-anon-tag">📚 Live</span>
-          </div>
-          <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
-        </div>
-
-        <!-- Image-1 inspired: Illustrated 2-Tier Sunlit Wooden Bookshelf with Floating Interactive Stickers -->
-        <div class="hero-shelf-stage" aria-label="Illustrated school library bookshelf">
-          <button type="button" class="shelf-sticker stk-1" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य · 1,779</button>
-          <button type="button" class="shelf-sticker stk-2" id="stk-open-3d"><span class="st-dot" style="background:#DE6E3F;"></span>◈ Open 3D Map</button>
-          <button type="button" class="shelf-sticker stk-3" data-quick-cat="science"><span class="st-dot" style="background:#4A6B82;"></span>Science &amp; MHT-CET</button>
-          <button type="button" class="shelf-sticker stk-4" data-quick-cat="stories"><span class="st-dot" style="background:#E7B23B;"></span>Stories · 2,468</button>
-          <img src="./hero_shelf.jpg" alt="Sunlit two-tier wooden bookshelf with colorful hardcover books" class="hero-shelf-img" width="1120" height="516" decoding="sync" fetchpriority="high" />
-        </div>
-
-        <!-- Golden Ribbon Wave + 3 Color-Blocked Step Cards (Tom & Jerry + baba inspired) -->
-        <div class="ed-wave-wrap" aria-hidden="true">
-          <svg viewBox="0 0 1200 32" preserveAspectRatio="none">
-            <path d="M0 22 Q 260 2, 540 18 T 1200 12" stroke="#F1BE42" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.82"/>
-          </svg>
-        </div>
-        <div class="steps-strip">
-          <div class="step-card s1">
-            <div class="step-num">01</div>
-            <div><div class="step-title">Search</div><div class="step-desc">Type English, Marathi, or Book No — instant smart suggestions.</div></div>
-          </div>
-          <div class="step-card s2">
-            <div class="step-num">02</div>
-            <div><div class="step-title">Locate in 3D</div><div class="step-desc">Fly right to the 5-row shelf and pull out the hardcover book.</div></div>
-          </div>
-          <div class="step-card s3">
-            <div class="step-num">03</div>
-            <div><div class="step-title">QR Desk Pass</div><div class="step-desc">Show the book QR pass at the counter for fast checkout.</div></div>
+          <div class="hero-right">
+            <div class="hero-shelf-stage" aria-label="Interactive library topics bookshelf">
+              <button type="button" class="shelf-sticker stk-a" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य</button>
+              <button type="button" class="shelf-sticker stk-b" data-quick-cat="stories"><span class="st-dot" style="background:#E7B23B;"></span>कथा / Stories</button>
+              <button type="button" class="shelf-sticker stk-c" id="stk-open-3d"><span class="st-dot" style="background:#DE6E3F;"></span>◈ 3D Map</button>
+              <button type="button" class="shelf-sticker stk-d" data-quick-cat="science"><span class="st-dot" style="background:#4A6B82;"></span>Science</button>
+              <button type="button" class="shelf-sticker stk-e" data-quick-cat="mhtcet"><span class="st-dot" style="background:#9C4F67;"></span>MHT-CET</button>
+              <button type="button" class="shelf-sticker stk-f" data-quick-cat="maths"><span class="st-dot" style="background:#4F774B;"></span>Maths</button>
+              <button type="button" class="shelf-sticker stk-g" data-quick-cat="reference"><span class="st-dot" style="background:#705A48;"></span>Reference</button>
+              <button type="button" class="shelf-sticker stk-h" data-quick-cat="poetry"><span class="st-dot" style="background:#7C5A82;"></span>Poetry · कविता</button>
+              <img src="./hero_shelf.jpg" alt="Sunlit two-tier wooden bookshelf with colorful hardcover books" class="hero-shelf-img" width="1120" height="516" decoding="sync" fetchpriority="high" />
+            </div>
           </div>
         </div>
-
         <div class="chip-row" id="find-cats"></div>
       </div>
 
@@ -1500,6 +1581,29 @@
         <div id="find-shelves-wrap"></div>
         <div class="book-grid" id="find-grid"></div>
         <div class="load-more-wrap" id="find-more-wrap"></div>
+      </div>
+
+      <!-- Connected Bottom Editorial Guide Band (Golden Wave + 3 Color-Blocked Steps) -->
+      <div class="find-footer-band">
+        <div class="ed-wave-wrap" aria-hidden="true">
+          <svg viewBox="0 0 1200 32" preserveAspectRatio="none">
+            <path d="M0 22 Q 260 2, 540 18 T 1200 12" stroke="#F1BE42" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.88"/>
+          </svg>
+        </div>
+        <div class="steps-strip">
+          <div class="step-card s1">
+            <div class="step-num">01</div>
+            <div><div class="step-title">Search</div><div class="step-desc">Type English, Marathi, or Book No — instant smart suggestions.</div></div>
+          </div>
+          <div class="step-card s2">
+            <div class="step-num">02</div>
+            <div><div class="step-title">Locate in 3D</div><div class="step-desc">Fly right to the 5-row shelf and pull out the hardcover book.</div></div>
+          </div>
+          <div class="step-card s3">
+            <div class="step-num">03</div>
+            <div><div class="step-title">QR Desk Pass</div><div class="step-desc">Show the book QR pass at the counter for fast checkout.</div></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2129,7 +2233,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229e2' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p2' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
