@@ -913,6 +913,45 @@ async function handleApi(request, env) {
     return json({ ok: true, id: reqId, status: action === 'approve' ? 'approved' : 'dismissed', memberId });
   }
 
+  // Versioned field history & single-field restore (#32) — never alters loans or source_data/
+  if (path.match(/^\/api\/books\/[^/]+\/versions$/) && method === 'GET') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const bookId = decodeURIComponent(path.split('/')[3] || '').trim();
+    const { results } = await env.DB.prepare(
+      'SELECT id, ts, actor, field_name AS fieldName, old_value AS oldValue, new_value AS newValue, reason FROM book_versions WHERE book_id = ? ORDER BY id DESC LIMIT 40'
+    ).bind(bookId).all();
+    return json({ bookId, versions: results || [] });
+  }
+
+  if (path.match(/^\/api\/books\/[^/]+\/restore-field$/) && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const bookId = decodeURIComponent(path.split('/')[3] || '').trim();
+    const body = await readJson(request);
+    const allowedFields = ['no', 't', 'titleEn', 'a', 'authorEn', 'c', 'pr', 'st'];
+    const fieldName = String(body?.fieldName || '').trim();
+    if (!allowedFields.includes(fieldName)) return json({ error: 'Field cannot be restored here.' }, 400);
+    const ovRow = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(bookId).first();
+    const patch = ovRow ? JSON.parse(ovRow.patch_json || '{}') : {};
+    const oldValue = patch[fieldName] ?? null;
+    if (body?.useOriginal) delete patch[fieldName];
+    else patch[fieldName] = body?.value ?? '';
+    const nowIso = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at').bind(
+        bookId, JSON.stringify(patch), nowIso
+      ),
+      env.DB.prepare('INSERT INTO book_versions (actor, book_id, field_name, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, bookId, fieldName, String(oldValue ?? ''), body?.useOriginal ? '(original)' : String(body?.value ?? ''), String(body?.reason || 'Single-field restore').slice(0, 160)
+      ),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'restore_field', 'book', bookId, JSON.stringify({ fieldName, useOriginal: Boolean(body?.useOriginal) })
+      ),
+    ]);
+    return json({ ok: true, bookId, fieldName, patch });
+  }
+
   // Unique collision-proof copy creation (defaults to Unassigned r=0, rw=0, ps=0)
   if (path === '/api/books' && method === 'POST') {
     const sess = await getSession(request, env);

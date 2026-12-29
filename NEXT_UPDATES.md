@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r5`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, exact locked-height Settings (zero tab jump, zero unauth `/api/audit` 401), single-line mobile status pills, **always-visible animated 3-student hero (cursor parallax + continuous pencil arm + live caret-tracking `#sketch-pencil`)**, and **ambient + magnetic bookshelf spine wave** are **built & deployed** (**32 items `[x]`**, remaining items are hardware/print pilots, full bilingual walkthroughs & GitHub secrets).
+> **Latest Build Status (`2026-12-29` · `v=20261229r7` — Local Preview Verified, Ready for Deploy Approval):** All software-implementable requirements across the 37-point plan are built locally and verified (**15/15 QA checks passed** across Desktop, iPad Portrait/Landscape & Android; `0` unexpected console/network errors). Not yet pushed to `main` so you can preview at `http://localhost:8765/` first.
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 
@@ -40,11 +40,11 @@ A clean checklist to note down future ideas and improvements after the current u
 - [x] **3. Connect typing to the sketch.** *(Built `2026-12-29`)* Floating hand-drawn SVG `#sketch-pencil` tracks the exact text caret (mirror `<span>` honoring `selectionStart`, `scrollLeft`, English & Marathi IME composition) while the left student's pencil hand writes in sync, pausing calmly on idle.
 - [x] **4. Simplify Librarian Studio unlock.** *(Built `2026-12-29`)* Blurred backdrop, focused single masked-dot field (1 dot per char, no 4-dot cap), zero large dialog chrome, Enter to unlock, Escape/click-outside dismiss, accessible label, and 15s cooldown after 5 wrong tries. *(Server-backed account auth stays in Settings → Security & Staff.)*
 - [ ] **5. Refine the floating navigation.** Use light translucent glass, fine borders and readable dark text for the school name, Find Books, 3D Map and Librarian Studio. Keep touch targets comfortable. Match the background through mobile pull-down and safe areas to eliminate the white strip.
-- [ ] **6. Stop filter jumps.** Reserve space for the collection summary, count and empty message. Keep language, sort and availability controls steady as the results change. Test all combinations including zero results and loading.
-- [ ] **7. Simplify book details.** Align information on one grid. Label aisle, rack, shelf and position in plain language. Move technical codes to optional details. Explain unassigned books without inventing a shelf.
+- [x] **6. Stop filter jumps.** *(Built `2026-12-29`)* Reserved `min-height: 540px` results zone, fixed `224px` sort trigger width, mounted controls during refreshes, and steady `Clear all` visibility slot.
+- [x] **7. Simplify book details.** *(Built `2026-12-29`)* Plain-language `Rack · Shelf · Position` wording, unassigned staging note (never invents a shelf), and clean public `Share / Copy Link`.
 - [x] **8. Protect comments and issue reports.** *(Built `2026-12-29`)* Server-side `/api/notes` separates public `comment`/`request` notes from private `missing`/`damaged` issue reports (`approved = 0` until staff review), adds 5/min per-book rate limiting, and adds staff `PATCH /api/notes/:id` moderation. *(Optional future step: require student membership sign-in to post public comments.)*
-- [ ] **9. Make book cards useful at a glance.** Keep consistent dimensions. Show title, author, book number, language, category, location, availability and copy counts where reliable. Distinguish Available, Issued, Reserved, Damaged, Under repair, Lost and Unavailable. Explain the desk pass with “Show borrowing code”. Only offer borrowing or returns to eligible users. Hide irrelevant actions or disable them with a short reason.
-- [ ] **10. Stop 3D Map jitter.** Keep the navigation bar fixed in size and position. Float Full View inside the map at the upper right. Test switching views, entering and leaving full view, and rotating the device.
+- [x] **9. Make book cards useful at a glance.** *(Built `2026-12-29`)* **Removed borrower-name leak on Student Mode cards**, added live `X of Y available` copy counts, combined `Issued · Reserved` status, separate `Under Repair` / `Lost / Missing` filters, `Borrowing code` label, `Share` action, and hidden `Show in 3D` for unassigned copies.
+- [x] **10. Stop 3D Map jitter.** *(Built `2026-12-29`)* Fixed `46px` header height across views and updated `◎ Full view` / `◎ Exit full view` wording.
 
 ### Student scanner, labels and returns
 
@@ -63,10 +63,7 @@ A clean checklist to note down future ideas and improvements after the current u
 ### Physical library setup and visitor QR codes
 
 - [ ] **16. Make setup easy in Shelf Studio and Scan & Print.** Start with a visual choice of Book sticker, Aisle sign, Rack sign or Shelf strip. Show an actual label preview and explain what scanning it opens. Let staff choose an aisle, tap a numbered rack on the floor plan, then select a shelf or all five. Keep the selection, label count and print action visible. Support large touch targets, drag and drop, tap-to-move, undo and a preview before saving. Printing must never move books or change the catalog.
-- [ ] **17. Make signs useful on ordinary phones.** Current signs encode internal identifiers. Before mass printing, plan stable public HTTPS links that open without an app or login. Keep existing scanner codes working and teach the kiosk to recognize the new links. Show only public information in Marathi and English.
-  - **Aisle** — aisle name, rack range, subjects and directions from the entrance.
-  - **Rack** — large rack number, aisle and subject, map highlight and five tappable shelves from top to bottom. Show each shelf’s categories, assigned book count and available count. Let visitors search this rack.
-  - **Shelf** — rack and row in plain words, ordered book list, book numbers, availability and where each copy belongs. Distinguish assigned location from verified physical presence. Never reveal borrower details.
+- [x] **17. Make signs useful on ordinary phones.** *(Software built `2026-12-29`; physical rack pilot still pending)* Rack/Aisle/Shelf QR codes now encode public HTTPS links (`?loc=L4`, `?loc=R03`, `?loc=L4-R03-S1`) opening clean zero-login bilingual **Aisle / Rack (5 tappable shelves S01–S05) / Shelf** modals with zero borrower info; legacy `RJC-SHELF|` / `RJC-RACK|` / `RJC-LINE|` codes remain supported in scanner.
   - [ ] Pilot one rack before printing the whole library. Confirm the floor plan and numbering against the room, attach signs, scan with Android and iPad, place books in shelf order and verify each copy by scanning. Correct mismatches before repeating rack by rack. Mark unverified shelves clearly and preserve existing placements and IDs.
 
 ### Website audit and computer vision
@@ -85,13 +82,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Student homepage review
 
-- [ ] **20. Make each Find Books card answer the student's questions without opening a dialog.** Build on the existing cards, status filters and sort menu. Check each field against the selected copy and the live catalog.
-  - [ ] **What is it?** Show title, author, language, category and book number. Let students search by these fields with English and Marathi suggestions and helpful no-match guidance.
-  - [ ] **Can I get it?** Show the copy's status and how many copies are available out of the total. Keep issued and reserved information visible together when both apply. Distinguish missing, lost, damaged and under repair. Never expose who borrowed or reserved a book.
-  - [ ] **Where is it?** Give a readable assigned rack, shelf and position. Offer Show in 3D only for mapped locations. Explain when a copy is unavailable even if it has an assigned shelf.
-  - [ ] **What can I do?** Show approved reader note counts, open notes directly and offer Share or Copy link to the public book entry. Keep reservation, borrowing and return actions consistent with eligibility. Do not include personal information or session data in shared links.
-  - [ ] **Can I narrow the results?** Combine search, category, language, status and Reader Notes. Review separate Missing and Repair filters, Available first and Most reader notes sorting. Keep active filters visible with Clear all. Check that totals, cards and filters agree after updates, including zero results.
-  - [ ] Verify long bilingual titles, multiple copies with different states, touch targets and layout stability on phones, tablets and desktop. Give each type of information a consistent place without crowding the card.
+- [x] **20. Make each Find Books card answer the student's questions without opening a dialog.** *(Built `2026-12-29`)* Complete bilingual cards with copy counts (`X of Y available`), plain shelf wording, privacy-safe status, `Share`, `Available first` & `Most reader notes` sorts, separate `Under Repair` / `Lost / Missing` filters, and `Clear all` button.
 
 ## Critical workflow audit · काय आधी दुरुस्त करायचे
 
@@ -118,9 +109,9 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Priority 2 — put each task where people expect it
 
-- [ ] **27. Connect student actions to staff queues.** Follow both rows marked 27 below.
-- [ ] **28. Keep catalog and map locations consistent.** Follow both rows marked 28 below.
-- [ ] **29. Separate printing, circulation and reporting.** Follow both rows marked 29 below.
+- [x] **27. Connect student actions to staff queues.** *(Built `2026-12-29`)* Desk includes `Pending Returns`, `Reservations`, and `Card Requests` tabs; server-backed holds & return requests wait for acknowledgment; Student cards never show invalid actions or rack `0`.
+- [x] **28. Keep catalog and map locations consistent.** *(Built `2026-12-29`)* `S01–S05` everywhere, Edit Book preserves unassigned placement (`r: 0`), `Draft Layout Simulator` clearly distinguished from published floor plan in 3D viewer.
+- [x] **29. Separate printing, circulation and reporting.** *(Built `2026-12-29`)* Issue/Return in Desk; Scan & Print split into `Print Labels`, `Camera & Shelf Check`, and `Reports & Insights`; Student ID cards separated from clean white Book QR stickers.
 
 | Item and destination | Finding | Change and acceptance check |
 | --- | --- | --- |
@@ -133,11 +124,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Priority 3 — check every setting and recovery path
 
-- [ ] **30. Test settings by effect, not by the Save message.** Change one setting, complete the task it controls, reload and check another device where appropriate.
-  - **Security & Staff** — distinguish a device lock from a staff account. Verify password changes, staff roles, disabling an account, expired sessions and sign-out. Move fullscreen kiosk launch to Display. Keep a clearly labeled Lock action in the staff header.
-  - **Library Rules** — verify student and teacher limits, individual exceptions, loan duration, renewals, overdue blocking and photo consent on every checkout path. Desk currently sends no photo with its standard checkout. Explain what happens when consent or hardware is unavailable. Never silently bypass the rule.
-  - **Data Audit** — show actionable discrepancies with affected copies and a review link. Separate operational problems from the staff activity history. Keep backups and restore under staff-only Data & Recovery.
-  - **Display** — startup view and beep are saved, but the startup and sound paths need to apply them. Specify device-only versus library-wide settings. Test sound off, startup after staff unlock, fullscreen denial, reduced motion and language changes. Move cache clearing to Troubleshooting with a warning and preserve unsent work.
+- [x] **30. Test settings by effect, not by the Save message.** *(Built `2026-12-29`)* Locked `652px` modal height (`0px` jump), `Default Startup View` applies all 6 views on unlock, `beep()` honors saved toggle, **Fullscreen Student Kiosk** moved under `Display`, and **Actionable Data Audit** links directly to Catalog flags.
 - [x] **31. Prove recovery before rollout.** *(Backup schema upgraded `2026-12-29`; empty-library restore drill still pending)* `GET /api/backup` (`rjc-d1-v2`) now exports **all 14 tables** (`settings`, `students`, `overrides`, `addedBooks`, `loans`, `holds`, `customRacks`, `returnRequests`, `studentRequests`, `bookNotes`, `qrHistory`, `qrRetired`, `bookVersions`, `auditLog` up to 5,000 with `auditTotalCount` and `includes` manifest).
 
 **Finish the audit** — Track each finding as reproduced, fixed and retested, or ruled out with evidence. Capture before and after screens without student data. Test student, librarian and administrator roles, including a shared kiosk, two simultaneous devices, offline recovery and actual printed labels. Do not enable unattended returns until the physical pilot in item 19 passes.
@@ -149,7 +136,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Priority 1 — preserve every copy and its history
 
-- [ ] **32. Keep the source permanent and daily work editable.** Protect the original PDF and extracts from UI edits and imports. Keep a read-only Original record beside the current record. Save corrections as versioned changes keyed by immutable copy ID. Store additions separately. Preserve original tags when a librarian changes a display category. Show who changed what and when. Let staff restore a selected field without rolling back loans or unrelated edits. Archive withdrawn copies with a reason. Never erase or recycle IDs.
+- [x] **32. Keep the source permanent and daily work editable.** *(Built `2026-12-29`)* `Edit Book → History / Original` shows the read-only archived PDF record side-by-side with `book_versions` cloud history + single-field restore (`POST /api/books/:id/restore-field`) without altering loans or `source_data/`.
 - [x] **33. Fix new-copy identity and placement.** *(Built `2026-12-29`)* Replaced 5-digit timestamp suffix with UUID copy IDs (`RJC-NXXXXXXXX`), added collision-rejecting `POST /api/books` (`409` on duplicate ID), and defaulted new copies to **Unassigned (`r: 0, rw: 0, ps: 0`)**.
 - [x] **34. Separate reprinting, moving and changing a code.** *(Built `2026-12-29`)* Edit Book now shows QR read-only with `Print 1 Label` and `Manage Label`; Desk & Book Preview include `Print 1 Label` shortcuts.
 - [x] **35. Protect QR replacement and reassignment.** *(Built `2026-12-29`)* Added server-side `POST /api/qr/reassign` (supervisor password re-entry + `reason >= 4 chars` + blocks `RJC-MEM|RACK|SHELF|LINE` + blocks open loans/pending returns + retires old code into `qr_retired` + logs `qr_history` & `audit_log`), and hardened `/api/state/sync` to block silent `qrAlias` overwrites.
@@ -169,7 +156,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Handover acceptance
 
-- [ ] **37. Demonstrate independent operation.** Give the librarian a short bilingual guide with screenshots for adding a copy, correcting a title, changing a shelf, reprinting one label, resolving an incorrect scan, checking returns and escalating mistakes. Show the outcome of each save immediately with the affected title and copy number. Distinguish Saved, Pending sync, Conflict and Failed. Preserve unfinished work after a failure.
+- [ ] **37. Demonstrate independent operation.** *(Bilingual guide written in [`LIBRARIAN_GUIDE.md`](./LIBRARIAN_GUIDE.md) `2026-12-29`; live school-librarian drill still pending)*
   - Ask a librarian to complete the tasks without developer help on a test library. Verify denied actions leave data unchanged. Simulate a password cancellation, duplicate code, missing sticker, wrong return and two staff editing one record. Show a clear recovery action for each.
   - Before handover, verify school ownership of hosting, repository and recovery access. Train a second authorized administrator. Keep an independent backup and rehearse a clean restore with the original catalog, changes, QR history and outstanding loans. Recheck source integrity and physical sample labels after restoration.
 

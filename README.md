@@ -2,7 +2,7 @@
 
 A zero-build, single-page **WebGL/Three.js Digital Twin + Live Library Kiosk** for **R. J. Chaware School & Convent Library (Karanja (Lad), Washim)**, built from the school's 207-page catalog PDF (**7,031 books**) and 2 walkthrough videos, deployed live on **Cloudflare Workers + D1**: `https://rjc-library-3d.colossas895.workers.dev`.
 
-- **Roadmap & Live Checklist:** [`NEXT_UPDATES.md`](./NEXT_UPDATES.md)
+- **Roadmap & Live Checklist:** [`NEXT_UPDATES.md`](./NEXT_UPDATES.md) · **Librarian Guide (EN + मराठी):** [`LIBRARIAN_GUIDE.md`](./LIBRARIAN_GUIDE.md)
 - **Design System:** [`DESIGN.md`](./DESIGN.md) · **Agent Skill:** [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)
 - **Build Log & Data Contract:** [`PROJECT_LOG.md`](./PROJECT_LOG.md) · **Agent Rules:** [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md)
 

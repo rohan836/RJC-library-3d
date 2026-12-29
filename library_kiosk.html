@@ -665,9 +665,9 @@
     display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
   }
   .book-card .card-foot > div:last-child {
-    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; width: 100%;
+    display: flex; align-items: center; gap: 5px; width: 100%; flex-wrap: nowrap;
   }
-  .book-card .card-foot .btn-soft { border-radius: 8px; justify-content: center; padding: 7px 8px; font-size: 11.5px; }
+  .book-card .card-foot .btn-soft { border-radius: 8px; justify-content: center; padding: 6px 8px; font-size: 10.8px; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
   .results-bar { min-height: 44px; }
   .st-lost, .st-missing { background: #FDE7E3; color: #992B1B; }
   .note-chip { font-size: 10.5px; font-weight: 700; color: var(--sky); background: var(--sky-soft); padding: 3px 8px; border-radius: 999px; cursor: pointer; }
@@ -919,7 +919,7 @@
   .shelf-carousel.dragging { cursor: grabbing; user-select: none; }
   .shelf-carousel::-webkit-scrollbar { display: none; }
   .shelf-carousel .book-card {
-    width: 356px; min-width: 356px; max-width: 356px; height: 228px;
+    width: 372px; min-width: 372px; max-width: 372px; height: 238px;
     flex-shrink: 0;
   }
   @keyframes arrowPulseLeft { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
@@ -1373,7 +1373,7 @@
     0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
     50% { transform: translateY(-7px) rotate(10deg) scale(1.08); }
   }
-  /* Live caret-following Sketch Pencil on the Search Bar (ALWAYS visible on search bar, hops to caret when typing!) */
+  /* Graphite-matched hand-drawn Sketch Pencil following caret inside Search Bar (#3) */
   .search-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; overflow: visible; }
   .search-input-wrap input { width: 100%; }
   .caret-mirror {
@@ -1381,23 +1381,31 @@
     font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: normal; padding: 0;
   }
   .sketch-pencil {
-    position: absolute; left: 0; top: -22px; width: 36px; height: 36px; margin-left: -4px;
-    pointer-events: none; z-index: 25; opacity: 0.95; transform: translate3d(0, 0, 0);
-    transition: transform 0.09s ease-out, opacity 0.2s ease;
-    filter: drop-shadow(0 4px 6px rgba(42,33,26,0.22));
+    position: absolute; left: 0; top: -20px; width: 34px; height: 34px; margin-left: -4px;
+    pointer-events: none; z-index: 25; opacity: 0.96; transform: translate3d(0, 0, 0);
+    transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    filter: drop-shadow(0 3px 4px rgba(42,33,26,0.16));
   }
-  .sketch-pencil svg { animation: pencilRest 2.6s ease-in-out infinite; transform-origin: 5px 31px; }
+  .sketch-pencil svg { animation: pencilRest 2.8s ease-in-out infinite; transform-origin: 4px 30px; }
   @keyframes pencilRest {
-    0%, 100% { transform: rotate(-6deg) translateY(0); }
-    50% { transform: rotate(2deg) translateY(-3px); }
+    0%, 100% { transform: rotate(-4deg) translateY(0); }
+    50% { transform: rotate(2deg) translateY(-2.4px); }
   }
-  .sketch-pencil.writing svg { animation: pencilNib 0.16s ease-in-out infinite alternate; transform-origin: 5px 31px; }
+  .sketch-pencil.writing svg { animation: pencilNib 0.15s ease-in-out infinite alternate; transform-origin: 4px 30px; }
   @keyframes pencilNib {
-    0% { transform: rotate(-10deg) translateY(1px); }
-    100% { transform: rotate(8deg) translateY(-2.5px); }
+    0% { transform: rotate(-9deg) translate(0px, 1px); }
+    100% { transform: rotate(6deg) translate(1px, -2px); }
   }
-  .sketch-pencil .pencil-spark { opacity: 0.35; transition: opacity 0.12s ease, transform 0.12s ease; transform-origin: 5px 30px; }
-  .sketch-pencil.writing .pencil-spark { opacity: 1; transform: scale(1.6); }
+  .sketch-pencil .pencil-spark { opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; transform-origin: 4px 30px; }
+  .sketch-pencil.writing .pencil-spark { opacity: 0.9; transform: scale(1.4); }
+  /* Subtle graphite underline stroke that stretches slightly under active typing */
+  .search-orb::after {
+    content: ""; position: absolute; left: 48px; right: 120px; bottom: 5px; height: 1.5px;
+    background: linear-gradient(90deg, rgba(42,33,26,0.22), rgba(222,110,63,0.28), transparent);
+    border-radius: 99px; opacity: 0; transform: scaleX(0.15); transform-origin: left;
+    transition: opacity 0.2s ease, transform 0.28s ease; pointer-events: none;
+  }
+  .search-orb:focus-within::after { opacity: 0.8; transform: scaleX(1); }
   .page-paused .readers-img, .page-paused .readers-pencil-arm, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
     .readers-img, .readers-pencil-arm, .doodle-star, .sketch-pencil svg { animation: none !important; }
@@ -1729,7 +1737,7 @@
     </nav>
 
     <div class="top-actions">
-      <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full View</button>
+      <button class="icon-btn" id="btn-zen-ui" title="Hide / Show floating overlays">◎ Full view</button>
       <button class="icon-btn admin-only" id="btn-cloud-status" title="Cloud Sync Status">Offline Mode</button>
       <button class="icon-btn admin-only" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
       <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶</button>
@@ -1765,11 +1773,14 @@
                   <span class="caret-mirror" id="find-q-mirror" aria-hidden="true"></span>
                   <div class="sketch-pencil" id="sketch-pencil" aria-hidden="true">
                     <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
-                      <circle class="pencil-spark" cx="5" cy="30" r="2.2" fill="#F1BE42"/>
-                      <path d="M5 31 L9 21 L25 5 L31 11 L15 27 Z" fill="#DE6E3F" stroke="#2A211A" stroke-width="1.9" stroke-linejoin="round"/>
-                      <path d="M22 8 L28 14" stroke="#F6F0E4" stroke-width="2.2"/>
-                      <path d="M25 5 L28 2 L34 8 L31 11 Z" fill="#F1BE42" stroke="#2A211A" stroke-width="1.7" stroke-linejoin="round"/>
-                      <path d="M5 31 L9 27 L11 29 Z" fill="#2A211A"/>
+                      <path class="pencil-spark" d="M2 31 L5 31 M4 28 L4 33" stroke="#C98A2C" stroke-width="1.3" stroke-linecap="round"/>
+                      <path d="M4.5 31 L8.2 21.6 L24.8 5 L30.2 10.4 L13.6 27 Z" fill="#C97355" stroke="#362C24" stroke-width="1.55" stroke-linejoin="round"/>
+                      <path d="M7.5 23.2 L12.2 27.9" stroke="#362C24" stroke-width="1" opacity="0.55"/>
+                      <path d="M10.2 21.4 L24.6 7" stroke="#E9C7B7" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+                      <path d="M23.5 6.3 L28.9 11.7" stroke="#362C24" stroke-width="1.3"/>
+                      <path d="M24.8 5 L27.6 2.2 L33 7.6 L30.2 10.4 Z" fill="#E3D2BE" stroke="#362C24" stroke-width="1.4" stroke-linejoin="round"/>
+                      <path d="M4.5 31 L8.2 21.6 L13.6 27 Z" fill="#F0E1CC" stroke="#362C24" stroke-width="1.4" stroke-linejoin="round"/>
+                      <path d="M4.5 31 L6.4 26.2 L9 28.8 Z" fill="#362C24"/>
                     </svg>
                   </div>
                   <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
@@ -1837,9 +1848,11 @@
             <button class="sf-pill" data-stf="available">Available</button>
             <button class="sf-pill" data-stf="issued">Issued</button>
             <button class="sf-pill" data-stf="reserved">Reserved</button>
-            <button class="sf-pill" data-stf="issues">Repair / Missing</button>
+            <button class="sf-pill" data-stf="repair">Under Repair</button>
+            <button class="sf-pill" data-stf="lost">Lost / Missing</button>
             <button class="sf-pill" data-stf="notes">Reader Notes</button>
           </div>
+          <button type="button" class="btn-soft" id="btn-clear-all-find" style="padding:5px 11px;font-size:11.5px;min-height:34px;visibility:hidden;white-space:nowrap;">Clear all</button>
           <div class="sort-pop-wrap" id="sort-pop-wrap">
             <button type="button" class="sort-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
               <span id="sort-label">Sort: Relevance</span>
@@ -1847,6 +1860,8 @@
             </button>
             <div class="sort-menu" id="sort-menu" role="listbox">
               <button type="button" class="sort-opt active" data-sort="rel"><span>Relevance</span><span>✓</span></button>
+              <button type="button" class="sort-opt" data-sort="avail"><span>Available first</span><span></span></button>
+              <button type="button" class="sort-opt" data-sort="notes"><span>Most reader notes</span><span></span></button>
               <button type="button" class="sort-opt" data-sort="alpha"><span>Title (A–Z / अ–ज्ञ)</span><span></span></button>
               <button type="button" class="sort-opt" data-sort="author"><span>Author (A–Z)</span><span></span></button>
               <button type="button" class="sort-opt" data-sort="rack"><span>Rack Order (L1 → L6)</span><span></span></button>
@@ -2628,7 +2643,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r5' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r7' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3072,6 +3087,8 @@ function getFilteredFindBooks() {
     if (findStatusFilter === 'available' && statusOf(b) !== 'available') return false;
     else if (findStatusFilter === 'issued' && statusOf(b) !== 'issued') return false;
     else if (findStatusFilter === 'reserved' && statusOf(b) !== 'reserved') return false;
+    else if (findStatusFilter === 'repair' && statusOf(b) !== 'repair') return false;
+    else if (findStatusFilter === 'lost' && statusOf(b) !== 'lost') return false;
     else if (findStatusFilter === 'issues' && !['lost','repair','missing'].includes(statusOf(b))) return false;
     else if (findStatusFilter === 'notes' && !((window.RJC_CLOUD?.noteCounts?.[b.id]) || ((state.notes?.[b.id] || []).length))) return false;
     else if (findAvailOnly && statusOf(b) !== 'available') return false;
@@ -3082,7 +3099,11 @@ function getFilteredFindBooks() {
     )) return false;
     return true;
   });
-  if (sort === 'alpha') arr.sort((a, b) => alphaCompare(a.t, b.t));
+  const noteCntOf = (x) => (window.RJC_CLOUD?.noteCounts?.[x.id]) || ((state.notes?.[x.id] || []).length);
+  const availRank = (x) => ({ available: 0, reserved: 1, issued: 2, repair: 3, lost: 4 }[statusOf(x)] ?? 5);
+  if (sort === 'avail') arr.sort((a, b) => availRank(a) - availRank(b) || alphaCompare(a.t, b.t));
+  else if (sort === 'notes') arr.sort((a, b) => noteCntOf(b) - noteCntOf(a) || alphaCompare(a.t, b.t));
+  else if (sort === 'alpha') arr.sort((a, b) => alphaCompare(a.t, b.t));
   else if (sort === 'author') arr.sort((a, b) => alphaCompare(a.a || 'zzz', b.a || 'zzz'));
   else if (sort === 'rack') arr.sort((a, b) => a.r - b.r || a.rw - b.rw || a.ps - b.ps);
   else if (sort === 'no') arr.sort((a, b) => enCollator.compare(a.no || '', b.no || ''));
@@ -3099,16 +3120,32 @@ function getFilteredFindBooks() {
   return arr;
 }
 
-function buildBookCardHTML(b, titleCounts) {
+function buildBookCardHTML(b, titleCounts, availCounts = null) {
   const cm = CATS[b.c] || CATS.other;
   const st = statusOf(b);
+  const isLib = role === 'librarian';
   const loan = activeLoanFor(b.id);
-  const mem = loan ? memberById(loan.memberId) : null;
+  const mem = (isLib && loan) ? memberById(loan.memberId) : null;
+  const holdsCnt = holdsFor(b.id).length || (window.RJC_CLOUD?.holdCounts?.[b.id] || 0);
   const copies = titleCounts[b.t] || 1;
-  const stText = st === 'available' ? 'Available' : st === 'issued' ? `Out · ${mem.name.split(' ')[0]} · due ${fmtDate(loan.dueAt)}` : st === 'reserved' ? `Hold (${holdsFor(b.id).length})` : st.toUpperCase();
-  const isUnassigned = b.r === 0;
+  const availN = availCounts ? (availCounts[b.t] || 0) : (st === 'available' ? 1 : 0);
+  // STRICT PRIVACY (#9, #20): NEVER show borrower names on public Student cards!
+  let stLabel = 'Available';
+  if (st === 'issued') {
+    stLabel = isLib && mem ? `Issued · ${mem.name.split(' ')[0]} · due ${fmtDate(loan.dueAt)}` : `Issued · Due ${fmtDate(loan?.dueAt)}`;
+    if (holdsCnt > 0) stLabel += ` · Reserved (${holdsCnt})`;
+  } else if (st === 'reserved') {
+    stLabel = `Reserved (${holdsCnt || 1})`;
+  } else if (st === 'repair') {
+    stLabel = 'Under Repair';
+  } else if (st === 'lost') {
+    stLabel = 'Lost / Missing';
+  }
+  const isUnassigned = !b.r || b.r === 0;
+  const nc = (window.RJC_CLOUD?.noteCounts?.[b.id]) || ((state.notes?.[b.id] || []).length);
+  const copyTxt = copies > 1 ? ` · ${availN} of ${copies} available` : '';
   return `<article class="book-card">
-    <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — Tap to preview book &amp; QR">
+    <div class="real-book" style="background-color:${cm.color};" data-preview="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — Tap to view details">
       <div class="rb-top">RJC<div class="rb-rule"></div></div>
       <div class="rb-title">${esc(b.t)}${b._en ? `<div style="font-size:8px;font-weight:600;opacity:.88;margin-top:3px;">${esc(b._en)}</div>` : ''}</div>
       <div>
@@ -3122,30 +3159,31 @@ function buildBookCardHTML(b, titleCounts) {
           <div class="book-title" data-preview="${b.id}">${esc(b.t)}</div>
           ${b._en ? `<div style="font-size:11.6px;color:var(--sage);font-weight:700;margin-top:1px;">${esc(b._en)}</div>` : ''}
           <div class="book-author">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : '<span style="opacity:.65;">Author not listed · लेखक अज्ञात</span>'}</div>
-          <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:2px;">
+          <div style="font-size:10.6px;color:${cm.color};font-weight:700;margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:3px;">
             <span class="cat-click" data-f-cat="${esc(b.c)}" title="Filter by ${esc(cm.en)}">${esc(cm.en)} · ${esc(cm.label)}</span>
-            ${b.rt ? `<span class="rt-badge" data-f-rt="${esc(normPdfCat(b.rt))}" title="Filter by exact PDF category">${esc(b.rt)}</span>` : ''}
+            ${b.rt ? `<span class="rt-badge" data-f-rt="${esc(normPdfCat(b.rt))}" title="Filter by category">${esc(b.rt)}</span>` : ''}
           </div>
         </div>
-        <span class="book-code mono" title="Book Number / Catalog Code"><small>BOOK</small>${esc(b.no || b.id)}</span>
+        <span class="book-code mono" title="Book Number"><small>BOOK</small>${esc(b.no || b.id)}</span>
       </div>
-      <div class="addr-strip" data-3d="${b.id}" title="Click to fly to this exact shelf in 3D Map" style="${isUnassigned ? 'background:var(--ochre-soft);color:#785310;' : ''}">
+      <div class="addr-strip" ${isUnassigned ? '' : `data-3d="${b.id}" title="Click to locate on 3D shelf"`} style="${isUnassigned ? 'background:var(--ochre-soft);color:#785310;cursor:default;' : ''}">
         ${isUnassigned
-          ? `<span>⚠</span><span>UNASSIGNED · Staging Box</span>`
-          : `<em>RACK</em><span class="mono">R${String(b.r).padStart(2,'0')}</span><em>ROW</em><span class="mono">S${b.rw}</span><em>POS</em><span class="mono">P${String(b.ps||1).padStart(3,'0')}</span><span style="color:var(--ink-3);font-size:10px;">(${lineOf(b.r)})</span>`}
-        ${copies > 1 ? `<span style="color:var(--sage);font-size:10px;margin-left:auto;">${copies}x</span>` : ''}
+          ? `<span>⚠</span><span>Not on a shelf yet (Staging)</span>`
+          : `<span>Rack ${b.r} · Shelf ${b.rw} · Pos ${b.ps || 1}</span>`}
+        ${st !== 'available' && !isUnassigned ? `<span style="color:var(--terra);font-size:9.5px;margin-left:auto;">${st === 'issued' ? 'On loan' : 'Unavailable'}</span>` : ''}
       </div>
       <div class="card-foot">
-        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-          <span class="status-pill st-${st}">● ${esc(stText)}</span>
-          ${(() => { const nc = (window.RJC_CLOUD?.noteCounts?.[b.id]) || ((state.notes?.[b.id] || []).length); return nc ? `<span class="note-chip" data-preview="${b.id}" title="View comments &amp; reports">💬 ${nc}</span>` : ''; })()}
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:22px;">
+          <span class="status-pill st-${st}">● ${esc(stLabel)}</span>${copyTxt ? `<span style="font-size:10.5px;color:var(--ink-3);font-weight:600;">${copyTxt}</span>` : ''}
+          ${nc ? `<span class="note-chip" data-preview="${b.id}" title="Open reader notes">💬 ${nc}</span>` : ''}
         </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">${role === 'librarian' ? 'Issue' : 'QR Pass'}</button>` : ''}
+        <div>
+          ${st === 'available' ? `<button class="btn-soft" data-self-borrow="${b.id}">${isLib ? 'Issue' : 'Borrow Code'}</button>` : ''}
           ${st === 'issued' ? `<button class="btn-soft ochre" data-hold="${b.id}">Reserve</button>` : ''}
-          ${role !== 'librarian' && st === 'issued' ? `<button class="btn-soft sage" data-ret-req="${b.id}">Return</button>` : ''}
-          ${role === 'librarian' ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
-          <button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>
+          ${!isLib && st === 'issued' ? `<button class="btn-soft sage" data-ret-req="${b.id}">Verify &amp; Return</button>` : ''}
+          ${isLib ? `<button class="btn-soft" data-desk-open="${b.id}">${st === 'issued' ? 'Return' : 'Desk'}</button>` : ''}
+          <button class="btn-soft" data-share-book="${b.id}" title="Share public book link">Share</button>
+          ${!isUnassigned ? `<button class="btn-soft sage" data-3d="${b.id}">Show in 3D</button>` : ''}
         </div>
       </div>
     </div>
@@ -3161,6 +3199,12 @@ function wireBookCards(root) {
     e.stopPropagation(); findPdfCat = el.dataset.fRt; findPage = 1; renderFindResults();
   }));
   root.querySelectorAll('[data-3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset['3d']))));
+  root.querySelectorAll('[data-share-book]').forEach(btn => btn.addEventListener('click', () => {
+    const b = bookById.get(btn.dataset.shareBook); if (!b) return;
+    const shareUrl = `${location.origin}${location.pathname}?book=${encodeURIComponent(b.id)}`;
+    if (navigator.share) navigator.share({ title: b.t, text: `${b.t} (${b.no || b.id}) — ${fmtPlace(b)}`, url: shareUrl }).catch(() => {});
+    else navigator.clipboard?.writeText(shareUrl).then(() => toast('Public book link copied!')).catch(() => toast(shareUrl));
+  }));
   root.querySelectorAll('[data-self-borrow]').forEach(btn => btn.addEventListener('click', () => openSelfBorrowModal(btn.dataset.selfBorrow)));
   root.querySelectorAll('[data-ret-req]').forEach(btn => btn.addEventListener('click', () => openStudentReturnModal(btn.dataset.retReq)));
   root.querySelectorAll('[data-hold]').forEach(btn => btn.addEventListener('click', () => openHoldModal(btn.dataset.hold)));
@@ -3235,8 +3279,22 @@ function renderAlphaRail() {
 function renderFindResults() {
   const q = document.getElementById('find-q').value.trim();
   const isDefaultShelfMode = !q && findCat === 'all' && !findPdfCat && findLetter === 'all' && findLang === 'all' && findStatusFilter === 'all' && !findAvailOnly;
-  const titleCounts = {};
-  for (const b of books) titleCounts[b.t] = (titleCounts[b.t] || 0) + 1;
+  const titleCounts = {}, availCounts = {};
+  for (const b of books) {
+    titleCounts[b.t] = (titleCounts[b.t] || 0) + 1;
+    if (statusOf(b) === 'available') availCounts[b.t] = (availCounts[b.t] || 0) + 1;
+  }
+  const clearAllBtn = document.getElementById('btn-clear-all-find');
+  if (clearAllBtn) {
+    clearAllBtn.style.visibility = isDefaultShelfMode ? 'hidden' : 'visible';
+    clearAllBtn.onclick = () => {
+      document.getElementById('find-q').value = '';
+      findCat = 'all'; findPdfCat = ''; findLetter = 'all'; findLang = 'all'; findStatusFilter = 'all'; findAvailOnly = false; findPage = 1;
+      document.querySelectorAll('#find-status-pills .sf-pill').forEach(x => x.classList.toggle('active', x.dataset.stf === 'all'));
+      document.querySelectorAll('#find-lang-pills .chip').forEach(x => { const act = x.dataset.lang === 'all'; x.classList.toggle('active', act); x.style.background = act ? '' : 'transparent'; });
+      renderFindCats(); renderFindResults();
+    };
+  }
 
   renderAlphaRail();
   const shelvesWrap = document.getElementById('find-shelves-wrap');
@@ -3271,7 +3329,7 @@ function renderFindResults() {
         </div>
         <div class="shelf-carousel-wrap">
           <button class="car-nav prev" data-car-prev="car-${g.key}" aria-label="Scroll left"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-          <div class="shelf-carousel" id="car-${g.key}">${preview.map(b => buildBookCardHTML(b, titleCounts)).join('')}</div>
+          <div class="shelf-carousel" id="car-${g.key}">${preview.map(b => buildBookCardHTML(b, titleCounts, availCounts)).join('')}</div>
           <button class="car-nav next" data-car-next="car-${g.key}" aria-label="Scroll right"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         </div>
       </div>`;
@@ -3323,7 +3381,7 @@ function renderFindResults() {
     });
     return;
   }
-  grid.innerHTML = slice.map(b => buildBookCardHTML(b, titleCounts)).join('');
+  grid.innerHTML = slice.map(b => buildBookCardHTML(b, titleCounts, availCounts)).join('');
   wireBookCards(grid);
 
   if (totalPages > 1) {
@@ -3923,11 +3981,13 @@ function renderCatalogTable() {
       <td>${b.pr != null ? '₹' + b.pr : '—'}</td>
       <td><span class="status-pill st-${st}">${st}</span></td>
       <td style="text-align:right;white-space:nowrap;">
+        <button class="btn-soft" style="padding:5px 9px;font-size:11.5px;" data-cprint="${b.id}" title="Print 1 clean QR label">Print 1</button>
         <button class="btn-soft" style="padding:5px 9px;font-size:11.5px;" data-cedit="${b.id}">Edit</button>
-        <button class="btn-soft sage" style="padding:5px 9px;font-size:11.5px;" data-c3d="${b.id}">3D</button>
+        ${b.r >= 1 ? `<button class="btn-soft sage" style="padding:5px 9px;font-size:11.5px;" data-c3d="${b.id}">3D</button>` : ''}
       </td>
     </tr>`;
   }).join('');
+  tbody.querySelectorAll('[data-cprint]').forEach(btn => btn.addEventListener('click', () => openSingleLabelPrint(btn.dataset.cprint)));
   tbody.querySelectorAll('[data-cedit]').forEach(btn => btn.addEventListener('click', () => openEditBookModal(btn.dataset.cedit)));
   tbody.querySelectorAll('[data-c3d]').forEach(btn => btn.addEventListener('click', () => locateIn3D(bookById.get(btn.dataset.c3d))));
   const mw = document.getElementById('cat-more-wrap');
@@ -4298,14 +4358,25 @@ function renderQRSheet() {
 
   if (sumEl) sumEl.textContent = totalCount ? `${pageList.length} shown · ${totalCount.toLocaleString()} selected` : '0 selected';
   if (ctrlEl) {
+    const batchKey = `${rn}:${rw}:${qrBatch}:${pageList.length}`;
+    const printedSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('rjc_printed_batches_v1') || '[]')); } catch { return new Set(); } })();
+    const doneCnt = Array.from({ length: totalBatches }, (_, i) => `${rn}:${rw}:${i+1}:${Math.min(QR_BATCH_SIZE, Math.max(0, totalCount - i * QR_BATCH_SIZE))}`).filter(k => printedSet.has(k)).length;
+    const isThisPrinted = printedSet.has(batchKey);
     ctrlEl.innerHTML = totalCount ? `
-      <span style="font-size:12px;color:var(--ink-2);">Batch <strong>${qrBatch}</strong> of <strong>${totalBatches}</strong> (${bStart + 1}–${bStart + pageList.length} of ${totalCount.toLocaleString()} copies · ${cols}/row A4)</span>
+      <span style="font-size:12px;color:var(--ink-2);">Batch <strong>${qrBatch}</strong> of <strong>${totalBatches}</strong> (${bStart + 1}–${bStart + pageList.length} of ${totalCount.toLocaleString()} copies · ${cols}/row A4 · <strong style="color:var(--sage);">${doneCnt}/${totalBatches} printed</strong>)</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        ${totalBatches > 1 ? `<button class="pg-btn" id="qrb-prev" ${qrBatch===1?'disabled':''}>‹ Prev Batch</button><button class="pg-btn" id="qrb-next" ${qrBatch===totalBatches?'disabled':''}>Next Batch ›</button>` : ''}
+        ${totalBatches > 1 ? `<button class="pg-btn" id="qrb-prev" ${qrBatch===1?'disabled':''}>‹ Prev</button><button class="pg-btn" id="qrb-next" ${qrBatch===totalBatches?'disabled':''}>Next ›</button>` : ''}
+        <button class="btn-soft ${isThisPrinted?'sage':''}" id="qrb-mark" type="button" style="min-height:38px;padding:6px 12px;font-size:12px;">${isThisPrinted ? '✓ Printed' : 'Mark Printed'}</button>
         <button class="btn-main" id="qrb-print" type="button" style="min-height:38px;padding:7px 14px;font-size:12.5px;">Print ${pageList.length} label${pageList.length===1?'':'s'}</button>
       </div>` : `<span style="font-size:12px;color:var(--ink-3);">No matching copies for this selection.</span>`;
     document.getElementById('qrb-prev')?.addEventListener('click', () => { qrBatch--; renderQRSheet(); });
     document.getElementById('qrb-next')?.addEventListener('click', () => { qrBatch++; renderQRSheet(); });
+    document.getElementById('qrb-mark')?.addEventListener('click', () => {
+      if (printedSet.has(batchKey)) printedSet.delete(batchKey);
+      else printedSet.add(batchKey);
+      try { localStorage.setItem('rjc_printed_batches_v1', JSON.stringify([...printedSet])); } catch {}
+      renderQRSheet();
+    });
     document.getElementById('qrb-print')?.addEventListener('click', () => window.print());
   }
 
@@ -4928,58 +4999,83 @@ function setupShelfMotion() {
     [746,15,319,-26],[763,20,305,21],[805,19,290],[826,17,305],[845,16,316],
     [863,23,297],[888,24,282],[914,17,284],[934,22,306]
   ]);
-  let pointer, frame, time, wavePhase = 0;
+  // Neighbor-to-neighbor domino physics + magnetic hover + gentle idle wave + smooth spring-back!
+  const rowSpines = [spines.filter(s => s.base < 300), spines.filter(s => s.base >= 300)];
+  let pointer, prevPointerX = null, pointerVelX = 0, frame, time, wavePhase = 0;
   function draw(now) {
     frame = 0;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const dt = Math.min(1.5,(now-time)/16.67 || 1);
     time = now;
-    wavePhase += 0.012 * dt;
+    wavePhase += 0.011 * dt;
     const useWave = !pointer && !reduce.matches && !document.hidden && image.naturalWidth > 0;
     const waveXTop = 180 + (Math.sin(wavePhase) * 0.5 + 0.5) * 760;
-    const waveXBot = 930 - (Math.sin(wavePhase * 0.85 + 1.2) * 0.5 + 0.5) * 750;
+    const waveXBot = 930 - (Math.sin(wavePhase * 0.82 + 1.1) * 0.5 + 0.5) * 750;
     let moving = useWave;
-    for (const b of spines) {
-      const h = b.base-b.top;
-      let pull = 0, dx = 0;
-      if (pointer) {
-        dx = pointer.x - b.center;
-        const dy = pointer.y - b.base + h/2;
-        pull = Math.exp(-((dx/99)**2+(dy/138)**2));
-      } else if (useWave) {
-        const wx = b.base < 300 ? waveXTop : waveXBot;
-        dx = wx - b.center;
-        pull = 0.42 * Math.exp(-((dx/72)**2));
+    pointerVelX *= 0.82;
+
+    for (const grp of rowSpines) {
+      // Domino wave propagation: each leaning book nudges its immediate left/right neighbors!
+      for (let i = 0; i < grp.length; i++) {
+        const b = grp[i];
+        const h = b.base - b.top;
+        let pull = 0, dx = 0, impulse = 0;
+        if (pointer) {
+          dx = pointer.x - b.center;
+          const dy = pointer.y - b.base + h / 2;
+          pull = Math.exp(-((dx / 92) ** 2 + (dy / 132) ** 2));
+          if (Math.abs(dx) < 88 && Math.abs(dy) < 110) {
+            impulse += (pointerVelX * 0.016) * pull;
+          }
+        } else if (useWave) {
+          const wx = b.base < 300 ? waveXTop : waveXBot;
+          dx = wx - b.center;
+          pull = 0.44 * Math.exp(-((dx / 68) ** 2));
+        }
+        // Coupled neighbor domino push (tilted neighbor pushes adjacent spine slightly!)
+        const left = grp[i - 1], right = grp[i + 1];
+        const dominoTilt = ((left ? left.tilt * 0.34 : 0) + (right ? right.tilt * 0.34 : 0))
+          + (left ? Math.max(0, left.velocity) * 6 : 0) - (right ? Math.max(0, right.velocity) * 6 : 0);
+        const targetTilt = pointer ? (dx * pull * 0.24 + impulse * 18 + dominoTilt * 0.55) : (dx * pull * 0.20 + dominoTilt * 0.45);
+        const targetLift = Math.min(1.15, pull + ((left ? left.lift : 0) + (right ? right.lift : 0)) * 0.14);
+
+        // Smooth damped spring-back physics
+        b.velocity += ((targetLift - b.lift) * 0.14 - b.velocity * 0.44) * dt;
+        b.lift += b.velocity * dt;
+        b.tilt += (targetTilt - b.tilt) * 0.22 * dt;
+
+        if (Math.abs(b.lift - targetLift) + Math.abs(b.velocity) + Math.abs(b.tilt - targetTilt) > 0.0025) moving = true;
+        if (b.lift < 0.005 && Math.abs(b.tilt) < 0.12) continue;
+
+        ctx.save();
+        ctx.translate(b.x, b.base);
+        ctx.transform(1, 0, -Math.max(-24, Math.min(24, b.tilt)) / h, 1 + Math.min(30, Math.max(0, b.lift) * 28) / h, 0, 0);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(b.lean, -h);
+        ctx.lineTo(b.lean + b.width, -h); ctx.lineTo(b.width, 0);
+        ctx.closePath(); ctx.clip();
+        ctx.drawImage(image, -b.x, -b.base);
+        ctx.fillStyle = 'rgba(255,218,141,' + (0.16 * Math.max(0, b.lift)) + ')';
+        ctx.fill();
+        ctx.restore();
       }
-      b.velocity += ((pull-b.lift)*.135-b.velocity*.48)*dt;
-      b.lift += b.velocity*dt;
-      b.tilt += (dx*pull*.22-b.tilt)*.24*dt;
-      if (Math.abs(b.lift-pull)+Math.abs(b.velocity)+Math.abs(b.tilt-dx*pull*.22)>.002) moving=true;
-      if (b.lift<.005) continue;
-      ctx.save();
-      ctx.translate(b.x,b.base);
-      ctx.transform(1,0,-b.tilt/h,1+Math.min(29,b.lift*29)/h,0,0);
-      ctx.beginPath();
-      ctx.moveTo(0,0); ctx.lineTo(b.lean,-h);
-      ctx.lineTo(b.lean+b.width,-h); ctx.lineTo(b.width,0);
-      ctx.closePath(); ctx.clip();
-      ctx.drawImage(image,-b.x,-b.base);
-      ctx.fillStyle = 'rgba(255,218,141,' + (.18*b.lift) + ')';
-      ctx.fill();
-      ctx.restore();
     }
-    if (moving) frame=requestAnimationFrame(draw);
+    if (moving) frame = requestAnimationFrame(draw);
   }
   function schedule() {
-    if (!frame) { time = performance.now(); frame=requestAnimationFrame(draw); }
+    if (!frame) { time = performance.now(); frame = requestAnimationFrame(draw); }
   }
   stage.addEventListener('pointermove', event => {
     if (reduce.matches || !image.naturalWidth) return;
-    const r=canvas.getBoundingClientRect();
-    pointer={x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height};
+    const r = canvas.getBoundingClientRect();
+    const nx = (event.clientX - r.left) * canvas.width / r.width;
+    const ny = (event.clientY - r.top) * canvas.height / r.height;
+    if (prevPointerX != null) pointerVelX = Math.max(-45, Math.min(45, nx - prevPointerX));
+    prevPointerX = nx;
+    pointer = { x: nx, y: ny };
     schedule();
   });
-  function reset() { pointer=null; schedule(); }
+  function reset() { pointer = null; prevPointerX = null; pointerVelX = 0; schedule(); }
   for (const event of ['pointerleave','pointercancel','lostpointercapture']) stage.addEventListener(event,reset);
   stage.addEventListener('pointerup', e => { if (e.pointerType==='touch') reset(); });
   reduce.addEventListener('change',reset);
@@ -5362,14 +5458,53 @@ function openEditBookModal(bookId = null) {
     </div>
     ${!isNew ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div style="font-size:11.5px;color:var(--ink-2);"><strong>QR Label (Read-only):</strong> <span class="mono">${esc(b.qrAlias || 'RJC|' + b.id)}</span></div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-soft" id="eb-history" style="padding:5px 10px;font-size:11px;">History / Original</button>
         <button type="button" class="btn-soft" id="eb-print1" style="padding:5px 10px;font-size:11px;">🖨 Print 1 Label</button>
         <button type="button" class="btn-soft terra" id="eb-manage-qr" style="padding:5px 10px;font-size:11px;">Manage Label</button>
       </div>
-    </div>` : ''}
+    </div><div id="eb-orig-box" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:#F6F0E4;border:1px solid rgba(42,33,26,0.1);font-size:11.5px;"></div>` : ''}
     <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">${isNew ? 'Save New Copy' : 'Save Changes'}</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
+  document.getElementById('eb-history')?.addEventListener('click', async () => {
+    const ob = document.getElementById('eb-orig-box'); if (!ob) return;
+    const isOpen = ob.style.display === 'block';
+    ob.style.display = isOpen ? 'none' : 'block';
+    if (isOpen) return;
+    const orig = (window.RJC_CATALOG || []).find(x => x.id === b.id);
+    let verHtml = '';
+    if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+      try {
+        const vr = await fetch(`/api/books/${encodeURIComponent(b.id)}/versions`, { cache: 'no-store' });
+        if (vr.ok) {
+          const vd = await vr.json();
+          verHtml = (vd.versions || []).slice(0, 8).map(v => `<div style="padding:4px 0;border-top:1px dashed rgba(42,33,26,.12);display:flex;justify-content:space-between;gap:6px;"><span><strong>${esc(v.fieldName)}</strong>: ${esc(String(v.oldValue||'—').slice(0,26))} → ${esc(String(v.newValue||'—').slice(0,26))}</span><span class="mono" style="opacity:.7;">${esc(v.actor)}</span></div>`).join('');
+        }
+      } catch {}
+    }
+    ob.innerHTML = orig
+      ? `<div style="font-weight:800;margin-bottom:4px;">Original Archived Record (Read-Only · स्रोत नोंद)</div>
+         <div>Title: <strong>${esc(orig.t)}</strong> · Author: ${esc(orig.a || '—')} · Book No: <span class="mono">${esc(orig.no || '—')}</span></div>
+         <div>Raw Category: ${esc(orig.rt || '—')} · Price: ${orig.pr != null ? '₹' + orig.pr : '—'} · Original Shelf: Rack ${orig.r} · Shelf ${orig.rw}</div>
+         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+           <button type="button" class="btn-soft" id="eb-rst-t" style="padding:3px 9px;font-size:10.5px;">Restore Title</button>
+           <button type="button" class="btn-soft" id="eb-rst-a" style="padding:3px 9px;font-size:10.5px;">Restore Author</button>
+         </div>${verHtml ? `<div style="margin-top:8px;"><strong>Cloud Edit History:</strong>${verHtml}</div>` : ''}`
+      : `<div>Added copy (not in original 7,031 PDF archive).</div>${verHtml}`;
+    const restoreLocal = async (fld, val) => {
+      snapshotUndo();
+      const ov = Object.assign({}, state.overrides[b.id] || {});
+      delete ov[fld];
+      state.overrides[b.id] = ov;
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        await fetch(`/api/books/${encodeURIComponent(b.id)}/restore-field`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fieldName: fld, useOriginal: true }) });
+      }
+      rebuildBookIndex(); persist(); toast(`Restored original ${fld}`); openEditBookModal(b.id);
+    };
+    document.getElementById('eb-rst-t')?.addEventListener('click', () => restoreLocal('t', orig?.t));
+    document.getElementById('eb-rst-a')?.addEventListener('click', () => restoreLocal('a', orig?.a));
+  });
   document.getElementById('eb-print1')?.addEventListener('click', () => { closeModal(); openSingleLabelPrint(b.id); });
   document.getElementById('eb-manage-qr')?.addEventListener('click', () => { closeModal(); openRelinkQRModal(b.id); });
   document.getElementById('m-ok').onclick = async () => {
@@ -5495,12 +5630,6 @@ function openSettingsModal(startTab = 'security') {
             <button class="btn-soft" id="st-lock" style="color:var(--terra);justify-content:center;">🔒 Lock Now</button>
           </div>
         </div>
-        <div class="set-card">
-          <h4>Student Fullscreen Kiosk Mode</h4>
-          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Locks the web page cleanly to Student Find in fullscreen. <em>Note: browsers cannot block OS keys like Alt+Tab — for true Windows 11 lockdown, run the shortcut below once on the library PC:</em></p>
-          <div class="mono" style="font-size:10.5px;background:var(--surface);padding:7px 9px;border-radius:8px;word-break:break-all;color:var(--ink-2);">msedge.exe --kiosk https://rjc-library-3d.colossas895.workers.dev --edge-kiosk-type=fullscreen</div>
-          <button class="btn-soft sage" id="st-kiosk-go" style="justify-content:center;">⛶ Enter Fullscreen Student Kiosk Now</button>
-        </div>
         ${isD1 ? (isCloudAuthed ? `
           <div class="set-card">
             <h4>Cloud D1 Admin Session (${esc(c.user?.name || 'Admin')} · ${esc((c.user?.role||'admin').toUpperCase())})</h4>
@@ -5550,6 +5679,23 @@ function openSettingsModal(startTab = 'security') {
     } else if (tab === 'data') {
       body = `
         <div class="set-card">
+          <h4>Actionable Data Audit</h4>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Quick health check across all ${books.length.toLocaleString()} copies. Tap any item to inspect in Catalog.</p>
+          ${(() => {
+            const dups = books.filter(b => (b.f || []).includes('duplicate_no')).length;
+            const unass = books.filter(b => !b.r || b.r === 0).length;
+            const noAuth = books.filter(b => (b.f || []).includes('missing_author')).length;
+            const rep = books.filter(b => statusOf(b) === 'repair').length;
+            const lost = books.filter(b => statusOf(b) === 'lost').length;
+            const row = (lbl, n, flg) => `<div class="audit-item"><span>${lbl}</span><button type="button" class="btn-soft" data-aud-go="${flg}" style="padding:2px 9px;font-size:11px;min-height:26px;">${n.toLocaleString()} · Review</button></div>`;
+            return row('Duplicate Book Numbers', dups, 'duplicate_no') +
+                   row('Unassigned / Staging Box', unass, 'all') +
+                   row('Missing Author in Source', noAuth, 'missing_author') +
+                   row('Under Repair / Damaged', rep, 'all') +
+                   row('Lost / Missing', lost, 'all');
+          })()}
+        </div>
+        <div class="set-card">
           <h4>Cloud Sync, Backups &amp; Exports</h4>
           <button class="btn-main" id="st-xlsx" style="justify-content:center;">↓ Export Excel Workbook (.xlsx — 3 Sheets)</button>
           <button class="btn-soft sage" id="st-pdf" style="justify-content:center;">⎙ Print / Save A4 PDF Report</button>
@@ -5576,6 +5722,12 @@ function openSettingsModal(startTab = 'security') {
           <small style="font-size:11px;color:var(--ink-3);">Student Mode always opens cleanly on Find Books.</small></div>
           <label class="set-row" style="cursor:pointer;"><span>Play confirmation beep on QR scan &amp; checkout</span><input type="checkbox" id="st-beep" ${prefs.beep!==false?'checked':''} /></label>
           <button class="btn-main" id="st-pref-save" style="justify-content:center;">Save Preferences</button>
+        </div>
+        <div class="set-card">
+          <h4>Student Fullscreen Kiosk Mode</h4>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Opens Student Find in fullscreen. <em>Note: browsers cannot block Windows keys (Alt+Tab / Win) — for full PC lockdown, run once on the library PC:</em></p>
+          <div class="mono" style="font-size:10.5px;background:var(--surface);padding:7px 9px;border-radius:8px;word-break:break-all;color:var(--ink-2);">msedge.exe --kiosk https://rjc-library-3d.colossas895.workers.dev --edge-kiosk-type=fullscreen</div>
+          <button class="btn-soft sage" id="st-kiosk-go" style="justify-content:center;">⛶ Enter Fullscreen Student Kiosk</button>
         </div>
         <div class="set-card">
           <h4>Troubleshooting</h4>
@@ -5683,6 +5835,9 @@ function openSettingsModal(startTab = 'security') {
       }
       beep(true); toast('Library rules saved!');
     };
+    document.querySelectorAll('[data-aud-go]').forEach(btn => btn.onclick = () => {
+      catFlagFilter = btn.dataset.audGo; catLimit = 80; closeModal(); switchView('catalog'); renderCatalogFilters(); renderCatalogTable();
+    });
     if (document.getElementById('st-xlsx')) document.getElementById('st-xlsx').onclick = exportExcelWorkbook;
     if (document.getElementById('st-pdf')) document.getElementById('st-pdf').onclick = exportPDFReport;
     if (document.getElementById('st-csv')) document.getElementById('st-csv').onclick = exportCatalogCSV;
@@ -6037,7 +6192,7 @@ document.querySelectorAll('[data-quick-cat]').forEach(btn => btn.addEventListene
 document.getElementById('stk-open-3d')?.addEventListener('click', () => switchView('map'));
 document.getElementById('btn-zen-ui').onclick = () => {
   const on = document.body.classList.toggle('zen-ui');
-  document.getElementById('btn-zen-ui').textContent = on ? '◎ Show UI' : '◎ Full View';
+  document.getElementById('btn-zen-ui').textContent = on ? '◎ Exit full view' : '◎ Full view';
 };
 
 let fqT;
@@ -6363,7 +6518,7 @@ function setupPencilHeroAnimation() {
   const pencil = document.getElementById('sketch-pencil');
   const stage = document.getElementById('readers-stage');
   if (!inp || !mirror || !pencil || !stage) return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   let writeTimer = null;
   const syncMirrorStyle = () => {
@@ -6381,7 +6536,7 @@ function setupPencilHeroAnimation() {
     const rawX = mirror.getBoundingClientRect().width - inp.scrollLeft;
     const x = Math.max(0, Math.min(maxW, rawX));
     pencil.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
-    if (isTypingNow) {
+    if (isTypingNow && !reduced) {
       pencil.classList.add('writing');
       stage.classList.add('is-typing');
       clearTimeout(writeTimer);
@@ -6401,24 +6556,26 @@ function setupPencilHeroAnimation() {
     pencil.classList.remove('writing');
     stage.classList.remove('is-typing');
   });
-  // Gentle anchored cursor-follow parallax so the 3 students react live when you move the mouse!
+  // Gentle anchored cursor-follow parallax only when motion is allowed
   const hero = document.querySelector('.hero');
-  hero?.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || document.hidden) return;
-    const rect = hero.getBoundingClientRect();
-    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
-    stage.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0) rotate(${(nx * 0.9).toFixed(2)}deg)`;
-    if (document.activeElement !== inp && !inp.value) {
-      const sw = inp.clientWidth || 260;
-      const px = Math.max(0, Math.min(sw - 32, (nx * 0.5 + 0.5) * (sw - 40)));
-      pencil.style.transform = `translate3d(${Math.round(px)}px, 0, 0)`;
-    }
-  });
-  hero?.addEventListener('pointerleave', () => {
-    stage.style.transform = '';
-    if (!inp.value) pencil.style.transform = 'translate3d(0, 0, 0)';
-  });
+  if (!reduced) {
+    hero?.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || document.hidden) return;
+      const rect = hero.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
+      stage.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0) rotate(${(nx * 0.9).toFixed(2)}deg)`;
+      if (document.activeElement !== inp && !inp.value) {
+        const sw = inp.clientWidth || 260;
+        const px = Math.max(0, Math.min(sw - 32, (nx * 0.5 + 0.5) * (sw - 40)));
+        pencil.style.transform = `translate3d(${Math.round(px)}px, 0, 0)`;
+      }
+    });
+    hero?.addEventListener('pointerleave', () => {
+      stage.style.transform = '';
+      if (!inp.value) pencil.style.transform = 'translate3d(0, 0, 0)';
+    });
+  }
   window.addEventListener('resize', () => placePencil(false));
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('page-paused', document.hidden);
@@ -6432,8 +6589,51 @@ function setupPencilHeroAnimation() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+  function openPublicLocationModal(locRaw) {
+    const loc = String(locRaw || '').trim().toUpperCase();
+    const lMatch = loc.match(/^L([1-6])$/);
+    const rMatch = loc.match(/R(\d{1,2})/);
+    const sMatch = loc.match(/S([1-5])/);
+    if (lMatch) {
+      const ln = LINES.find(x => x.code === loc);
+      if (!ln) return;
+      const racksHtml = ln.racks.map(rn => {
+        const rm = RACK_BY_NUM[rn]; const cnt = books.filter(x => x.r === rn).length;
+        const av = books.filter(x => x.r === rn && statusOf(x) === 'available').length;
+        return `<button type="button" class="loan-row" data-pub-loc="R${String(rn).padStart(2,'0')}" style="width:100%;text-align:left;cursor:pointer;"><div class="loan-meta"><h4>Rack ${rn} — ${esc(rm?.en || '')}</h4><p>${esc(rm?.mr || '')} · ${av} of ${cnt} available</p></div><span class="status-pill st-available">Open</span></button>`;
+      }).join('');
+      openModal(`<h3>${esc(ln.name)}</h3><p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">${esc(ln.desc)} · Racks #${ln.racks[0]}–#${ln.racks[ln.racks.length-1]}</p><div class="list-stack" style="margin-top:12px;">${racksHtml}</div><div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>`);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.querySelectorAll('[data-pub-loc]').forEach(el => el.onclick = () => openPublicLocationModal(el.dataset.pubLoc));
+      return;
+    }
+    if (rMatch) {
+      const rn = Number(rMatch[1]);
+      const rm = RACK_BY_NUM[rn]; if (!rm) return;
+      if (sMatch) {
+        const sn = Number(sMatch[1]);
+        const list = books.filter(x => x.r === rn && x.rw === sn).sort((a, b) => (a.ps || 0) - (b.ps || 0));
+        const rows = list.slice(0, 60).map(x => `<div class="loan-row" data-pub-bk="${esc(x.id)}" style="cursor:pointer;"><div class="loan-meta"><h4>${esc(x.t)}</h4><p class="mono">${esc(x.no || x.id)} · Pos ${x.ps || 1}</p></div><span class="status-pill st-${statusOf(x)}">${statusOf(x)==='available'?'Available':statusOf(x)}</span></div>`).join('');
+        openModal(`<h3>Rack ${rn} · Shelf S0${sn} (${esc(rm.en)})</h3><p style="font-size:12px;color:var(--ink-2);margin-top:4px;">${list.length} assigned books (public availability — physical presence not guaranteed). Zero borrower details shown.</p><div class="list-stack" style="max-height:360px;overflow-y:auto;margin-top:10px;">${rows || '<p style="color:var(--ink-3);">Empty shelf right now.</p>'}</div><div class="modal-actions"><button class="btn-soft" id="pub-back-rack">← Back to Rack ${rn}</button><button class="btn-main" id="m-cancel">Close</button></div>`);
+        document.getElementById('m-cancel').onclick = closeModal;
+        document.getElementById('pub-back-rack').onclick = () => openPublicLocationModal(`R${String(rn).padStart(2,'0')}`);
+        document.querySelectorAll('[data-pub-bk]').forEach(el => el.onclick = () => openBookPreviewModal(el.dataset.pubBk));
+        return;
+      }
+      const shelvesHtml = [1,2,3,4,5].map(sn => {
+        const sBooks = books.filter(x => x.r === rn && x.rw === sn);
+        const av = sBooks.filter(x => statusOf(x) === 'available').length;
+        const cats = [...new Set(sBooks.map(x => (CATS[x.c]||CATS.other).label))].slice(0, 3).join(', ');
+        return `<button type="button" class="loan-row" data-pub-loc="${lineOf(rn)}-R${String(rn).padStart(2,'0')}-S${sn}" style="width:100%;text-align:left;cursor:pointer;"><div class="loan-meta"><h4>Shelf S0${sn} ${sn===1?'(Top)':sn===5?'(Bottom)':''}</h4><p>${esc(cats || 'Mixed')} · ${av} of ${sBooks.length} available</p></div><span class="status-pill st-available">Browse</span></button>`;
+      }).join('');
+      openModal(`<h3>Rack ${rn} — ${esc(rm.en)}</h3><p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">${esc(rm.mr)} · ${lineOf(rn)} · 5 physical shelves (S01 top → S05 bottom).</p><div class="list-stack" style="margin-top:12px;">${shelvesHtml}</div><div class="modal-actions"><button class="btn-soft sage" id="pub-3d">Show in 3D</button><button class="btn-main" id="m-cancel">Close</button></div>`);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('pub-3d').onclick = () => { closeModal(); const first = books.find(x => x.r === rn); if (first) locateIn3D(first, true); };
+      document.querySelectorAll('[data-pub-loc]').forEach(el => el.onclick = () => openPublicLocationModal(el.dataset.pubLoc));
+    }
+  }
   window.RJC_CLOUD.checkHealth().then(() => {
-    // Public shareable HTTPS links (?book=RJC-0001 or ?loc=R03 / L4-R03-S1) — zero login required!
+    // Public shareable HTTPS links (?book=RJC-0001 or ?loc=R03 / L4 / L4-R03-S1) — zero login required!
     try {
       const sp = new URLSearchParams(location.search);
       const bk = sp.get('book');
@@ -6441,17 +6641,7 @@ function setupPencilHeroAnimation() {
       if (bk && bookById.has(bk)) {
         openBookPreviewModal(bk);
       } else if (loc) {
-        const m = loc.match(/R(\d{1,2})/i);
-        const s = loc.match(/S(\d)/i);
-        if (m) {
-          const rn = Number(m[1]);
-          if (rn >= 1 && rn <= 32) {
-            findCat = 'all'; findPdfCat = ''; findLetter = 'all';
-            document.getElementById('find-q').value = `r${rn}`;
-            findPage = 1; renderFindResults();
-            toast(`Showing public shelf view: Rack ${rn}${s ? ` · Shelf S0${s[1]}` : ''}`);
-          }
-        }
+        openPublicLocationModal(loc);
       }
     } catch {}
   });
