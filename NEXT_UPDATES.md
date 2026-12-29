@@ -61,6 +61,15 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - [ ] Synchronize damage, repair, availability and loan status across devices. Ensure a delayed approval cannot close a newer loan.
 - [ ] **15. Audit the whole project.** Walk through every student and librarian flow, button, form and dialog. Test permissions, privacy, offline recovery, concurrent transactions, camera failures and printing. Check desktop, iPad and Android with touch, keyboard, pointer, zoom and both orientations. Record reproducible defects, missing steps and unnecessary work by screen, then retest fixes.
 
+### Physical library setup and visitor QR codes
+
+- [ ] **16. Make setup easy in Shelf Studio and Scan & Print.** Start with a visual choice of Book sticker, Aisle sign, Rack sign or Shelf strip. Show an actual label preview and explain what scanning it opens. Let staff choose an aisle, tap a numbered rack on the floor plan, then select a shelf or all five. Keep the selection, label count and print action visible. Support large touch targets, drag and drop, tap-to-move, undo and a preview before saving. Printing must never move books or change the catalog.
+- [ ] **17. Make signs useful on ordinary phones.** Current signs encode internal identifiers. Before mass printing, plan stable public HTTPS links that open without an app or login. Keep existing scanner codes working and teach the kiosk to recognize the new links. Show only public information in Marathi and English.
+  - **Aisle** — aisle name, rack range, subjects and directions from the entrance.
+  - **Rack** — large rack number, aisle and subject, map highlight and five tappable shelves from top to bottom. Show each shelf’s categories, assigned book count and available count. Let visitors search this rack.
+  - **Shelf** — rack and row in plain words, ordered book list, book numbers, availability and where each copy belongs. Distinguish assigned location from verified physical presence. Never reveal borrower details.
+  - [ ] Pilot one rack before printing the whole library. Confirm the floor plan and numbering against the room, attach signs, scan with Android and iPad, place books in shelf order and verify each copy by scanning. Correct mismatches before repeating rack by rack. Mark unverified shelves clearly and preserve existing placements and IDs.
+
 ## Pending Checklist (Add New Items Anytime)
 - [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
   - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
