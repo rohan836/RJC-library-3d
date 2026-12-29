@@ -2,9 +2,9 @@
 
 A zero-build, single-page **WebGL/Three.js Digital Twin + Live Library Kiosk** for **R. J. Chaware School & Convent Library (Karanja (Lad), Washim)**, built from the school's 207-page catalog PDF (**7,031 books**) and 2 walkthrough videos, deployed live on **Cloudflare Workers + D1**: `https://rjc-library-3d.colossas895.workers.dev`.
 
-- **Roadmap & Live Checklist:** [`NEXT_UPDATES.md`](./NEXT_UPDATES.md) · **Librarian Guide (EN + मराठी):** [`LIBRARIAN_GUIDE.md`](./LIBRARIAN_GUIDE.md)
-- **Design System:** [`DESIGN.md`](./DESIGN.md) · **Agent Skill:** [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)
-- **Build Log & Data Contract:** [`PROJECT_LOG.md`](./PROJECT_LOG.md) · **Agent Rules:** [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md)
+- **Roadmap & Live Checklist:** [`docs/NEXT_UPDATES.md`](./docs/NEXT_UPDATES.md) · **Librarian Guide (EN + मराठी):** [`docs/LIBRARIAN_GUIDE.md`](./docs/LIBRARIAN_GUIDE.md)
+- **Design System:** [`docs/DESIGN.md`](./docs/DESIGN.md) · **Deployment & Handover:** [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) · **Agent Skill:** [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)
+- **Build Log & Data Contract:** [`docs/PROJECT_LOG.md`](./docs/PROJECT_LOG.md) · **Security Policy:** [`SECURITY.md`](./SECURITY.md) · **Agent Rules:** [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md)
 
 ## Quick Start
 
@@ -60,8 +60,9 @@ python -m http.server 8765
 - `library_kiosk.html` — Unified single-page kiosk & embedded 3D Map shell.
 - `rj_chavre_library_3d.html` — Standalone/embeddable Three.js 3D viewer & `✎ Build` simulator.
 - `catalog_rjc.json` / `catalog_rjc.js` — Live working 7,031-book catalog reflowed to 5 rows/rack (`S01..S05`).
+- `assets/` — Active images, crests, and PWA icons (`rjc_logo.png`, `rjc_crest_sketch.jpg`, `hero_readers.jpg`, `hero_wallpaper_sketch.jpg`, `hero_books_doodle.jpg`, `apple-touch-icon.png`, `icon.svg`).
 - **`source_data/` (IMMUTABLE VAULT · tagged `catalog-source-v1`)** — Original 207-page PDF (`RJC_Library_Catalog_Original_2026-12-28.pdf`), complete 7,031-row Markdown table (`catalog_rjc_immutable.md`), CSV, JSON, `PDF_CATALOG_ARCHIVE.md`, and `CATALOG_CHECKSUM.sha256`.
-- `PROJECT_LOG.md` · `AGENTS.md` · `CLAUDE.md` · `LIBRARIES.md` — Project blueprint, coding-agent rules, and dependencies.
+- `docs/` — [`DESIGN.md`](./docs/DESIGN.md), [`DEPLOYMENT.md`](./docs/DEPLOYMENT.md), [`LIBRARIAN_GUIDE.md`](./docs/LIBRARIAN_GUIDE.md), [`LIBRARIES.md`](./docs/LIBRARIES.md), [`NEXT_UPDATES.md`](./docs/NEXT_UPDATES.md), and [`PROJECT_LOG.md`](./docs/PROJECT_LOG.md).
 
 ## License
 

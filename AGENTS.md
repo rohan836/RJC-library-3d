@@ -2,7 +2,7 @@
 
 Coding-agent instructions for **R. J. Chaware School & Convent Library** — a zero-build, single-page WebGL/Three.js Digital Twin + Live Library Kiosk deployed on **Cloudflare Workers + D1**.
 
-Read [`NEXT_UPDATES.md`](./NEXT_UPDATES.md), [`DESIGN.md`](./DESIGN.md), [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md), and [`PROJECT_LOG.md`](./PROJECT_LOG.md) before editing. Keep **all `.md` files** synced as tasks ship.
+Read [`docs/NEXT_UPDATES.md`](./docs/NEXT_UPDATES.md), [`docs/DESIGN.md`](./docs/DESIGN.md), [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md), and [`docs/PROJECT_LOG.md`](./docs/PROJECT_LOG.md) before editing. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) for Cloudflare/D1 handover and [`SECURITY.md`](./SECURITY.md) for security boundaries.
 
 ## Commands
 - Verify integrity, JSON, JS syntax, PDF SHA-256 & bump cache tag:
@@ -27,6 +27,8 @@ Read [`NEXT_UPDATES.md`](./NEXT_UPDATES.md), [`DESIGN.md`](./DESIGN.md), [`.agen
 - `library_kiosk.html` — Unified SPA (Find Books, embedded full-screen 3D Map, 4-action Library Desk with inline camera, Catalog, 5-row Shelf Studio with Tap-to-Move, tabbed Scan & Print with explicit batch clean white QR stickers, zero-jump Settings Center, `IndexedDB` + D1 sync, Undo `Ctrl+Z`, CSV/Excel/PDF exports).
 - `rj_chavre_library_3d.html` — Three.js 3D scene (`Realistic 3D`, `CAD Blueprint`, `Gaussian Splat` point-cloud preview), 5-row double-sided racks, VR hardcover pull-out book with live QR, `WASD` + `↑↓←→` camera split, `Walls: Glass/Solid/Open`, and `✎ Build` Rack Builder & Simulator.
 - `catalog_rjc.json` / `catalog_rjc.js` — Live working 7,031-book catalog (`window.RJC_CATALOG`), reflowed to 5 rows/rack (`S01..S05`).
+- `assets/` — Active images, crests, and PWA icons (`rjc_logo.png`, `rjc_crest_sketch.jpg`, `hero_readers.jpg`, `hero_wallpaper_sketch.jpg`, `hero_books_doodle.jpg`, `apple-touch-icon.png`, `icon.svg`).
+- `docs/` — Reference & operations docs (`DESIGN.md`, `DEPLOYMENT.md`, `LIBRARIAN_GUIDE.md`, `LIBRARIES.md`, `NEXT_UPDATES.md`, `PROJECT_LOG.md`; excluded from public deploy via `.assetsignore`).
 - `source_data/` — **IMMUTABLE VAULT. NEVER EDIT OR DELETE.** Original 207-page PDF + SHA-256 manifest + `catalog_rjc_immutable.{md,csv,json}`.
 
 ## Critical Gotchas & Spatial Invariants
@@ -39,7 +41,7 @@ Read [`NEXT_UPDATES.md`](./NEXT_UPDATES.md), [`DESIGN.md`](./DESIGN.md), [`.agen
 - **CAD & Splat parity:** Call `registerMesh(mesh, isWall)` on new visible solid meshes and keep `buildGaussianSplatCloud()` aligned.
 - **Never** modify `source_data/` or lose books on rack deletion (unassigned books must retain status safely in `Staging Box` `r = 0`).
 - **Never** commit raw `.mp4` videos or claim the point-cloud preview is a trained COLMAP/3DGS `.splat` capture.
-- **UI & Motion Standards (read `DESIGN.md` + `.agents/skills/rjc-ui-design/SKILL.md`):**
+- **UI & Motion Standards (read `docs/DESIGN.md` + `.agents/skills/rjc-ui-design/SKILL.md`):**
   - Keep **zero-jump 2-tier filter/sort bars** (dynamic counts never share a `flex-wrap` row with status/language/sort pills).
   - Never use raw OS blue `<select>` dropdowns in student dialogs (use custom cream/sage popovers; keep global `select` harmonized).
   - Use **game-physics FLIP** (`.modal.collector-card` flies out of & back into its shelf card with a golden landing pulse), elastic rubber-spring hover/tap, and biscuit bevel 3D shadows — GPU `transform`/`opacity` only, auto-paused on hover/focus/`prefers-reduced-motion`.

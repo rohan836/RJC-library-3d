@@ -1,4 +1,4 @@
 # CLAUDE.md
 
 @AGENTS.md
-@PROJECT_LOG.md
+@docs/PROJECT_LOG.md

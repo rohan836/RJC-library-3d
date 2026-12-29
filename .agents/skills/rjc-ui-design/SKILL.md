@@ -9,7 +9,7 @@ description: >-
 
 # R. J. Chaware Library UI & UX Guardrails
 
-Always read [`DESIGN.md`](../../../DESIGN.md) alongside [`AGENTS.md`](../../../AGENTS.md) before editing `library_kiosk.html` or `rj_chavre_library_3d.html`.
+Always read [`docs/DESIGN.md`](../../../docs/DESIGN.md) alongside [`AGENTS.md`](../../../AGENTS.md) before editing `library_kiosk.html` or `rj_chavre_library_3d.html`.
 
 ## Pre-Edit Checklist
 1. **Palette & Tone Parity:** Use `#F7F1E3` sunlit cream (60%), `#2B5B53` storybook sage & `#342A2C` espresso-plum ink (30%), `#D46642` clay terracotta, `#E9B44C` sun-ochre, `#6B4E71` dusty plum, `#4F7590` story sky (10%), plus `Kalam`/`Baloo 2` display headings across the kiosk and `Fraunces` in 3D viewer. Never add status dots beside the school name.

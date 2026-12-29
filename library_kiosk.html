@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="RJC Library" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
 <link rel="preload" href="./catalog_rjc.js" as="script" />
-<link rel="preload" href="./rjc_logo.png" as="image" />
-<link rel="preload" href="./hero_readers.jpg" as="image" />
-<link rel="preload" href="./hero_wallpaper_sketch.jpg" as="image" />
+<link rel="preload" href="./assets/rjc_logo.png" as="image" />
+<link rel="preload" href="./assets/hero_readers.jpg" as="image" />
+<link rel="preload" href="./assets/hero_wallpaper_sketch.jpg" as="image" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" href="./rjc_logo.png" type="image/png" />
+<link rel="icon" href="./assets/rjc_logo.png" type="image/png" />
 <title>R. J. Chaware School &amp; Convent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1358,7 +1358,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: url("./hero_wallpaper_sketch.jpg") center top / cover no-repeat;
+    background: url("./assets/hero_wallpaper_sketch.jpg") center top / cover no-repeat;
     opacity: 0.72;
     mix-blend-mode: multiply;
     transform: translateZ(0);
@@ -2454,7 +2454,7 @@
   <!-- ===== UNIFIED SINGLE TOP BAR (Student view stays clean; admin controls only inside Librarian Studio) ===== -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark"><img src="./rjc_logo.png" alt="R. J. Chaware School &amp; Convent logo" /></div>
+      <div class="brand-mark"><img src="./assets/rjc_logo.png" alt="R. J. Chaware School &amp; Convent logo" /></div>
       <div>
         <div class="brand-name">R. J. Chaware School &amp; Convent</div>
         <div class="brand-sub"><span id="hdr-stats">School Library · ग्रंथालय</span></div>
@@ -2492,8 +2492,8 @@
 
             <div class="search-wrap" id="search-wrap">
               <div class="readers-stage" id="readers-stage" aria-hidden="true">
-                <img src="./rjc_crest_sketch.jpg" alt="" class="readers-crest-wm" width="220" height="220" decoding="async" />
-                <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
+                <img src="./assets/rjc_crest_sketch.jpg" alt="" class="readers-crest-wm" width="220" height="220" decoding="async" />
+                <img src="./assets/hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
                 <svg class="readers-notebook-scribble" viewBox="0 0 36 12" fill="none" aria-hidden="true">
                   <path d="M2 8 Q 9 3, 16 8 T 34 5" stroke="#C97355" stroke-width="1.8" stroke-linecap="round"/>
                 </svg>
@@ -2547,7 +2547,7 @@
 
           <div class="hero-right">
             <aside id="smart-scan" aria-label="Smart Scan">
-              <img src="./hero_books_doodle.jpg" alt="" class="scan-doodle-badge" width="68" height="68" aria-hidden="true" />
+              <img src="./assets/hero_books_doodle.jpg" alt="" class="scan-doodle-badge" width="68" height="68" aria-hidden="true" />
               <div class="scan-lens">
                 <video autoplay muted playsinline hidden></video><i aria-hidden="true"></i>
                 <div class="scan-face">
@@ -3402,7 +3402,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r17' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r18' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {

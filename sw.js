@@ -1,18 +1,18 @@
 /* R. J. Chavre School Library — Offline-First PWA Service Worker */
-const CACHE_NAME = 'rjc-library-20261229r17';
+const CACHE_NAME = 'rjc-library-20261229r18';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './library_kiosk.html',
   './rj_chavre_library_3d.html',
   './manifest.json',
-  './rjc_logo.png',
-  './apple-touch-icon.png',
-  './hero_readers.jpg',
-  './hero_wallpaper_sketch.jpg',
-  './hero_books_doodle.jpg',
-  './rjc_crest_sketch.jpg',
-  './icon.svg',
+  './assets/rjc_logo.png',
+  './assets/apple-touch-icon.png',
+  './assets/hero_readers.jpg',
+  './assets/hero_wallpaper_sketch.jpg',
+  './assets/hero_books_doodle.jpg',
+  './assets/rjc_crest_sketch.jpg',
+  './assets/icon.svg',
   './catalog_rjc.js',
   './vendor/qrcode.min.js',
   './vendor/jsQR.min.js',

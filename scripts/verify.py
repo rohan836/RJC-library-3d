@@ -102,7 +102,9 @@ def check_assets_and_secrets() -> list[str]:
         "vendor/qrcode.min.js",
         "vendor/jsQR.min.js",
         "vendor/xlsx.full.min.js",
-        "icon.svg",
+        "assets/icon.svg",
+        "assets/rjc_logo.png",
+        "assets/hero_wallpaper_sketch.jpg",
         "manifest.json",
         "sw.js",
     ):
