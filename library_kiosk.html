@@ -55,7 +55,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  html { scrollbar-gutter: stable; }
+  html { scrollbar-gutter: stable; background: #F7F1E3; }
   body {
     font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     background: var(--bg);
@@ -1051,13 +1051,64 @@
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
   .toast {
-    position: fixed; top: 76px; right: 24px; z-index: 120;
-    background: #231F1B; color: #FFFDF9; padding: 12px 18px; border-radius: 14px;
-    font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
-    transform: translateY(-12px); opacity: 0; pointer-events: none;
-    transition: all 0.24s var(--ease); max-width: 380px;
+    position: fixed;
+    left: 50%;
+    bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+    top: auto;
+    right: auto;
+    z-index: 160;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(92vw, 440px);
+    padding: 11px 18px 11px 12px;
+    border-radius: 999px;
+    background: #FFFDF8;
+    color: var(--ink);
+    font-family: var(--font-playful);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    border: 2.5px solid #FFFDF8;
+    box-shadow:
+      0 5px 0 #D6C3A5,
+      0 14px 32px rgba(52, 42, 44, 0.22),
+      inset 0 0 0 1.5px rgba(52, 42, 44, 0.10);
+    transform: translate(-50%, 18px) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.34s var(--spring-bounce), opacity 0.22s ease;
   }
-  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  .toast-ico {
+    width: 24px; height: 24px; border-radius: 999px; flex: 0 0 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #FFFDF8;
+    background: var(--sage);
+  }
+  .toast.t-warn .toast-ico { background: var(--terra); }
+  .toast.t-warn { box-shadow: 0 5px 0 #D9A994, 0 14px 32px rgba(52, 42, 44, 0.22), inset 0 0 0 1.5px rgba(212, 102, 66, 0.28); }
+  .toast.t-info .toast-ico { background: var(--ochre); }
+  .toast.t-info { box-shadow: 0 5px 0 #E0C585, 0 14px 32px rgba(52, 42, 44, 0.22), inset 0 0 0 1.5px rgba(201, 145, 36, 0.28); }
+  /* Inline notification inside Book Preview Comments & Issue Reports */
+  .bp-note-fb {
+    display: none; align-items: center; gap: 7px;
+    margin-top: 8px; padding: 7px 12px; border-radius: 12px;
+    font-family: var(--font-playful); font-size: 12.5px; font-weight: 700;
+    border: 1.5px solid transparent;
+  }
+  .bp-note-fb.show { display: inline-flex; }
+  .bp-note-fb.warn { background: var(--terra-soft); color: #9E3F1E; border-color: rgba(212, 102, 66, 0.30); animation: fb-nudge 0.32s ease; }
+  .bp-note-fb.ok { background: var(--sage-soft); color: var(--sage); border-color: rgba(43, 91, 83, 0.25); }
+  @keyframes fb-nudge {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    65% { transform: translateX(4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bp-note-fb.warn { animation: none; }
+    .toast { transition: opacity 0.15s ease; }
+  }
 
   /* Shelf & Rack Printable Sticker Variants */
   .shelf-strip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-top: 14px; }
@@ -1117,9 +1168,12 @@
   .modal { max-height: 90dvh; }
   .rack-rail { max-height: calc(100dvh - 200px); }
   .toast {
-    top: calc(74px + var(--safe-t));
-    right: max(16px, var(--safe-r));
-    max-width: min(380px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+    bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 74px));
+    top: auto;
+    right: auto;
+    left: 50%;
+    max-width: min(92vw, calc(100vw - 24px - var(--safe-l) - var(--safe-r)));
+    font-size: 12.8px;
   }
 
   /* Gate sticky desktop hover zoom so iOS/Android cards never stay stuck enlarged after tap */
@@ -3077,9 +3131,16 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 let toastTimer;
-function toast(msg) {
+function toast(msg, kind = '') {
   const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
+  if (!el) return;
+  const s = String(msg ?? '');
+  const auto = kind || (/please|could not|failed|error|cannot|invalid|blocked|missing|empty|no |not |wrong|locked/i.test(s) ? 'warn' : /copied|saved|added|sent|updated|restored|marked|unlocked|synced|exported|ready|approved/i.test(s) ? 'ok' : 'info');
+  const icon = auto === 'warn' ? '!' : auto === 'ok' ? '✓' : '✦';
+  el.classList.remove('t-warn', 't-ok', 't-info');
+  el.classList.add('t-' + auto);
+  el.innerHTML = `<span class="toast-ico" aria-hidden="true">${icon}</span><span>${esc(s)}</span>`;
+  el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
 }
@@ -3229,7 +3290,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r13' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r14' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3571,6 +3632,7 @@ function openBookPreviewModal(bookId, sourceEl = null) {
         <input id="bp-n-txt" placeholder="Write a comment or report an issue…" style="flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />
         <button class="btn-soft sage" id="bp-n-post" style="padding:7px 12px;font-size:12px;">Post</button>
       </div>
+      <div class="bp-note-fb" id="bp-n-feedback" role="status" aria-live="polite"></div>
     </div>
     <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-soft);">
       <div style="font-size:12px;font-weight:800;color:var(--ink);">Related Books <span style="font-weight:500;color:var(--ink-3);">(same author or exact PDF category)</span></div>
@@ -3677,18 +3739,30 @@ function openBookPreviewModal(bookId, sourceEl = null) {
     });
   };
   loadNotes();
+  const showNoteFb = (text, kind = 'warn') => {
+    const fb = document.getElementById('bp-n-feedback');
+    if (!fb) return toast(text, kind);
+    fb.className = 'bp-note-fb show ' + kind;
+    fb.innerHTML = `<span aria-hidden="true">${kind === 'ok' ? '✓' : '!'}</span><span>${esc(text)}</span>`;
+    if (kind === 'ok') setTimeout(() => { if (fb) fb.classList.remove('show'); }, 3500);
+  };
   document.getElementById('bp-n-post')?.addEventListener('click', async () => {
-    const txt = document.getElementById('bp-n-txt').value.trim();
-    if (txt.length < 2) return toast('Please write a short comment or report');
+    const inp = document.getElementById('bp-n-txt');
+    const txt = inp.value.trim();
+    if (txt.length < 2) {
+      showNoteFb('Please write a short comment or issue before posting.', 'warn');
+      inp.focus();
+      return;
+    }
     const noteType = document.getElementById('bp-n-type').value;
     const authorName = document.getElementById('bp-n-who')?.value.trim() || (role === 'librarian' ? 'Librarian' : 'Student');
     if (window.RJC_CLOUD?.mode === 'd1') {
       const r = await fetch('/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId: b.id, authorName, noteType, noteText: txt }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) return toast(d.error || 'Could not save note');
+      if (!r.ok) return showNoteFb(d.error || 'Could not save note. Try again.', 'warn');
       if (d.privateReport) {
-        document.getElementById('bp-n-txt').value = '';
-        toast('Issue report sent privately to the librarian.');
+        inp.value = '';
+        showNoteFb('Issue report sent privately to the librarian.', 'ok');
         loadNotes();
         return;
       }
@@ -3699,8 +3773,8 @@ function openBookPreviewModal(bookId, sourceEl = null) {
       state.notes[b.id] = [{ id: 'N-' + Date.now(), authorName, authorRole: role, noteType, noteText: txt, createdAt: new Date().toISOString() }].concat(state.notes[b.id] || []);
       persist();
     }
-    document.getElementById('bp-n-txt').value = '';
-    toast('Comment saved!'); renderCurrent(); loadNotes();
+    inp.value = '';
+    showNoteFb('Comment saved!', 'ok'); renderCurrent(); loadNotes();
   });
 }
 
