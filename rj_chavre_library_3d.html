@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="theme-color" content="#2D5A4C" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="preload" href="./catalog_rjc.js" as="script" />
 <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
 <link rel="icon" href="./rjc_logo.png" type="image/png" />
@@ -310,13 +313,141 @@
     display: inline-block; padding: 3px 9px; border-radius: 99px;
     background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 800; margin-bottom: 8px;
   }
-  body.embed #legend-pill { bottom: 64px; right: 12px; }
-  body.embed #walk-hint { bottom: 64px; }
-
   @media (max-width: 900px) {
     .brand p { display: none; }
     #legend-pill { display: none; }
   }
+
+  /* ===== ANDROID, iOS & iPAD 3D VIEWER LAYER ===== */
+  :root {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  #canvas-wrap, #canvas-wrap canvas {
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #topbar {
+    top: calc(12px + var(--safe-t));
+    left: max(12px, var(--safe-l));
+    right: max(12px, var(--safe-r));
+  }
+  #bottom-bar {
+    bottom: calc(12px + var(--safe-b));
+    max-width: calc(100vw - 20px - var(--safe-l) - var(--safe-r));
+    -webkit-overflow-scrolling: touch;
+  }
+  body.embed #bottom-bar { bottom: calc(10px + var(--safe-b)); }
+  body.embed #topbar {
+    top: calc(70px + var(--safe-t));
+    left: max(12px, var(--safe-l));
+    right: max(12px, var(--safe-r));
+  }
+  body.embed #sidebar {
+    top: calc(70px + var(--safe-t));
+    bottom: calc(64px + var(--safe-b));
+    left: max(12px, var(--safe-l));
+  }
+  #sidebar {
+    top: calc(68px + var(--safe-t));
+    bottom: calc(68px + var(--safe-b));
+    left: max(12px, var(--safe-l));
+  }
+  #detail-card { max-height: calc(100dvh - 142px - var(--safe-t) - var(--safe-b)); }
+  body.embed #detail-card { max-height: calc(100dvh - 188px - var(--safe-t) - var(--safe-b)); }
+  #builder-panel { max-height: calc(100dvh - 136px - var(--safe-t) - var(--safe-b)); }
+  body.embed #builder-panel { max-height: calc(100dvh - 188px - var(--safe-t) - var(--safe-b)); }
+
+  /* On-screen Touch Walk D-Pad (shown ONLY in Walk mode on touch screens!) */
+  #touch-walk-pad {
+    position: fixed; left: max(14px, var(--safe-l)); bottom: calc(72px + var(--safe-b));
+    z-index: 26; display: none;
+    grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 6px;
+    padding: 8px; border-radius: 20px;
+    background: rgba(255, 253, 249, 0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 28px rgba(42, 30, 18, 0.16);
+  }
+  body.is-walk.is-touch #touch-walk-pad { display: grid; }
+  body.embed.is-walk.is-touch #touch-walk-pad { bottom: calc(128px + var(--safe-b)); }
+  .tw-btn {
+    border: none; border-radius: 13px; background: rgba(45, 90, 76, 0.14); color: var(--accent);
+    font-size: 16px; font-weight: 800; display: grid; place-items: center;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .tw-btn:active, .tw-btn.pressed { background: var(--accent); color: #FFFDF9; }
+  .tw-up { grid-column: 2; grid-row: 1; }
+  .tw-left { grid-column: 1; grid-row: 2; }
+  .tw-down { grid-column: 2; grid-row: 2; }
+  .tw-right { grid-column: 3; grid-row: 2; }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .search-box input, .bp-field input, .bp-field select { font-size: 16px !important; }
+    .detail-close { width: 34px; height: 34px; font-size: 14px; }
+    .dock-btn { min-height: 40px; padding: 0 12px; }
+    .mode-btn { min-height: 36px; }
+  }
+
+  /* Tablet Portrait (768-1023px): overlay drawers keep 3D canvas unobstructed */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    #sidebar { width: 292px; }
+    #toggle-sidebar { left: 312px; }
+    #sidebar.collapsed + #toggle-sidebar { left: max(12px, var(--safe-l)); }
+    body.embed #topbar { top: calc(66px + var(--safe-t)); }
+  }
+
+  /* Phone (< 768px): Bottom-sheet sidebar / detail card / rack builder + clean top mode pills! */
+  @media (max-width: 767px) {
+    .brand { display: none; }
+    .kiosk-back-link { padding: 0 10px; font-size: 11px; height: 38px; display: inline-flex; align-items: center; }
+    #topbar { justify-content: flex-end; gap: 6px; top: calc(8px + var(--safe-t)); }
+    body.embed #topbar { top: calc(60px + var(--safe-t)); left: max(8px, var(--safe-l)); right: max(8px, var(--safe-r)); justify-content: center; }
+    .mode-btn { font-size: 11px; padding: 6px 10px; }
+
+    /* Move 3D camera bar safely above the phone kiosk's bottom tab bar when embedded */
+    #bottom-bar { height: 46px; bottom: calc(8px + var(--safe-b)); padding: 3px 5px; }
+    body.embed #bottom-bar { bottom: calc(68px + var(--safe-b)); }
+    #legend-pill { display: none !important; }
+    #walk-hint { display: none !important; }
+
+    /* Floating toggle button for directory drawer */
+    #toggle-sidebar {
+      top: calc(60px + var(--safe-t)); left: max(10px, var(--safe-l));
+      width: auto; min-width: 40px; padding: 0 12px; height: 40px; border-radius: 12px;
+      font-size: 12px;
+    }
+    body.embed #toggle-sidebar { top: calc(108px + var(--safe-t)); }
+    #sidebar:not(.collapsed) + #toggle-sidebar {
+      left: max(10px, var(--safe-l));
+    }
+
+    /* Sidebar, Detail Card & Rack Builder become clean bottom sheets on phone */
+    #sidebar, body.embed #sidebar {
+      top: auto; left: max(8px, var(--safe-l)); right: max(8px, var(--safe-r));
+      bottom: calc(62px + var(--safe-b));
+      width: auto; height: 50dvh; max-height: 50dvh;
+      border-radius: 22px;
+      transform: translateY(0);
+    }
+    body.embed #sidebar { bottom: calc(122px + var(--safe-b)); height: 46dvh; max-height: 46dvh; }
+    #sidebar.collapsed, body.embed #sidebar.collapsed {
+      transform: translateY(calc(100% + 220px)) !important;
+      opacity: 0; pointer-events: none; visibility: hidden;
+    }
+
+    #detail-card, body.embed #detail-card,
+    #builder-panel, body.embed #builder-panel {
+      top: auto; left: max(8px, var(--safe-l)); right: max(8px, var(--safe-r));
+      bottom: calc(62px + var(--safe-b));
+      width: auto; max-height: 48dvh;
+      border-radius: 22px;
+    }
+    body.embed #detail-card, body.embed #builder-panel { bottom: calc(122px + var(--safe-b)); max-height: 45dvh; }
+  }
+
 </style>
 </head>
 <body>
@@ -400,6 +531,12 @@
   </div>
 </div>
 
+<div id="touch-walk-pad" aria-label="Touch walk controls">
+  <button class="tw-btn tw-up" data-tw="KeyW" aria-label="Forward">▲</button>
+  <button class="tw-btn tw-left" data-tw="KeyA" aria-label="Left">◀</button>
+  <button class="tw-btn tw-down" data-tw="KeyS" aria-label="Back">▼</button>
+  <button class="tw-btn tw-right" data-tw="KeyD" aria-label="Right">▶</button>
+</div>
 <div id="walk-hint">WASD Move · ↑↓←→ Look / Tilt · Q/E Up-Down · Shift Fast · Pad Look · Esc Orbit</div>
 
 <div id="legend-pill">
@@ -2478,7 +2615,7 @@ document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()
 document.getElementById('toggle-sidebar').addEventListener('click', () => {
   const sb = document.getElementById('sidebar');
   sb.classList.toggle('collapsed');
-  document.getElementById('toggle-sidebar').textContent = sb.classList.contains('collapsed') ? '▶' : '◀';
+  document.getElementById('toggle-sidebar').textContent = sb.classList.contains('collapsed') ? (window.innerWidth < 768 ? '☰ Racks' : '▶') : (window.innerWidth < 768 ? '✕' : '◀');
 });
 
 document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
@@ -2501,11 +2638,58 @@ bindToggle('tog-pipes', gPipes);
 bindToggle('tog-roof', gRoof);
 bindToggle('tog-dims', gCad);
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+
+// Touch & Mobile/iPad ergonomics
+const IS_TOUCH_DEVICE = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+if (IS_TOUCH_DEVICE) document.body.classList.add('is-touch');
+
+// Auto-collapse sidebar on phones & portrait tablets so 3D view starts unobstructed
+if (window.innerWidth < 1024) {
+  const sbInit = document.getElementById('sidebar');
+  if (sbInit) {
+    sbInit.classList.add('collapsed');
+    document.getElementById('toggle-sidebar').textContent = window.innerWidth < 768 ? '☰ Racks' : '▶';
+  }
+}
+
+// Keep mobile sheets mutually exclusive so they never bury the 3D scene
+const _origToggleSb = document.getElementById('toggle-sidebar');
+if (_origToggleSb) {
+  _origToggleSb.addEventListener('click', () => {
+    const sb = document.getElementById('sidebar');
+    if (window.innerWidth < 768 && !sb.classList.contains('collapsed')) {
+      document.getElementById('detail-card')?.classList.remove('show');
+      document.getElementById('builder-panel')?.classList.remove('show');
+    }
+  });
+}
+
+// Bind Touch Walk D-Pad buttons directly to walkKeys
+document.querySelectorAll('#touch-walk-pad [data-tw]').forEach(btn => {
+  const code = btn.dataset.tw;
+  const setKey = (on) => { walkKeys[code] = on; btn.classList.toggle('pressed', on); };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); setKey(true); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => setKey(false)));
 });
+
+// Sync body.is-walk with walkMode so Touch D-Pad only displays inside Walk mode
+const _syncWalkClass = () => document.body.classList.toggle('is-walk', !!walkMode);
+setInterval(_syncWalkClass, 250);
+
+// Handle orientation changes & iPad Split View / visualViewport resizes smoothly
+function resizeViewport3D() {
+  const w = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (w > 0 && h > 0) {
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+}
+window.addEventListener('orientationchange', () => setTimeout(resizeViewport3D, 160));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeViewport3D);
+
+window.addEventListener('resize', resizeViewport3D);
 
 // =========================================================================
 // 17. ANIMATION LOOP

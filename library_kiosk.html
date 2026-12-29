@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="theme-color" content="#2D5A4C" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="RJC Library" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="preload" href="./catalog_rjc.js" as="script" />
 <link rel="preload" href="./rjc_logo.png" as="image" />
 <link rel="manifest" href="./manifest.json" />
@@ -865,7 +870,6 @@
   }
   .alpha-pill:hover { background: var(--sage-soft); color: var(--sage); transform: translateY(-1px); }
   .alpha-pill.active { background: var(--sage); color: #FFFDF9; box-shadow: 0 4px 10px rgba(45, 90, 76, 0.24); }
-  .alpha-pill.active { background: var(--sage); color: #FFFDF9; }
 
   .pager-bar {
     display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
@@ -978,6 +982,209 @@
   .rp-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
 
   /* Print Stylesheet (A4 QR Labels, Slips, Restore Map) */
+
+  /* ===== ANDROID, iOS & iPAD RESPONSIVE LAYER (SAFE AREAS + dvh + TOUCH TARGETS) ===== */
+  :root {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  button, .chip, .dock-btn, .alpha-pill, .pg-btn, .sf-pill, .book-card, .real-book {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app-shell {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: calc(68px + var(--safe-t));
+    padding-bottom: calc(40px + var(--safe-b));
+    padding-left: var(--safe-l);
+    padding-right: var(--safe-r);
+  }
+  .topbar {
+    top: 0;
+    height: calc(62px + var(--safe-t));
+    padding: var(--safe-t) max(14px, var(--safe-r)) 0 max(14px, var(--safe-l));
+  }
+  .map-stage-wrap {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    width: 100dvw;
+  }
+  .suggest-pop { max-height: min(360px, calc(100dvh - 280px)); }
+  .modal { max-height: 90dvh; }
+  .rack-rail { max-height: calc(100dvh - 200px); }
+  .toast {
+    top: calc(74px + var(--safe-t));
+    right: max(16px, var(--safe-r));
+    max-width: min(380px, calc(100vw - 32px - var(--safe-l) - var(--safe-r)));
+  }
+
+  /* Gate sticky desktop hover zoom so iOS/Android cards never stay stuck enlarged after tap */
+  @media (hover: none), (pointer: coarse) {
+    .book-card:hover {
+      transform: none;
+      box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 30, 18, 0.05);
+    }
+    .book-card:hover .real-book { transform: none; }
+    .book-card:active { transform: scale(0.985); }
+    .search-hint { display: none !important; }
+    /* Stop iOS Safari / iPadOS auto-zoom when tapping any input below 16px */
+    input, select, textarea { font-size: 16px !important; }
+    /* 44px+ comfortable touch targets (Apple HIG + Material Design) */
+    .alpha-pill { min-width: 38px; height: 38px; padding: 0 10px; font-size: 12.5px; }
+    .pg-btn { min-width: 42px; height: 42px; padding: 0 13px; }
+    .sf-pill { min-height: 36px; padding: 6px 12px; display: inline-flex; align-items: center; }
+    .chip { min-height: 38px; }
+    .dock-btn { min-height: 40px; }
+    .btn-soft { min-height: 38px; }
+  }
+
+  /* Fluid grids preventing horizontal overflow on 360px phones */
+  .book-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr)); }
+  .shelf-strip-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .rack-plate-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .scan-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  @media (max-width: 1020px) { .scan-grid { grid-template-columns: minmax(0, 1fr); } }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+
+  /* Tablet Portrait (iPad mini 744, Android Tab 800, iPad/Air 820, Pro 11" 834 .. 1023px) */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .topbar { gap: 8px; padding-left: max(12px, var(--safe-l)); padding-right: max(12px, var(--safe-r)); }
+    .brand-name { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: none; }
+    body.role-librarian .topbar .dock {
+      max-width: 56vw; overflow-x: auto; scrollbar-width: none;
+    }
+    body.role-librarian .topbar .dock::-webkit-scrollbar { display: none; }
+    .shelf-carousel .book-card { width: 332px; min-width: 332px; max-width: 332px; }
+    .hero h1 { font-size: clamp(28px, 4.4vw, 38px); }
+    .desk-grid { grid-template-columns: 1fr; }
+    .studio-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+  }
+
+  /* Phone (< 768px — All Android phones 360-412px & iPhones 375-440px):
+     Compact top bar + thumb-reachable FLOATING BOTTOM TAB BAR + bottom-sheet modals! */
+  @media (max-width: 767px) {
+    .app-shell {
+      padding-top: calc(60px + var(--safe-t));
+      padding-bottom: calc(88px + var(--safe-b));
+    }
+    body.is-map-view .app-shell { padding-top: 0; padding-bottom: 0; }
+    .container { padding: 8px max(12px, var(--safe-r)) 20px max(12px, var(--safe-l)); }
+    .topbar {
+      height: calc(56px + var(--safe-t));
+      padding: var(--safe-t) max(10px, var(--safe-r)) 0 max(10px, var(--safe-l));
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .brand { height: 42px; padding: 0 11px 0 6px; gap: 7px; max-width: 56vw; }
+    .brand-mark { width: 26px; height: 30px; }
+    .brand-name { font-size: 12.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: none; }
+    .top-actions { gap: 4px; flex-shrink: 0; }
+    .icon-btn { height: 40px; padding: 0 10px; font-size: 11.5px; }
+    body.role-student #mode-librarian { height: 42px; padding: 0 12px; font-size: 11.5px; }
+    body.role-student #btn-zen-ui { height: 42px; padding: 0 10px; font-size: 11px; }
+    body.role-librarian .brand > div:last-child { display: none; }
+    body.role-librarian .brand { padding: 0 7px; }
+    body.role-librarian #btn-cloud-status { display: none; }
+
+    /* Move navigation tabs cleanly to a floating thumb-friendly BOTTOM BAR on phones */
+    .topbar .dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + var(--safe-b));
+      transform: translateX(-50%);
+      z-index: 65;
+      height: 52px;
+      padding: 4px;
+      gap: 2px;
+      max-width: calc(100vw - 18px - var(--safe-l) - var(--safe-r));
+      overflow-x: auto; scrollbar-width: none;
+      background: rgba(255, 253, 249, 0.90);
+      backdrop-filter: blur(26px) saturate(190%); -webkit-backdrop-filter: blur(26px) saturate(190%);
+      box-shadow: 0 12px 34px rgba(42, 30, 18, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+    }
+    .topbar .dock::-webkit-scrollbar { display: none; }
+    .dock-btn { height: 44px; padding: 0 14px; font-size: 12.2px; flex-shrink: 0; }
+    body.role-librarian .dock-btn { padding: 0 11px; font-size: 11.5px; }
+    body.is-map-view.zen-ui .topbar .dock { opacity: 0; pointer-events: none; }
+
+    /* Keep Zen / Map controls clear of phone bottom tab bar */
+    body.is-map-view .topbar .dock { bottom: calc(10px + var(--safe-b)); }
+
+    /* Hero, Search & Chips sized cleanly for 360px-440px */
+    .hero { padding: 10px 4px 8px; }
+    .search-hint { display: none !important; }
+    .hero-kicker { font-size: 11px; padding: 5px 11px; margin-bottom: 10px; }
+    .hero h1 { font-size: clamp(24px, 7.2vw, 31px); }
+    .hero p { font-size: 13.5px; margin-top: 7px; }
+    .search-wrap { margin-top: 14px; }
+    .search-orb { padding: 5px 12px 5px 14px; gap: 8px; }
+    .search-orb input { padding: 9px 0; }
+    .chip-row {
+      flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+      scrollbar-width: none; margin-top: 14px; padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; padding: 7px 13px; font-size: 12px; }
+
+    .results-bar { margin: 14px 0 10px; gap: 8px; }
+    .results-bar > div { width: 100%; }
+    .sort-pop-wrap { width: 100%; }
+    .sort-trigger { width: 100%; min-width: 0; max-width: 100%; height: 40px; }
+    .sort-menu { left: 0; right: 0; min-width: 0; }
+    .status-filter-row { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    .status-filter-row::-webkit-scrollbar { display: none; }
+
+    /* Horizontal cards sized to fit 100% cleanly on 360px Android with a peek of the next card */
+    .shelf-carousel { gap: 12px; padding: 8px 2px 14px; }
+    .shelf-carousel .book-card {
+      width: min(85vw, 340px); min-width: min(85vw, 340px); max-width: 340px;
+      height: auto; min-height: 204px; padding: 12px; gap: 11px;
+    }
+    .book-card { padding: 13px; gap: 11px; min-height: auto; }
+    .real-book { width: 76px; min-width: 76px; height: 112px; padding: 9px 7px 8px 11px; }
+    .real-book.lg { width: 126px; min-width: 126px; height: 184px; }
+    .alpha-rail { padding: 8px 8px; }
+    .alpha-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .alpha-row::-webkit-scrollbar { display: none; }
+    .alpha-lang-tag { min-width: auto; font-size: 9.5px; padding-right: 6px; }
+    .pager-bar { gap: 4px; padding: 6px 8px; }
+
+    /* Single-column forms, KPIs & stats */
+    .form-row { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card { padding: 14px; }
+    .kpi-val { font-size: 22px; }
+    .panel, .bookcase { padding: 15px; border-radius: 18px; }
+    .bar-row { grid-template-columns: 110px 1fr 44px; gap: 8px; font-size: 11.5px; }
+    .view-head h2 { font-size: 22px; }
+    .arrange-bar .field { min-width: calc(50% - 5px); flex: 1; }
+    .label-sheet { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+
+    /* Bottom-sheet modals on phone (easy thumb reach + safe-area bottom padding!) */
+    .backdrop { align-items: flex-end; padding: 0; }
+    .modal {
+      max-width: 100%; width: 100%;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(22px + var(--safe-b));
+      max-height: 88dvh;
+    }
+    .modal-actions {
+      position: sticky; bottom: calc(-22px - var(--safe-b)); background: var(--surface);
+      padding: 10px 0 6px; gap: 6px; flex-wrap: wrap;
+    }
+    .modal-actions button { padding: 9px 12px; font-size: 12px; }
+  }
+  @media (max-width: 400px) {
+    .brand-name { display: none; }
+    .brand { padding: 0 7px; }
+  }
+
   @media print {
     .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
@@ -1261,7 +1468,7 @@
             <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option><option value="5">Row 5 (S5 Bottom)</option></select></div>
           </div>
           <div class="cam-stage" id="cam-stage">
-            <video id="cam-video" playsinline muted style="display:none;"></video>
+            <video id="cam-video" playsinline webkit-playsinline autoplay muted style="display:none;"></video>
             <canvas id="cam-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
             <div class="cam-reticle" id="cam-reticle" style="display:none;"></div>
             <div id="cam-placeholder" style="text-align:center;padding:24px;">
@@ -1711,7 +1918,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r2' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -2232,7 +2439,7 @@ function enableCarouselDragAndWheel(el) {
     raf = requestAnimationFrame(glide);
   };
   el.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('button, a, .real-book')) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('button, a, .real-book')) return;
     stopGlide();
     isDown = true; startX = lastX = e.clientX; lastT = performance.now(); vx = 0;
     el.classList.add('dragging');
@@ -3056,7 +3263,11 @@ async function startCamera() {
     toast('Camera access unavailable on this device/browser — use USB scanner or manual box.'); return;
   }
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+    } catch (_) {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
     const video = document.getElementById('cam-video');
     const overlay = document.getElementById('cam-overlay');
     const octx = overlay.getContext('2d');
@@ -3180,7 +3391,7 @@ function openSelfBorrowModal(bookId) {
     </div>
     <div style="margin-top:12px;background:var(--surface-soft);border-radius:14px;padding:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
       <div style="position:relative;width:168px;height:126px;border-radius:12px;background:#1D1A17;overflow:hidden;flex-shrink:0;display:grid;place-items:center;color:#FAF6F0;font-size:11px;">
-        <video id="sb-vid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;"></video>
+        <video id="sb-vid" playsinline webkit-playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;"></video>
         <div class="cam-guide-oval" id="sb-oval" style="display:none;"></div>
         <img id="sb-img" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Borrower photo" />
         <span id="sb-ph-txt" style="padding:8px;text-align:center;opacity:.85;">Starting live camera…</span>
