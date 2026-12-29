@@ -12,7 +12,19 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r8` on branch `review/r7` — NOT merged to `main`):** Fixed all 6 independent review findings (server-first restore error handling, student duplicate-copy chooser, `book_versions` diffing in `/api/state/sync` + `added_books` restore guard, caret-baseline pencil alignment, removed overlapping `.readers-pencil-arm` artwork, touch-triggered domino shelf ripple). Cloudflare live site stays on `main` (`37990cc`) until review approval. See [`REVIEW_R7_AUDIT.md`](./REVIEW_R7_AUDIT.md).
+> **Latest Build Status (`2026-12-29` · `v=20261229r10` on `main`):** Merged `review/r7` (`3119643`, CI green `52544774026`), added fixed bookshelf wallpaper (`f785af5`), and now adding the bespoke **Hand-Drawn Sketchbook Redesign (`r10`)**: Nano Banana graphite/watercolor edge-framed library wallpaper (`hero_wallpaper_sketch.jpg`), book-stack doodle accent (`hero_books_doodle.jpg`), bilingual **`Kalam`** hand-drawn hero typography with organic word tilt + squiggly underline + gentle wiggle, **50/50 compact hero** (search + students side-by-side with equal-height Smart Scan camera), and clean single-row **8-topic pill bar**. See [`REVIEW_R7_AUDIT.md`](./REVIEW_R7_AUDIT.md).
+
+### Hand-drawn storybook redesign plan (`r10` · user-requested `2026-12-29`)
+
+**Goal & User Requirements:** Replace the tall plain cream hero backdrop and stiff serif headline with a warm, playful, hand-drawn school sketchbook feel — without sacrificing speed, readability, Marathi Devanagari accuracy, or scrolling smoothness across Desktop, iPad, and mobile.
+
+| Requirement | Plan & Implementation | Status |
+| :--- | :--- | :--- |
+| **1. Fixed full-screen sketchy wallpaper** | Generate bespoke 16:9 graphite + light sage/terracotta/ochre watercolor library wallpaper (`hero_wallpaper_sketch.jpg`, `1344×756`, `109 KB`) framing the far left & right margins with 60%+ calm `#F6F0E4` center paper. Pin with `position: fixed; inset: 0;` (no broken iOS `background-attachment: fixed`); hide automatically in `3D Map` and print. | Built (`r10`) |
+| **2. Playful hand-drawn fonts (English + Marathi)** | Load Google Fonts **`Kalam`** (handwritten Latin + Devanagari in one pen) and **`Fredoka`** (rounded topic pills). Apply organic word tilts (`-1.6deg` to `+1.1deg`), wavy SVG crayon underline draw-in, and gentle `ink-wiggle` hover/idle motion (auto-paused on `prefers-reduced-motion` & hidden tabs). Keep book cards/tables crisp in `Plus Jakarta Sans` + `Noto Sans Devanagari` + `JetBrains Mono`. | Built (`r10`) |
+| **3. Compact 50/50 hero (search + big camera)** | Lift the heading, bilingual subtitle, 3 students (`hero_readers.jpg`), and search bar upward into the **left 50%** column (removing `.hero-left::before` opaque wash so wallpaper breathes cleanly). Pair with the **Smart Scan** camera card filling the **right 50%** at equal height with sketchy dashed border + Nano Banana book-stack doodle accent (`hero_books_doodle.jpg`, `8 KB`). | Built (`r10`) |
+| **4. No duplicate bookshelf card** | Replace the duplicate wooden shelf card below with a clean single-row **8-topic pill strip** (`बालसाहित्य`, `कथा / Stories`, `◈ 3D Map`, `Science`, `MHT-CET`, `Maths`, `Reference`, `Poetry · कविता`) directly above book results — horizontally scrollable on mobile. Keep `setupShelfMotion()` safely guarded (`if (!stage) return;`). | Built (`r10`) |
+| **5. Verify & deploy** | Run `python scripts/verify.py --bump 20261229r10`, verify `ALL CHECKS PASSED` + PDF SHA-256 unchanged, commit/push to `main`, and verify live Cloudflare serving `20261229r10` + new images HTTP 200. | Built (`r10`) |
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 
