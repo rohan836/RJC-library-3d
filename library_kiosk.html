@@ -1284,16 +1284,48 @@
 
 
   /* ===== STORYBOOK EDITORIAL VISUAL SYSTEM (FROM USER'S 7 REFS) ===== */
-  .app-shell {
-    position: relative;
+  .app-wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
     background:
       radial-gradient(880px 440px at 10% 0%, rgba(241, 190, 66, 0.14), transparent 68%),
       radial-gradient(760px 480px at 94% 4%, rgba(222, 110, 63, 0.10), transparent 66%),
       radial-gradient(640px 400px at 50% 42%, rgba(43, 91, 83, 0.06), transparent 72%),
       var(--bg);
+    transform: translateZ(0);
+  }
+  .app-wallpaper::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    background: url("./hero_shelf.jpg") center center / cover no-repeat;
+    opacity: 0.18;
+    filter: blur(1.2px) saturate(0.86) contrast(0.98);
+    mix-blend-mode: multiply;
+    transform: translateZ(0);
+  }
+  .app-wallpaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(246, 240, 228, 0.34) 0%,
+      rgba(246, 240, 228, 0.16) 42%,
+      rgba(246, 240, 228, 0.38) 100%
+    );
+  }
+  body.is-map-view .app-wallpaper { display: none; }
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    background: transparent;
   }
   .app-shell::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.028;
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.024;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
   .container { position: relative; z-index: 1; }
@@ -1699,7 +1731,7 @@
   }
   @media print {
     #smart-scan { display:none; }
-    .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
+    .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
     .view { display: none !important; }
     .view.active { display: block !important; }
@@ -1712,6 +1744,7 @@
 </style>
 </head>
 <body class="role-student">
+<div class="app-wallpaper" aria-hidden="true"></div>
 <div class="app-shell">
   <!-- ===== UNIFIED SINGLE TOP BAR (Student view stays clean; admin controls only inside Librarian Studio) ===== -->
   <header class="topbar">
@@ -2641,7 +2674,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r8' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r9' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
