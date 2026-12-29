@@ -1376,18 +1376,8 @@
   }
   .container { position: relative; z-index: 1; }
 
-  .palette-dots { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px; }
-  .palette-dots span { width: 8px; height: 8px; border-radius: 50%; display: block; }
-
   .hero { position: relative; overflow: visible; padding-top: 8px; }
-  .hero-watermark {
-    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
-    font-family: var(--font-serif); font-size: clamp(82px, 16vw, 196px);
-    font-weight: 800; letter-spacing: -0.05em; line-height: 0.9;
-    color: rgba(42, 33, 26, 0.042); user-select: none; pointer-events: none;
-    white-space: nowrap; z-index: 0;
-  }
-  .hero > *:not(.hero-watermark) { position: relative; z-index: 1; }
+  .hero > * { position: relative; z-index: 1; }
   .hero > .search-wrap, .hero > .hero-split { position: relative; z-index: 60; }
   .hero-kicker {
     background: var(--surface); color: var(--sage);
@@ -1604,23 +1594,10 @@
   }
   .search-wrap .suggest-pop { z-index: 120; }
 
-  /* Image-1 & 7 inspired: Bespoke 2-Tier Sunlit Wooden Bookshelf + Floating Interactive Stickers */
-  .hero-shelf-stage {
-    position: relative; max-width: 680px; margin: 12px auto 2px; padding: 10px 4px 2px;
-    line-height: 0;
-  }
-  .hero-shelf-img {
-    width: 100%; height: auto; display: block;
-    mix-blend-mode: multiply;
-    filter: brightness(1.05) contrast(1.04);
-    -webkit-mask-image: radial-gradient(ellipse 90% 84% at 50% 50%, black 60%, transparent 100%);
-    mask-image: radial-gradient(ellipse 90% 84% at 50% 50%, black 60%, transparent 100%);
-    border-radius: 18px;
-  }
   .shelf-sticker {
-    position: absolute; z-index: 4; line-height: 1.2;
+    position: relative; z-index: 4; line-height: 1.2;
     padding: 7px 14px; border-radius: 999px;
-    background: rgba(255, 253, 248, 0.94); backdrop-filter: blur(10px);
+    background: rgba(255, 253, 248, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     color: var(--ink); font-size: 12px; font-weight: 700;
     box-shadow: 0 8px 22px rgba(42, 30, 18, 0.14), inset 0 0 0 1px rgba(42, 33, 26, 0.09);
     display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
@@ -1632,10 +1609,6 @@
     box-shadow: 0 14px 28px rgba(43, 91, 83, 0.26);
   }
   .st-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .stk-1 { left: 10%; top: 2px; transform: rotate(-3deg); }
-  .stk-2 { right: 11%; top: 0px; transform: rotate(2.5deg); }
-  .stk-3 { right: 3%; top: 43%; transform: rotate(-2deg); }
-  .stk-4 { left: 5%; bottom: 14%; transform: rotate(2deg); }
 
   /* Golden Ribbon Wave + 3 Color-Blocked Step Cards (Tom & Jerry + baba inspired) */
   .ed-wave-wrap { width: 100%; max-width: 1120px; margin: 4px auto -6px; overflow: hidden; line-height: 0; pointer-events: none; }
@@ -1666,12 +1639,7 @@
   @media (max-width: 767px) {
     .readers-stage { width: 296px; margin-bottom: -3px; }
     .doodle-star, .search-anon-tag { display: none !important; }
-    .hero-shelf-stage { margin: 12px auto 2px; padding: 10px 0 4px; }
     .shelf-sticker { font-size: 9.8px; padding: 4px 9px; }
-    .stk-1 { left: 1%; top: -2px; }
-    .stk-2 { right: 1%; top: -2px; }
-    .stk-3 { right: 0%; top: 44%; }
-    .stk-4 { left: 1%; bottom: 8%; }
     .steps-strip { grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
     .step-card { padding: 11px 14px; flex-direction: row; align-items: center; gap: 12px; }
     .step-title { font-size: 15px; }
@@ -1709,23 +1677,7 @@
   .hero-left .doodle-right { right: -24px; bottom: 26px; width: 28px; }
 
   .hero-right { position: relative; z-index: 2; min-width: 0; }
-  .hero-shelf-stage {
-    max-width: 100%; margin: 0 auto; padding: 26px 8px 18px;
-  }
-  .hero-shelf-img {
-    border-radius: 16px;
-    filter: brightness(1.05) contrast(1.04);
-  }
-  /* Richer floating topic cloud orbiting the sunlit wooden bookshelf */
   .shelf-sticker { font-size: 11px; padding: 5px 11px; box-shadow: 0 6px 18px rgba(42, 30, 18, 0.13), inset 0 0 0 1px rgba(42, 33, 26, 0.09); }
-  .stk-a { left: 4%; top: 2px; transform: rotate(-2.5deg); }
-  .stk-b { left: 38%; top: 0px; transform: rotate(1.8deg); }
-  .stk-c { right: 3%; top: 4px; transform: rotate(-1.5deg); }
-  .stk-d { left: 1%; top: 38%; transform: rotate(-3deg); }
-  .stk-e { right: 1%; top: 41%; transform: rotate(2.2deg); }
-  .stk-f { left: 12%; bottom: 2px; transform: rotate(1.5deg); }
-  .stk-g { left: 46%; bottom: 0px; transform: rotate(-2deg); }
-  .stk-h { right: 6%; bottom: 3px; transform: rotate(2.5deg); }
 
   /* Tighter category chip strip sitting RIGHT above the books (above the fold!) */
   .hero .chip-row { position: relative; z-index: 1; margin: 10px auto 0; max-width: 100%; justify-content: flex-start; padding: 0 2px; gap: 6px 7px; }
@@ -1750,7 +1702,6 @@
     .hero-split { grid-template-columns: minmax(0,1fr); gap: 12px; text-align: center; }
     .hero-left p { margin-left: auto; margin-right: auto; }
     .hero-left .search-orb { height: 58px; }
-    .hero-shelf-stage { max-width: 560px; padding: 24px 4px 20px; }
     .hero .chip-row { justify-content: center; }
   }
   @media (max-width: 767px) {
@@ -1758,9 +1709,7 @@
     .hero-left h1 { font-size: clamp(26px, 7.2vw, 32px); }
     .hero-left .search-orb { height: 56px; padding: 4px 12px 4px 16px; }
     .hero-left .search-orb input { font-size: 16px !important; }
-    .hero-shelf-stage { padding: 20px 2px 18px; }
     .shelf-sticker { font-size: 9.5px; padding: 3.5px 8px; }
-    .stk-d, .stk-g { display: none; } /* Keep compact mobile shelf airy & uncluttered */
     .hero .chip-row { justify-content: flex-start; flex-wrap: nowrap; }
     .find-footer-band { margin-top: 18px; }
   }
@@ -3393,7 +3342,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r20' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r21' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5778,142 +5727,6 @@ function watchStudentCodes(video, status, onCode, onReady) {
 }
 
 let disposeStudentScan;
-// The two rows use the native coordinates of hero_shelf.jpg.
-// Each spine pivots at its foot. The fourth value follows pre-leaning books.
-function setupShelfMotion() {
-  const stage = document.querySelector('.hero-shelf-stage');
-  if (!stage) return;
-  const image = stage.querySelector('img');
-  const canvas = stage.querySelector('canvas');
-  if (!image || !canvas) return;
-  const ctx = canvas.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!ctx) return;
-  const spines = [];
-  function row(base, books) {
-    for (const [x,width,top,lean=0] of books) {
-      spines.push({x,width,top,lean,base,center:x+width/2+lean/2,lift:0,velocity:0,tilt:0});
-    }
-  }
-  row(195,[
-    [161,24,52],[187,20,75],[209,22,41],[233,21,60],[255,19,81],[276,17,71],
-    [294,23,46],[318,21,60],[368,22,73,-29],[391,16,73,30],[438,23,48],
-    [463,22,61],[486,19,44],[507,17,77],[527,13,89],[543,16,72],[560,17,78],
-    [578,23,49],[602,19,71],[623,12,90],[636,14,78],[652,21,89],[675,16,73],
-    [693,18,46],[713,22,59],[758,21,72,-22],[780,18,80,23],[823,19,61],
-    [844,18,67],[864,19,48],[885,26,66],[914,17,45],[933,23,71]
-  ]);
-  row(433,[
-    [165,21,306],[188,19,282],[209,22,296],[232,19,305],[252,16,311],
-    [270,22,295],[294,16,305],[312,19,289],[356,20,309,-25],[380,21,307],
-    [403,12,323],[417,22,282],[440,25,303],[467,19,283],[488,14,311],
-    [504,18,307],[524,23,282],[549,22,301],[573,19,306],[724,19,311,-35],
-    [746,15,319,-26],[763,20,305,21],[805,19,290],[826,17,305],[845,16,316],
-    [863,23,297],[888,24,282],[914,17,284],[934,22,306]
-  ]);
-  // Neighbor-to-neighbor domino physics + magnetic hover + gentle idle wave + smooth spring-back!
-  const rowSpines = [spines.filter(s => s.base < 300), spines.filter(s => s.base >= 300)];
-  let pointer, prevPointerX = null, pointerVelX = 0, frame, time, wavePhase = 0;
-  function draw(now) {
-    frame = 0;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const dt = Math.min(1.5,(now-time)/16.67 || 1);
-    time = now;
-    wavePhase += 0.011 * dt;
-    const useWave = !pointer && !reduce.matches && !document.hidden && image.naturalWidth > 0;
-    const waveXTop = 180 + (Math.sin(wavePhase) * 0.5 + 0.5) * 760;
-    const waveXBot = 930 - (Math.sin(wavePhase * 0.82 + 1.1) * 0.5 + 0.5) * 750;
-    let moving = useWave;
-    pointerVelX *= 0.82;
-
-    for (const grp of rowSpines) {
-      // Domino wave propagation: each leaning book nudges its immediate left/right neighbors!
-      for (let i = 0; i < grp.length; i++) {
-        const b = grp[i];
-        const h = b.base - b.top;
-        let pull = 0, dx = 0, impulse = 0;
-        if (pointer) {
-          dx = pointer.x - b.center;
-          const dy = pointer.y - b.base + h / 2;
-          pull = Math.exp(-((dx / 92) ** 2 + (dy / 132) ** 2));
-          if (Math.abs(dx) < 88 && Math.abs(dy) < 110) {
-            impulse += (pointerVelX * 0.016) * pull;
-          }
-        } else if (useWave) {
-          const wx = b.base < 300 ? waveXTop : waveXBot;
-          dx = wx - b.center;
-          pull = 0.44 * Math.exp(-((dx / 68) ** 2));
-        }
-        // Coupled neighbor domino push (tilted neighbor pushes adjacent spine slightly!)
-        const left = grp[i - 1], right = grp[i + 1];
-        const dominoTilt = ((left ? left.tilt * 0.34 : 0) + (right ? right.tilt * 0.34 : 0))
-          + (left ? Math.max(0, left.velocity) * 6 : 0) - (right ? Math.max(0, right.velocity) * 6 : 0);
-        const targetTilt = pointer ? (dx * pull * 0.24 + impulse * 18 + dominoTilt * 0.55) : (dx * pull * 0.20 + dominoTilt * 0.45);
-        const targetLift = Math.min(1.15, pull + ((left ? left.lift : 0) + (right ? right.lift : 0)) * 0.14);
-
-        // Smooth damped spring-back physics
-        b.velocity += ((targetLift - b.lift) * 0.14 - b.velocity * 0.44) * dt;
-        b.lift += b.velocity * dt;
-        b.tilt += (targetTilt - b.tilt) * 0.22 * dt;
-
-        if (Math.abs(b.lift - targetLift) + Math.abs(b.velocity) + Math.abs(b.tilt - targetTilt) > 0.0025) moving = true;
-        if (b.lift < 0.005 && Math.abs(b.tilt) < 0.12) continue;
-
-        ctx.save();
-        ctx.translate(b.x, b.base);
-        ctx.transform(1, 0, -Math.max(-24, Math.min(24, b.tilt)) / h, 1 + Math.min(30, Math.max(0, b.lift) * 28) / h, 0, 0);
-        ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(b.lean, -h);
-        ctx.lineTo(b.lean + b.width, -h); ctx.lineTo(b.width, 0);
-        ctx.closePath(); ctx.clip();
-        ctx.drawImage(image, -b.x, -b.base);
-        ctx.fillStyle = 'rgba(255,218,141,' + (0.16 * Math.max(0, b.lift)) + ')';
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-    if (moving) frame = requestAnimationFrame(draw);
-  }
-  function schedule() {
-    if (!frame) { time = performance.now(); frame = requestAnimationFrame(draw); }
-  }
-  let touchDecayTimer = null;
-  const updatePtr = (event, isTapStart = false) => {
-    if (reduce.matches || !image.naturalWidth) return;
-    const r = canvas.getBoundingClientRect();
-    const nx = (event.clientX - r.left) * canvas.width / r.width;
-    const ny = (event.clientY - r.top) * canvas.height / r.height;
-    if (isTapStart) {
-      // Touch tap / drag imparts a crisp domino impulse outward from the tapped spine!
-      pointerVelX = (nx < canvas.width * 0.5 ? 24 : -24);
-    } else if (prevPointerX != null) {
-      pointerVelX = Math.max(-45, Math.min(45, nx - prevPointerX));
-    }
-    prevPointerX = nx;
-    pointer = { x: nx, y: ny };
-    clearTimeout(touchDecayTimer);
-    schedule();
-  };
-  stage.addEventListener('pointerdown', event => { updatePtr(event, true); });
-  stage.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch' && event.buttons === 0 && !pointer) return;
-    updatePtr(event, false);
-  });
-  function reset() { pointer = null; prevPointerX = null; pointerVelX = 0; schedule(); }
-  for (const event of ['pointerleave','pointercancel','lostpointercapture']) stage.addEventListener(event,reset);
-  stage.addEventListener('pointerup', e => {
-    if (e.pointerType === 'touch') {
-      // Keep the touch domino wave visible briefly before smooth spring-back
-      clearTimeout(touchDecayTimer);
-      touchDecayTimer = setTimeout(reset, 680);
-    }
-  });
-  reduce.addEventListener('change',reset);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
-  // Start gentle ambient shelf wave once image loads (pauses on reduced motion / hidden tab)
-  if (image.complete && image.naturalWidth) schedule();
-  else image.addEventListener('load', schedule, { once: true });
-}
 
 function setupSmartScan() {
   const panel = document.getElementById('smart-scan');
@@ -7686,7 +7499,6 @@ function setupPencilHeroAnimation() {
 }
 
   setupSmartScan();
-  setupShelfMotion();
   setupPencilHeroAnimation();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
