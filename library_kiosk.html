@@ -1544,6 +1544,54 @@
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     filter: drop-shadow(0 3px 5px rgba(52, 42, 44, 0.18));
   }
+  /* ===== MAGICAL FULL-SCREEN GRAPHITE DRAWING CANVAS (NON-BLOCKING OVERLAY) ===== */
+  #magic-graphite-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 70;
+  }
+  body.is-map-view #magic-graphite-canvas,
+  body.is-map-view .sketch-pencil.is-free { display: none !important; }
+  body.magic-draw-active { cursor: crosshair !important; }
+  body.magic-draw-active * { cursor: crosshair !important; }
+  body.magic-draw-active #sketch-pencil { cursor: grab !important; }
+
+  /* Free-roaming physics pencil — completely freed from the search-bar container! */
+  .sketch-pencil.is-free {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    z-index: 72 !important;
+    transform-origin: 5.5px 37.9px !important;
+    transition: none !important;
+    filter: drop-shadow(0 6px 10px rgba(52, 42, 44, 0.24));
+  }
+  .sketch-pencil.is-free .tool-pencil {
+    animation: none !important;
+    transition: none !important;
+    transform: rotate(0deg) !important;
+    opacity: 1 !important;
+  }
+  .sketch-pencil.is-free .tool-eraser {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .sketch-pencil.is-draw-mode::after {
+    content: "";
+    position: absolute;
+    left: -3px; bottom: -2px;
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    border: 2px solid #E9B44C;
+    box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.28);
+    pointer-events: none;
+  }
+  .sketch-pencil.is-free:not(.is-toy) { cursor: grab; }
   .sketch-pencil.is-toy { transition: none; cursor: grabbing; }
   .sketch-pencil.is-toy .tool-pencil { animation: none !important; transition: none !important; transform: rotate(0deg); }
   .sketch-pencil .tool-pencil,
@@ -2467,7 +2515,7 @@
   }
   @media print {
     #smart-scan { display:none; }
-    .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper { display: none !important; }
+    .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper, #magic-graphite-canvas, .sketch-pencil { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
     .view { display: none !important; }
     .view.active { display: block !important; }
@@ -3011,6 +3059,7 @@
 </div>
 
 <!-- ===== MODAL ===== -->
+<canvas id="magic-graphite-canvas" aria-hidden="true"></canvas>
 <div class="backdrop" id="modal-bg"><div class="modal" id="modal-body"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -3439,7 +3488,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r26' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r27' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6664,7 +6713,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r23</span>
+            <span class="mono">Build v20261230r27</span>
           </div>
         </div>
       `;
@@ -7524,8 +7573,8 @@ function setupPencilHeroAnimation() {
     mirror.style.textTransform = cs.textTransform;
   };
   const placePencil = (action = 'idle') => {
-    if (action === 'write' || action === 'erase') stopToyPhysics(true);
-    else if (toyActive || toyDrag) return;
+    if (action === 'write' || action === 'erase') { dockPencilHome(); }
+    else if (isFree() || toyActive || toyDrag) return;
     syncMirrorStyle();
     syncEraserBtn();
     const focused = document.activeElement === inp;
@@ -7583,17 +7632,6 @@ function setupPencilHeroAnimation() {
   inp.addEventListener('keyup', () => placePencil('idle'));
   inp.addEventListener('click', () => placePencil('idle'));
   inp.addEventListener('scroll', () => placePencil('idle'));
-  inp.addEventListener('focus', () => placePencil('idle'));
-  inp.addEventListener('blur', () => {
-    clearTimeout(writeTimer);
-    pencil.classList.remove('writing', 'erasing', 'is-ready');
-    stage.classList.remove('is-typing');
-    if (!inp.value.length && !toyActive && !toyDrag) {
-      const { floorY } = getToyBounds();
-      tx = restX; ty = floorY;
-      pencil.style.transform = `translate3d(${restX}px, ${floorY}px, 0)`;
-    }
-  });
   eraserBtn?.addEventListener('click', () => {
     if (!inp.value.length) return;
     if (wipeTimer) { clearInterval(wipeTimer); wipeTimer = null; }
@@ -7612,22 +7650,56 @@ function setupPencilHeroAnimation() {
       placePencil('erase');
     }, 34);
   });
-  // ===== PLAYABLE REAL-PHYSICS TOY PENCIL (GRAB, THROW, GRAVITY, BOUNCE & SPIN!) =====
+  // ===== FREE-ROAMING REAL-PHYSICS MAGICAL GRAPHITE PENCIL (TRUE RANDOM ANGLES + VANISHING 1.5" GRAPHITE RIBBON!) =====
+  const NIB_OX = 5.5, NIB_OY = 37.9; // exact graphite tip inside 44x44 scaled SVG (4.5,31 on 36x36 viewBox)
+  const magicCanvas = document.getElementById('magic-graphite-canvas');
+  const mctx = magicCanvas ? magicCanvas.getContext('2d') : null;
+  let mDpr = 1, mW = innerWidth, mH = innerHeight;
+  const resizeMagicCanvas = () => {
+    if (!magicCanvas || !mctx) return;
+    mDpr = Math.min(2, window.devicePixelRatio || 1);
+    mW = innerWidth; mH = innerHeight;
+    magicCanvas.width = Math.round(mW * mDpr);
+    magicCanvas.height = Math.round(mH * mDpr);
+    mctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
+    if (typeof isFree === 'function' && isFree()) {
+      fx = Math.max(16, Math.min(mW - 16, fx));
+      fy = Math.max(26, Math.min(mH - 18, fy));
+      applyFreeTransform();
+    }
+  };
+  resizeMagicCanvas();
+  window.addEventListener('resize', resizeMagicCanvas);
+
+  const strokes = []; // active/fading strokes; each point holds deterministic graphite tooth jitter
+  const gDust = [];   // falling real graphite shavings / dust particles
+  let activeStroke = null;
+  let magicRaf = 0;
+  let lastScrapeAt = 0;
+  let drawMode = false;
+
+  const isFree = () => pencil.classList.contains('is-free');
+  const homeParent = pencil.parentElement;
+  const homeNext = pencil.nextSibling;
+
   let toyRaf = 0, toyActive = false, toyDrag = false;
-  let restX = 18;
-  let tx = restX, ty = 4, tvx = 0, tvy = 0, tang = 0, tvang = 0;
-  let dragDX = 0, dragDY = 0, lastPX = 0, lastPY = 0, lastPT = 0, movedDist = 0;
+  let restX = 18, restAng = 46; // remembers last natural angle (nose-left OR nose-right!)
+  let fx = 0, fy = 0;           // free-mode nib tip screen coordinates
+  let tx = restX, ty = 4, tvx = 0, tvy = 0, tang = 46, tvang = 0;
+  let lastPX = 0, lastPY = 0, lastPT = 0, movedDist = 0;
+  let grabNibDX = 0, grabNibDY = 0;
   const searchOrbEl = inp.closest('.search-orb') || pencil.parentElement;
+
   const getToyBounds = () => {
-    const wrapRect = pencil.parentElement.getBoundingClientRect();
+    const wrapRect = homeParent.getBoundingClientRect();
     const orbRect = searchOrbEl.getBoundingClientRect();
-    const baseTop = wrapRect.top - 30; // exact y where ty === 0 (bottom: calc(100% - 14px), height: 44px)
-    const floorY = Math.max(4, Math.round(orbRect.bottom - baseTop - 44)); // rests flush on real bottom dark border!
+    const baseTop = wrapRect.top - 30;
+    const floorY = Math.max(4, Math.round(orbRect.bottom - baseTop - 44));
     const minX = Math.round(orbRect.left - wrapRect.left + 8);
     const maxX = Math.max(minX + 20, Math.round(orbRect.right - wrapRect.left - 44));
-    const minY = -135;
-    return { wrapRect, orbRect, baseTop, floorY, minX, maxX, minY };
+    return { wrapRect, orbRect, baseTop, floorY, minX, maxX };
   };
+
   const playBounceTap = (strength = 0.5) => {
     try {
       const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
@@ -7638,111 +7710,417 @@ function setupPencilHeroAnimation() {
       if (pencilAudioCtx.state === 'suspended') pencilAudioCtx.resume().catch(() => {});
       const ctx = pencilAudioCtx, osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220 + Math.random() * 90, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.055);
-      g.gain.setValueAtTime(Math.min(0.08, 0.025 + strength * 0.05), ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.frequency.setValueAtTime(210 + Math.random() * 110, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(88, ctx.currentTime + 0.06);
+      g.gain.setValueAtTime(Math.min(0.08, 0.022 + strength * 0.05), ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
       osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.065);
+      osc.start(); osc.stop(ctx.currentTime + 0.07);
     } catch (_) {}
   };
-  const stopToyPhysics = (resetPos = false) => {
+
+  const playGraphiteScrape = (speed = 6, pressure = 0.55) => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+      if (prefs.beep === false) return;
+      const now = performance.now();
+      const gap = Math.max(24, 58 - Math.min(30, speed * 2));
+      if (now - lastScrapeAt < gap) return;
+      lastScrapeAt = now;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!pencilAudioCtx) pencilAudioCtx = new AC();
+      if (pencilAudioCtx.state === 'suspended') pencilAudioCtx.resume().catch(() => {});
+      const ctx = pencilAudioCtx;
+      const dur = 0.036 + Math.random() * 0.02;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1550 + Math.min(1800, speed * 85) + Math.random() * 520;
+      filter.Q.value = 1.45;
+      const gain = ctx.createGain();
+      gain.gain.value = Math.min(0.065, 0.014 + Math.min(0.032, speed * 0.0022) + pressure * 0.018);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  };
+
+  const spawnGraphiteDust = (x, y, count = 2, heavy = false) => {
+    if (document.hidden || gDust.length > 95) return;
+    for (let i = 0; i < count; i++) {
+      gDust.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * (heavy ? 1.8 : 0.9),
+        vy: heavy ? (-0.6 - Math.random() * 1.4) : (0.15 + Math.random() * 0.65),
+        r: 0.9 + Math.random() * (heavy ? 1.8 : 1.15),
+        alpha: 0.52 + Math.random() * 0.35,
+        life: 0,
+        maxLife: 420 + Math.random() * 380,
+        col: Math.random() < 0.72 ? '46,39,38' : '94,85,82',
+      });
+    }
+    ensureMagicLoop();
+  };
+
+  const ensureMagicLoop = () => {
+    if (!magicRaf && mctx && !document.hidden) {
+      magicRaf = requestAnimationFrame(renderMagicCanvas);
+    }
+  };
+
+  const startStroke = (x, y, pressure = 0.55) => {
+    if (document.body.classList.contains('is-map-view')) return;
+    const s = { pts: [{ x, y, w: 1.8 + pressure * 1.5, d: 0, born: performance.now(), jx: 0, jy: 0, s: Math.random() }], headDist: 0, endedAt: 0 };
+    strokes.push(s);
+    if (strokes.length > 18) strokes.shift();
+    activeStroke = s;
+    spawnGraphiteDust(x, y, 2, false);
+    ensureMagicLoop();
+  };
+
+  const pushStrokePoint = (x, y, pressure = 0.55) => {
+    if (!activeStroke || !mctx) return;
+    const pts = activeStroke.pts;
+    const last = pts[pts.length - 1];
+    const dist = Math.hypot(x - last.x, y - last.y);
+    if (dist < 2.2) return;
+    const now = performance.now();
+    const steps = Math.max(1, Math.min(18, Math.ceil(dist / 3.4)));
+    const speed = Math.min(35, dist);
+    const w = Math.max(1.25, Math.min(4.0, 1.45 + pressure * 1.75 - speed * 0.02));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const px = last.x + (x - last.x) * t;
+      const py = last.y + (y - last.y) * t;
+      const sd = dist / steps;
+      activeStroke.headDist += sd;
+      pts.push({
+        x: px, y: py, w,
+        d: activeStroke.headDist,
+        born: now,
+        jx: (Math.random() - 0.5) * 1.05,
+        jy: (Math.random() - 0.5) * 1.05,
+        s: Math.random(),
+      });
+    }
+    if (pts.length > 420) pts.splice(0, pts.length - 420);
+    if (Math.random() < Math.min(0.65, 0.14 + speed * 0.028)) {
+      spawnGraphiteDust(x, y, 1, speed > 16);
+    }
+    playGraphiteScrape(speed, pressure);
+    ensureMagicLoop();
+  };
+
+  const endStroke = () => {
+    if (activeStroke) {
+      activeStroke.endedAt = performance.now();
+      activeStroke = null;
+    }
+    ensureMagicLoop();
+  };
+
+  const renderMagicCanvas = () => {
+    magicRaf = 0;
+    if (!mctx) return;
+    const now = performance.now();
+    mctx.clearRect(0, 0, mW, mH);
+
+    // 1. Draw progressive vanishing graphite ribbon (~1.5 in / 145px trail behind active nib, then soft dust erase!)
+    for (let si = strokes.length - 1; si >= 0; si--) {
+      const s = strokes[si];
+      const pts = s.pts;
+      let anyAlive = false;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const age = now - b.born;
+        const distBehind = s.headDist - b.d;
+        // Distance-based ribbon fade (~120px crisp + 95px gradual erase tail -> ~1.5-2 inches visible!)
+        const distFade = distBehind <= 115 ? 1 : Math.max(0, 1 - (distBehind - 115) / 95);
+        // Time-based magical dissolve after nib lifts or pauses
+        const holdMs = s.endedAt ? 320 : 620;
+        const fadeMs = 780;
+        const timeFade = age <= holdMs ? 1 : Math.max(0, 1 - (age - holdMs) / fadeMs);
+        const alpha = distFade * timeFade;
+        if (alpha <= 0.015) continue;
+        anyAlive = true;
+
+        // Soft graphite dust shedding as the tail magically erases itself
+        if (alpha < 0.42 && alpha > 0.34 && b.s > 0.84 && gDust.length < 95) {
+          spawnGraphiteDust(b.x, b.y, 1, false);
+          b.s = 0; // emit once per point
+        }
+
+        // Dual-pass organic HB/2B graphite stroke (charcoal core + paper-tooth micro-grain!)
+        mctx.beginPath();
+        mctx.moveTo(a.x + a.jx * 0.65, a.y + a.jy * 0.65);
+        mctx.lineTo(b.x + b.jx * 0.65, b.y + b.jy * 0.65);
+        mctx.strokeStyle = `rgba(48, 41, 39, ${(alpha * 0.68).toFixed(3)})`;
+        mctx.lineWidth = b.w * (0.45 + 0.55 * alpha);
+        mctx.lineCap = 'round';
+        mctx.stroke();
+
+        // Paper-tooth graphite texture speckles along the stroke
+        if (alpha > 0.14) {
+          mctx.fillStyle = `rgba(34, 29, 28, ${(alpha * 0.42).toFixed(3)})`;
+          mctx.fillRect(b.x + b.jx * 1.4, b.y + b.jy * 1.4, 1.35, 1.35);
+          if (b.s > 0.45) {
+            mctx.fillStyle = `rgba(104, 94, 90, ${(alpha * 0.30).toFixed(3)})`;
+            mctx.fillRect(b.x - b.jy * 1.25, b.y + b.jx * 1.1, 1.15, 1.15);
+          }
+        }
+      }
+      if (!anyAlive && (s.endedAt || now - pts[pts.length - 1].born > 1500)) {
+        strokes.splice(si, 1);
+      }
+    }
+
+    // 2. Falling graphite dust grains (drifts down gently like real pencil shavings on paper)
+    for (let i = gDust.length - 1; i >= 0; i--) {
+      const p = gDust[i];
+      p.life += 16.6;
+      if (p.life >= p.maxLife) { gDust.splice(i, 1); continue; }
+      p.vy += 0.085;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      const a = p.alpha * (1 - p.life / p.maxLife);
+      mctx.fillStyle = `rgba(${p.col}, ${a.toFixed(3)})`;
+      mctx.beginPath();
+      mctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    if ((strokes.length || gDust.length) && !document.hidden) {
+      magicRaf = requestAnimationFrame(renderMagicCanvas);
+    }
+  };
+
+  const applyFreeTransform = () => {
+    pencil.style.transform = `translate3d(${(fx - NIB_OX).toFixed(1)}px, ${(fy - NIB_OY).toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
+  };
+
+  const enterFreeMode = () => {
+    if (isFree()) return;
+    const r = pencil.getBoundingClientRect();
+    fx = r.left + NIB_OX;
+    fy = r.top + NIB_OY;
+    document.body.appendChild(pencil);
+    pencil.classList.remove('is-ready', 'writing', 'erasing');
+    pencil.classList.add('is-free');
+    applyFreeTransform();
+  };
+
+  const dockPencilHome = () => {
+    stopToyPhysics(false);
+    setDrawMode(false);
+    endStroke();
+    if (isFree()) {
+      pencil.classList.remove('is-free', 'is-toy');
+      if (homeNext && homeNext.parentElement === homeParent) homeParent.insertBefore(pencil, homeNext);
+      else homeParent.appendChild(pencil);
+    }
+    tang = 0; tvang = 0; tvx = 0; tvy = 0;
+  };
+
+  const setDrawMode = (on) => {
+    drawMode = Boolean(on);
+    document.body.classList.toggle('magic-draw-active', drawMode);
+    pencil.classList.toggle('is-draw-mode', drawMode);
+  };
+
+  const stopToyPhysics = (resetAngle = false) => {
     if (toyRaf) { cancelAnimationFrame(toyRaf); toyRaf = 0; }
     toyActive = false; toyDrag = false;
     pencil.classList.remove('is-toy');
-    if (resetPos) { tang = 0; tvang = 0; tvx = 0; tvy = 0; }
+    if (resetAngle) { tang = 0; tvang = 0; tvx = 0; tvy = 0; }
   };
-  const applyToyTransform = () => {
-    pencil.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
-  };
-  const toyStep = () => {
-    if (toyDrag || document.hidden) { toyRaf = 0; return; }
-    const { floorY, minX, maxX, minY } = getToyBounds();
-    tvy += 0.78; // crisp real-world gravity
-    tvx *= 0.985; tvy *= 0.996; tvang *= 0.96;
-    tx += tvx; ty += tvy; tang += tvang;
 
-    if (tx < minX) { tx = minX; tvx = Math.abs(tvx) * 0.58; tvang += tvy * 0.35; playBounceTap(Math.abs(tvx) / 16); spawnParticles('write'); }
-    if (tx > maxX) { tx = maxX; tvx = -Math.abs(tvx) * 0.58; tvang -= tvy * 0.35; playBounceTap(Math.abs(tvx) / 16); spawnParticles('write'); }
-    if (ty < minY) { ty = minY; tvy = Math.abs(tvy) * 0.48; playBounceTap(Math.abs(tvy) / 16); }
-    if (ty >= floorY) {
-      ty = floorY;
+  // True natural flat-rest angle: preserves whichever direction (nose-LEFT OR nose-RIGHT!) physics landed on!
+  const nearestNaturalRestAngle = (deg) => {
+    const n = ((deg % 360) + 360) % 360;
+    const leftFlat = 46;    // nib pointing left on surface
+    const rightFlat = 226;  // nib pointing right on surface
+    const dLeft = Math.min(Math.abs(n - leftFlat), 360 - Math.abs(n - leftFlat));
+    const dRight = Math.min(Math.abs(n - rightFlat), 360 - Math.abs(n - rightFlat));
+    return dLeft <= dRight ? leftFlat : rightFlat;
+  };
+
+  const freeToyStep = () => {
+    if (toyDrag || document.hidden || !isFree()) { toyRaf = 0; return; }
+    const pad = 16;
+    const minX = pad, maxX = Math.max(pad + 20, mW - pad);
+    const minY = 26, floorY = Math.max(80, mH - 18);
+
+    tvy += 0.72;           // real-world gravity
+    tvx *= 0.99;           // air drag
+    tvy *= 0.995;
+    tvang *= 0.976;        // natural rotational inertia
+    fx += tvx; fy += tvy; tang += tvang;
+
+    if (fx < minX) {
+      fx = minX; tvx = Math.abs(tvx) * 0.62; tvang += tvy * 0.5;
+      playBounceTap(Math.abs(tvx) / 16); spawnGraphiteDust(fx, fy, 2, true);
+    }
+    if (fx > maxX) {
+      fx = maxX; tvx = -Math.abs(tvx) * 0.62; tvang -= tvy * 0.5;
+      playBounceTap(Math.abs(tvx) / 16); spawnGraphiteDust(fx, fy, 2, true);
+    }
+    if (fy < minY) {
+      fy = minY; tvy = Math.abs(tvy) * 0.52;
+      playBounceTap(Math.abs(tvy) / 16);
+    }
+    if (fy >= floorY) {
+      fy = floorY;
       const impact = Math.abs(tvy);
-      if (impact > 1.7) {
-        tvy = -impact * 0.50;
-        tvx *= 0.80;
-        tvang = tvx * 1.15;
+      if (impact > 1.8) {
+        tvy = -impact * 0.52;
+        tvx *= 0.84;
+        // Randomized realistic bounce torque so nose-LEFT vs nose-RIGHT happens naturally!
+        tvang = tvx * 1.4 + (Math.random() - 0.5) * 4.2;
         playBounceTap(impact / 18);
-        spawnParticles('write');
+        spawnGraphiteDust(fx, fy, 3, true);
       } else {
-        tvy = 0; tvx *= 0.74; tvang *= 0.6;
-        tang += (0 - tang) * 0.28;
+        tvy = 0; tvx *= 0.78; tvang *= 0.62;
+        const target = nearestNaturalRestAngle(tang);
+        const diff = ((target - tang + 540) % 360) - 180;
+        tang += diff * 0.22;
       }
     }
-    applyToyTransform();
-    if (Math.abs(tvx) > 0.14 || Math.abs(tvy) > 0.18 || ty < floorY - 0.5 || Math.abs(tang) > 0.8) {
-      toyRaf = requestAnimationFrame(toyStep);
+    applyFreeTransform();
+    const targetEnd = nearestNaturalRestAngle(tang);
+    const remAng = Math.abs(((targetEnd - tang + 540) % 360) - 180);
+    if (Math.abs(tvx) > 0.16 || Math.abs(tvy) > 0.18 || fy < floorY - 0.6 || Math.abs(tvang) > 0.4 || remAng > 1.5) {
+      toyRaf = requestAnimationFrame(freeToyStep);
     } else {
-      restX = Math.max(minX, Math.min(maxX, Math.round(tx)));
-      tx = restX; ty = floorY; tang = 0; tvx = 0; tvy = 0; tvang = 0;
+      tang = targetEnd;
+      restAng = targetEnd;
+      tvx = 0; tvy = 0; tvang = 0;
       toyRaf = 0; toyActive = false;
       pencil.classList.remove('is-toy');
-      pencil.style.transform = `translate3d(${restX}px, ${floorY}px, 0)`;
+      applyFreeTransform();
     }
   };
+
+  // Grab the pencil to draw real graphite anywhere on the screen AND throw it freely!
   pencil.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
+    enterFreeMode();
     stopToyPhysics(false);
     toyActive = true; toyDrag = true; movedDist = 0;
-    pencil.classList.remove('is-ready', 'writing', 'erasing');
     pencil.classList.add('is-toy');
-    const { baseTop } = getToyBounds();
-    const curRect = pencil.getBoundingClientRect();
-    dragDX = e.clientX - curRect.left; dragDY = e.clientY - curRect.top;
-    tx = curRect.left - pencil.parentElement.getBoundingClientRect().left;
-    ty = curRect.top - baseTop;
+    grabNibDX = e.clientX - fx;
+    grabNibDY = e.clientY - fy;
     lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
     tvx = 0; tvy = 0; tvang = 0;
-    pencil.setPointerCapture?.(e.pointerId);
-    applyToyTransform();
+    try { pencil.setPointerCapture?.(e.pointerId); } catch (_) {}
+    startStroke(fx, fy, e.pressure || 0.62);
+    applyFreeTransform();
   });
+
+  // Apple Pencil / Stylus OR Free-Draw mode draws graphite anywhere on the page!
+  let penDrawing = false;
+  document.addEventListener('pointerdown', e => {
+    if (e.target === pencil || pencil.contains(e.target)) return;
+    if (e.target.closest?.('input, textarea, select, button, .modal, .topbar') && !drawMode) return;
+    if (document.body.classList.contains('is-map-view')) return;
+    if (drawMode || e.pointerType === 'pen') {
+      if (drawMode) e.preventDefault();
+      enterFreeMode();
+      stopToyPhysics(false);
+      penDrawing = true;
+      fx = e.clientX; fy = e.clientY; tang = -6;
+      pencil.classList.add('is-toy');
+      startStroke(fx, fy, e.pressure || 0.65);
+      applyFreeTransform();
+    }
+  });
+
   window.addEventListener('pointermove', e => {
+    if (penDrawing) {
+      const dx = e.clientX - fx, dy = e.clientY - fy;
+      fx = e.clientX; fy = e.clientY;
+      tang = Math.max(-28, Math.min(28, dx * 0.85));
+      pushStrokePoint(fx, fy, e.pressure || 0.65);
+      applyFreeTransform();
+      return;
+    }
     if (!toyDrag) return;
     const now = performance.now(), dt = Math.max(8, now - lastPT);
-    const { wrapRect, baseTop, floorY, minX, maxX, minY } = getToyBounds();
-    const nx = e.clientX - dragDX - wrapRect.left;
-    const ny = e.clientY - dragDY - baseTop;
+    const nx = Math.max(10, Math.min(mW - 10, e.clientX - grabNibDX));
+    const ny = Math.max(10, Math.min(mH - 10, e.clientY - grabNibDY));
     movedDist += Math.hypot(e.clientX - lastPX, e.clientY - lastPY);
-    tvx = Math.max(-24, Math.min(24, ((e.clientX - lastPX) / dt) * 16));
-    tvy = Math.max(-24, Math.min(24, ((e.clientY - lastPY) / dt) * 16));
-    tvang = tvx * 0.85;
-    tx = Math.max(minX - 6, Math.min(maxX + 6, nx));
-    ty = Math.max(minY - 12, Math.min(floorY + 2, ny));
-    tang = Math.max(-42, Math.min(42, tvx * 1.6));
+    tvx = Math.max(-28, Math.min(28, ((e.clientX - lastPX) / dt) * 16));
+    tvy = Math.max(-28, Math.min(28, ((e.clientY - lastPY) / dt) * 16));
+    tvang = tvx * 1.1;
+    fx = nx; fy = ny;
+    tang = Math.max(-55, Math.min(55, tvx * 1.9));
+    pushStrokePoint(fx, fy, e.pressure || 0.65);
     lastPX = e.clientX; lastPY = e.clientY; lastPT = now;
-    applyToyTransform();
+    applyFreeTransform();
   });
-  const releaseToy = () => {
+
+  const finishPointer = () => {
+    if (penDrawing) {
+      penDrawing = false;
+      endStroke();
+      pencil.classList.remove('is-toy');
+      tang = nearestNaturalRestAngle(tang + (Math.random() < 0.5 ? 20 : 185));
+      if (!drawMode) { toyRaf = requestAnimationFrame(freeToyStep); }
+      return;
+    }
     if (!toyDrag) return;
     toyDrag = false;
-    // Simple tap gives a joyful little flip-toss upward!
-    if (movedDist < 6) {
-      tvx = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4);
-      tvy = -12.8;
-      tvang = tvx * 2.6;
-      playBounceTap(0.75);
-      spawnParticles('write');
+    endStroke();
+    if (movedDist < 7) {
+      // Quick tap toggles Free-Draw mode AND gives a cheerful little hop!
+      setDrawMode(!drawMode);
+      toast(drawMode ? 'Magic Graphite Draw ON — sketch anywhere! Tap pencil or Esc to drop.' : 'Magic Draw off — pencil dropped!', 'info');
+      if (!drawMode) {
+        tvx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
+        tvy = -12;
+        tvang = tvx * 3.4;
+        playBounceTap(0.75);
+        toyRaf = requestAnimationFrame(freeToyStep);
+      } else {
+        pencil.classList.remove('is-toy');
+      }
+      return;
     }
-    toyRaf = requestAnimationFrame(toyStep);
+    // Natural throw across the screen!
+    tvang += (Math.random() - 0.5) * 8;
+    toyRaf = requestAnimationFrame(freeToyStep);
   };
-  window.addEventListener('pointerup', releaseToy);
-  window.addEventListener('pointercancel', releaseToy);
-  inp.addEventListener('focus', () => { stopToyPhysics(true); placePencil('idle'); });
+  window.addEventListener('pointerup', finishPointer);
+  window.addEventListener('pointercancel', finishPointer);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drawMode) {
+      setDrawMode(false);
+      tvx = (Math.random() < 0.5 ? -1 : 1) * 3;
+      tvy = -4;
+      tvang = tvx * 2.5;
+      toyRaf = requestAnimationFrame(freeToyStep);
+    }
+  });
+
+  // Focusing or typing inside #find-q gracefully calls the pencil back home onto the exact caret!
+  inp.addEventListener('focus', () => { dockPencilHome(); placePencil('idle'); });
   inp.addEventListener('blur', () => {
-    if (!inp.value.length && !toyActive && !toyDrag) {
+    clearTimeout(writeTimer);
+    pencil.classList.remove('writing', 'erasing', 'is-ready');
+    stage.classList.remove('is-typing');
+    if (isFree() || toyActive || toyDrag) return;
+    if (!inp.value.length) {
       const { floorY } = getToyBounds();
       tx = restX; ty = floorY;
-      pencil.classList.remove('writing', 'erasing', 'is-ready');
       pencil.style.transform = `translate3d(${restX}px, ${floorY}px, 0)`;
     }
   });
@@ -7764,6 +8142,7 @@ function setupPencilHeroAnimation() {
   window.addEventListener('resize', () => placePencil('idle'));
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('page-paused', document.hidden);
+    if (!document.hidden) ensureMagicLoop();
   });
   placePencil('idle');
 }

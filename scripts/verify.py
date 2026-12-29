@@ -122,6 +122,7 @@ def bump_cache_tag(tag: str) -> None:
     for rel, pattern, repl in (
         ("index.html", r"(library_kiosk\.html\?v=)[^\"'\s&]+", rf"\g<1>{tag}"),
         ("library_kiosk.html", r"(rj_chavre_library_3d\.html\?embed=1&v=)[^\"'\s&]+", rf"\g<1>{tag}"),
+        ("library_kiosk.html", r"(Build v)[0-9a-zA-Z]+", rf"\g<1>{tag}"),
         ("sw.js", r"(const CACHE_NAME = 'rjc-library-)[^']+(')", rf"\g<1>{tag}\g<2>"),
     ):
         p = ROOT / rel
