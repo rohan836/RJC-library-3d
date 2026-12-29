@@ -10,7 +10,8 @@
  */
 
 const COOKIE_NAME = 'rjc_sess';
-const SESSION_TTL_SEC = 60 * 60 * 12; // 12 hours
+const SESSION_TTL_SEC = 60 * 60 * 12; // 12 hours default
+const SESSION_TTL_REMEMBER_SEC = 60 * 60 * 24 * 30; // 30 days on trusted school PCs
 
 const json = (data, status = 200, extraHeaders = {}) =>
   new Response(JSON.stringify(data), {
@@ -84,12 +85,13 @@ async function hmacSign(secret, data) {
   return toHex(sig);
 }
 
-async function createSessionCookie(env, user) {
+async function createSessionCookie(env, user, rememberMe = false) {
+  const ttl = rememberMe ? SESSION_TTL_REMEMBER_SEC : SESSION_TTL_SEC;
   const payload = b64urlEncode(
-    JSON.stringify({ uid: user.id, role: user.role, name: user.display_name, exp: Date.now() + SESSION_TTL_SEC * 1000 })
+    JSON.stringify({ uid: user.id, role: user.role, name: user.display_name, exp: Date.now() + ttl * 1000 })
   );
   const sig = await hmacSign(env.SESSION_SECRET, payload);
-  return `${COOKIE_NAME}=${payload}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL_SEC}`;
+  return `${COOKIE_NAME}=${payload}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ttl}`;
 }
 
 async function getSession(request, env) {
@@ -244,7 +246,7 @@ async function handleApi(request, env) {
     if (!user || !user.active || !(await verifyPassword(String(body.password), user.password_hash))) {
       return json({ error: 'Invalid credentials.' }, 401);
     }
-    const cookie = await createSessionCookie(env, user);
+    const cookie = await createSessionCookie(env, user, body.rememberMe !== false);
     return json(
       { ok: true, user: { id: user.id, username: user.username, displayName: user.display_name, role: user.role } },
       200,
