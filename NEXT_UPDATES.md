@@ -84,6 +84,16 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - [ ] **Privacy and reliability.** Aim cameras at books, process frames locally where possible and avoid face recognition or routine video storage. Record transaction IDs, timestamps, outcomes and review reasons. Retain manual entry and recovery for poor lighting, camera failure and outages.
   - [ ] **Acceptance.** Start with suggestions only using test loans. Compare predictions with staff observations under glare, motion, partial coverage, lookalike copies and repeated scans. Measure false confirmations, missed reads, transaction time and staff workload. Require zero incorrect loan changes in the pilot and staff approval before enabling automatic writes.
 
+### Student homepage review
+
+- [ ] **20. Make each Find Books card answer the student's questions without opening a dialog.** Build on the existing cards, status filters and sort menu. Check each field against the selected copy and the live catalog.
+  - [ ] **What is it?** Show title, author, language, category and book number. Let students search by these fields with English and Marathi suggestions and helpful no-match guidance.
+  - [ ] **Can I get it?** Show the copy's status and how many copies are available out of the total. Keep issued and reserved information visible together when both apply. Distinguish missing, lost, damaged and under repair. Never expose who borrowed or reserved a book.
+  - [ ] **Where is it?** Give a readable assigned rack, shelf and position. Offer Show in 3D only for mapped locations. Explain when a copy is unavailable even if it has an assigned shelf.
+  - [ ] **What can I do?** Show approved reader note counts, open notes directly and offer Share or Copy link to the public book entry. Keep reservation, borrowing and return actions consistent with eligibility. Do not include personal information or session data in shared links.
+  - [ ] **Can I narrow the results?** Combine search, category, language, status and Reader Notes. Review separate Missing and Repair filters, Available first and Most reader notes sorting. Keep active filters visible with Clear all. Check that totals, cards and filters agree after updates, including zero results.
+  - [ ] Verify long bilingual titles, multiple copies with different states, touch targets and layout stability on phones, tablets and desktop. Give each type of information a consistent place without crowding the card.
+
 ## Pending Checklist (Add New Items Anytime)
 - [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
   - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
