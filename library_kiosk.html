@@ -3525,7 +3525,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r30' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r31' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6750,7 +6750,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r30</span>
+            <span class="mono">Build v20261230r31</span>
           </div>
         </div>
       `;
@@ -7613,7 +7613,7 @@ function setupPencilHeroAnimation() {
     mirror.style.textTransform = cs.textTransform;
   };
   const placePencil = (action = 'idle') => {
-    if (action === 'write' || action === 'erase') { dockPencilHome(); }
+    if (action === 'write' || action === 'erase') { dockPencilHome(); dockEraserHome(true); }
     else if (isFree() || toyActive || toyDrag) return;
     syncMirrorStyle();
     syncEraserBtn();
@@ -8151,11 +8151,13 @@ function setupPencilHeroAnimation() {
     applyEraserTransform();
   };
 
-  const dockEraserHome = () => {
+  const dockEraserHome = (animate = false) => {
     if (!eraserBtn) return;
     stopEraserPhysics();
     setEraseMode(false);
-    if (isEraserFree()) {
+    const wasFree = isEraserFree();
+    const fromX = erX, fromY = erY, fromAng = erAng;
+    if (wasFree) {
       eraserBtn.classList.remove('is-free', 'is-toy');
       eraserBtn.style.transform = '';
       if (erHomeSlot && erHomeSlot.parentElement) {
@@ -8165,6 +8167,20 @@ function setupPencilHeroAnimation() {
       } else if (erHomeParent) {
         if (erHomeNext && erHomeNext.parentElement === erHomeParent) erHomeParent.insertBefore(eraserBtn, erHomeNext);
         else erHomeParent.appendChild(eraserBtn);
+      }
+      if (animate && !document.hidden && typeof eraserBtn.animate === 'function') {
+        try {
+          const dst = eraserBtn.getBoundingClientRect();
+          const dx = fromX - (dst.left + dst.width / 2);
+          const dy = fromY - (dst.top + dst.height / 2);
+          eraserBtn.animate(
+            [
+              { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${fromAng.toFixed(1)}deg) scale(1.22)` },
+              { transform: 'translate3d(0, 0, 0) rotate(0deg) scale(1)' },
+            ],
+            { duration: 320, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' }
+          );
+        } catch (_) {}
       }
     }
     erVx = 0; erVy = 0; erAng = 0; erVAng = 0;
@@ -8264,7 +8280,7 @@ function setupPencilHeroAnimation() {
   });
   eraserBtn?.addEventListener('dblclick', (e) => {
     e.preventDefault(); e.stopPropagation();
-    dockEraserHome();
+    dockEraserHome(true);
     toast('Eraser docked back in the search bar.', 'info');
   });
 
@@ -8459,20 +8475,16 @@ function setupPencilHeroAnimation() {
       erDrag = false;
       if (erMoved < 7) {
         if (eraseMode) {
-          setEraseMode(false);
-          erVx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
-          erVy = -11;
-          erVAng = erVx * 3.8;
-          playBounceTap(0.7);
-          toast('Magic Eraser off — dropped!', 'info');
-          erRaf = requestAnimationFrame(freeEraserStep);
+          dockEraserHome(true);
+          toast('Magic Eraser off — back in the search bar!', 'info');
         } else if (inp.value.length > 0) {
           eraserBtn?.classList.remove('is-toy');
+          if (isEraserFree()) dockEraserHome(true);
           wipeSearchText();
         } else {
           setEraseMode(true);
           eraserBtn?.classList.remove('is-toy');
-          toast('Magic Eraser ON — scrub anything on screen! UI fades right back. Tap eraser, dbl-click to dock, or Esc.', 'info');
+          toast('Magic Eraser ON — scrub anything on screen! UI fades right back. Click search, tap eraser, or Esc to return.', 'info');
         }
         return;
       }
@@ -8514,7 +8526,7 @@ function setupPencilHeroAnimation() {
   window.addEventListener('pointerup', finishPointer);
   window.addEventListener('pointercancel', finishPointer);
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && (drawMode || eraseMode)) {
+    if (e.key === 'Escape' && (drawMode || eraseMode || isEraserFree())) {
       if (drawMode) {
         setDrawMode(false);
         tvx = (Math.random() < 0.5 ? -1 : 1) * 3;
@@ -8522,24 +8534,17 @@ function setupPencilHeroAnimation() {
         tvang = tvx * 2.5;
         toyRaf = requestAnimationFrame(freeToyStep);
       }
-      if (eraseMode) {
-        setEraseMode(false);
-        erVx = (Math.random() < 0.5 ? -1 : 1) * 3.5;
-        erVy = -5;
-        erVAng = erVx * 3;
-        erRaf = requestAnimationFrame(freeEraserStep);
+      if (eraseMode || isEraserFree()) {
+        dockEraserHome(true);
       }
     }
   });
 
-  // Focusing or typing inside #find-q gracefully calls the pencil back home onto the exact caret!
+  // Focusing or typing inside #find-q gracefully calls BOTH pencil AND eraser back home!
   inp.addEventListener('focus', () => {
-    if (eraseMode) {
-      setEraseMode(false);
-      erVx = 2.5; erVy = -4; erVAng = 6;
-      erRaf = requestAnimationFrame(freeEraserStep);
-    }
-    dockPencilHome(); placePencil('idle');
+    dockEraserHome(true);
+    dockPencilHome();
+    placePencil('idle');
   });
   inp.addEventListener('blur', () => {
     clearTimeout(writeTimer);
