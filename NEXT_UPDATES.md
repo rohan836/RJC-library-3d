@@ -94,6 +94,61 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - [ ] **Can I narrow the results?** Combine search, category, language, status and Reader Notes. Review separate Missing and Repair filters, Available first and Most reader notes sorting. Keep active filters visible with Clear all. Check that totals, cards and filters agree after updates, including zero results.
   - [ ] Verify long bilingual titles, multiple copies with different states, touch targets and layout stability on phones, tablets and desktop. Give each type of information a consistent place without crowding the card.
 
+## Critical workflow audit · काय आधी दुरुस्त करायचे
+
+**Review scope.** Source review at `87b5933`, a read-only count of the bundled catalog and an isolated check of the status function. This is a repair plan. Production records, physical deposits, staff sessions and real devices have not been tested. Reproduce each case on a test library before making changes. Items 22–31 extend the earlier checklist. Use these safeguards wherever an earlier example is less strict.
+
+**What counts as proof?** A student tap currently creates a pending request. It does not by itself close a loan. A book QR identifies a copy, a desk pass helps staff look it up, and a student card identifies an account. None alone proves handover. Keep the following distinctions visible across search, Desk, camera, map and reports.
+
+| Event | What students should see | What must happen before the record changes |
+| --- | --- | --- |
+| Book selected or borrowing code shown | Show this code at the desk | No loan. Lookup must have no side effects. |
+| Staff hands over the copy | Issued · due date | Verify the member and physical copy, confirm handover and receive a saved loan ID. |
+| Student requests return | Awaiting drop-off check · loan still open | Verify borrower and open loan. Record one pending request. Keep the copy unavailable. |
+| Physical copy received | Return confirmed · receipt | Staff scans the actual copy in Return mode and checks condition, or an approved deposit system verifies the same copy. Settle that loan once. |
+| Copy awaiting shelving | Returned · awaiting shelving, held for pickup or under repair | End borrower responsibility after confirmed receipt. Do not advertise it on the shelf until placement is verified. |
+| No matching deposit or conflicting evidence | Needs staff review | Keep the original loan open. Retain the request time for fair overdue review. Give staff a reason and resolution action. |
+
+### Priority 1 — prevent incorrect loans, disclosures and lost work
+
+- [ ] **22. Bind each return to the original loan.** Student requests currently accept typed details. The approval handler looks up the active loan by book, so an old request could close a newer loan. Verify the student privately and store the original loan ID and copy ID. Require a pending request and the same open loan at approval. Close the loan and settle the request together. Block repeats and send ambiguous legacy requests to staff review. Replace blanket “Approve all” with reconciliation of physically scanned copies. A count alone is insufficient.
+  - **Test** — Tap Return and walk away, submit twice, try another member, then reissue a returned copy and review the old request. No unverified or later loan may close. A valid return must create exactly one receipt.
+- [ ] **23. Use one circulation workflow.** Desk, Scan & Print and 3D can take different paths. Auto-Checkout can return a book. Desk can default to the first member and show success before the server responds. Start with no member selected. Require an explicit task and verified copy. Apply the same eligibility, condition, reservation priority, borrowing limit and overdue rules on the server. Send map and scanner actions to the same review step. Never treat a photo or QR alone as proof.
+  - **Test** — Two desks try to issue one copy at once. Enforce one active loan per copy in storage after checking existing conflicts. Reject the other attempt without a success message. Check the last allowed loan, blocked member, missing member, damaged copy and reservation for someone else.
+- [ ] **24. Make the cloud record authoritative.** Desk chooses a duration but checkout uses the server default. Renew changes local data. General sync omits loans and holds. A local renewal, reservation, return or Undo can disagree with another device. Use explicit acknowledged operations for each transaction. Use returned IDs and due dates. Show “Not synced” on failure and reconcile retries without duplicates. Replace undo of completed transactions with logged staff corrections. Do not overwrite newer data with old snapshots.
+  - **Test** — Disconnect after sending, reconnect, reload both devices and compare receipts, reservations and availability. Test a rejected loan and a failed return. Compare “Due today” and overdue counts using the school date in Asia/Kolkata, including midnight. The current equality check compares a date with a timestamp.
+- [ ] **25. Fix status and identity before printing or issuing.** Quick status changes and damaged returns write `s`, while `statusOf` reads `st`. An isolated check returned Available for a copy marked only with `s: 'repair'` or `s: 'lost'`. Reconcile both fields without losing history. Flag conflicts for review. Keep condition, loan, reservation and physical placement separate. A missing report needs verification. Never let a damaged or lost copy become borrowable because no loan exists.
+  - The bundled catalog has **7,031 unique copy IDs, but 49 records share 18 book numbers**. For example, JC8456 appears twice. Use the permanent copy ID consistently. The Desk and camera currently resolve aliases in different orders. Reject collisions and require a copy choice for ambiguous numbers. Test every printed code through Desk, student scan and staff scan.
+- [ ] **26. Protect a shared kiosk.** Lock Now changes the visible role separately from cloud sign-out. Verify that switching to students revokes staff access, clears private screen state, stops staff cameras and removes borrower details from the embedded map. Do not send borrower photos to the map. Keep private data out of public caches, shared links and public reports. Accept map actions only from the expected same-origin viewer and check authorization again.
+  - **Test** — After staff use, lock, go back, refresh, reopen the map and switch tabs. No private details or staff actions should remain. Leaving Scan & Print must release its camera. Verify that the public notes list and counts exclude private damage reports and student contact details.
+
+### Priority 2 — put each task where people expect it
+
+- [ ] **27. Connect student actions to staff queues.** Follow both rows marked 27 below.
+- [ ] **28. Keep catalog and map locations consistent.** Follow both rows marked 28 below.
+- [ ] **29. Separate printing, circulation and reporting.** Follow both rows marked 29 below.
+
+| Item and destination | Finding | Change and acceptance check |
+| --- | --- | --- |
+| 27 · Find Books and Desk | Student reservations can be saved locally. Card requests have a submission path but no clear staff review queue. “Auto-alert” can mean only a staff toast. | Add a Desk inbox for Return checks, Reservations and Student cards. Give each a verified server status and receipt. Show “Request sent” only after acknowledgment. Test on a different device. Never promise a notification unless delivered. |
+| 27 · Student cards and 3D | The viewer offers an issue or pass action for non-issued states, including unavailable copies. The student return button depends on issued status alone. | Keep navigation public. Show assigned shelf separately from verified presence. Offer “Verify my loan” before any return request. Hide invalid actions. A book without an assigned rack must never lead to rack zero or an invented aisle. |
+| 28 · Catalog and Shelf Studio | The book editor permits rows 1–8 and forces rack numbers into 1–32. Editing an unassigned title can relocate it. Rack labels and Excel still describe eight shelves. | Keep identity and condition in Catalog. Put placement and movement in Shelf Studio. Preserve unassigned status on metadata edits. Use the five physical rows S01–S05 everywhere for school racks. Test editing a staged book, moving two copies, deleting a rack and restoring its layout without losing books. |
+| 28 · 3D Map | The viewer loads the base catalog separately. Layout building sits alongside student navigation. | Keep viewing, directions and Full View on the map. Put saved layout changes under staff Shelf Studio. Distinguish experimental layouts from the published floor plan. Compare a moved, renamed, newly added and unassigned copy across search, map, labels and a second device. |
+| 29 · Scan & Print | Circulation, audit, printing and analytics compete on one screen. Print selections can exceed the requested scope or silently truncate labels. | Keep Issue and Return in Desk. Give Scan & Print two clear tasks, Print labels and Check a shelf. Move category charts to Reports. Separate student cards from public book labels. Preview exactly what will print. Test one rack, one row, all racks and interrupted printing. |
+| 29 · Reports and records | Download controls appear in multiple places. “No-Dues” sits alongside loan queues. | Put borrower clearance under Find Student. Keep one Reports area for register, overdue slips and catalog exports. Make Desk shortcuts open the same filtered report. Check on-screen counts against exported records and restrict personal data to authorized staff. |
+
+### Priority 3 — check every setting and recovery path
+
+- [ ] **30. Test settings by effect, not by the Save message.** Change one setting, complete the task it controls, reload and check another device where appropriate.
+  - **Security & Staff** — distinguish a device lock from a staff account. Verify password changes, staff roles, disabling an account, expired sessions and sign-out. Move fullscreen kiosk launch to Display. Keep a clearly labeled Lock action in the staff header.
+  - **Library Rules** — verify student and teacher limits, individual exceptions, loan duration, renewals, overdue blocking and photo consent on every checkout path. Desk currently sends no photo with its standard checkout. Explain what happens when consent or hardware is unavailable. Never silently bypass the rule.
+  - **Data Audit** — show actionable discrepancies with affected copies and a review link. Separate operational problems from the staff activity history. Keep backups and restore under staff-only Data & Recovery.
+  - **Display** — startup view and beep are saved, but the startup and sound paths need to apply them. Specify device-only versus library-wide settings. Test sound off, startup after staff unlock, fullscreen denial, reduced motion and language changes. Move cache clearing to Troubleshooting with a warning and preserve unsent work.
+- [ ] **31. Prove recovery before rollout.** The cloud backup export omits return requests, student requests and book notes, and limits audit history. Document exactly what each backup includes. Protect private exports. Restore a test backup into a separate empty test library and compare copy IDs, positions, overrides, members, loans, holds, pending requests, notes, settings and custom layouts. Never rehearse on production. Check that empty lists and deletions also propagate correctly.
+
+**Finish the audit** — Track each finding as reproduced, fixed and retested, or ruled out with evidence. Capture before and after screens without student data. Test student, librarian and administrator roles, including a shared kiosk, two simultaneous devices, offline recovery and actual printed labels. Do not enable unattended returns until the physical pilot in item 19 passes.
+
+
 ## Coding agent guide · कामाची दिशा
 
 Use the numbered checklist above as the scope. This is a plan awaiting approval. Work on the approved items only. Leave the others unchecked. Read [AGENTS.md](./AGENTS.md) and [DESIGN.md](./DESIGN.md) first. Keep the current student and librarian workflows usable throughout.
