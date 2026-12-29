@@ -1462,7 +1462,28 @@
     .find-footer-band { margin-top: 18px; }
   }
 
+  #sq-result [hidden] { display:none; }
+  #sq-result { overflow-wrap:anywhere; }
+  #smart-scan {
+    width:min(100%, 200px); margin:12px auto 0; padding:6px;
+    border-radius:18px; background:var(--sage-soft); color:var(--sage);
+    text-align:center; font-size:12px; font-weight:700;
+  }
+  #smart-scan div { position:relative; aspect-ratio:4/3; background:#243c36; color:white;
+    border-radius:13px; overflow:hidden; display:grid; place-items:center; }
+  #smart-scan video { position:absolute; width:100%; height:100%; object-fit:cover; }
+  #smart-scan div:has(video:not([hidden]))::after { content:""; position:absolute; inset:15% 24%;
+    border:2px solid #ddf9db; border-radius:12px; pointer-events:none; }
+  #smart-scan button { position:absolute; top:0; right:0; width:44px; height:44px;
+    border:0; border-radius:0 0 0 14px; background:#123b32ad; color:white; font-size:22px; cursor:pointer; }
+  #smart-scan span { padding:30px 16px 12px; }
+  #smart-scan footer { padding:6px 0 1px; }
+  @media (min-width:1440px) {
+    .hero-split:has(> #smart-scan:not([hidden])) { grid-template-columns:minmax(0,1.16fr) minmax(0,.92fr) 252px; }
+    .hero-split > #smart-scan { width:252px; margin:0; }
+  }
   @media print {
+    #smart-scan { display:none; }
     .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
     .view { display: none !important; }
@@ -1538,6 +1559,12 @@
             </div>
           </div>
 
+          <aside id="smart-scan" hidden aria-label="Smart Scan">
+            <div><video autoplay muted playsinline hidden></video><span role="status"></span>
+              <button type="button" aria-label="Pause scanner">×</button>
+            </div>
+            <footer>Show QR · क्यूआर कोड दाखवा</footer>
+          </aside>
           <div class="hero-right">
             <div class="hero-shelf-stage" aria-label="Interactive library topics bookshelf">
               <button type="button" class="shelf-sticker stk-a" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य</button>
@@ -2254,7 +2281,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p5' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p6' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3980,21 +4007,132 @@ function openStudentRegModal() {
   };
 }
 
-function openStudentScannerModal() {
-  let sStream = null, sLoop = null, active = true;
-  let scannedMem = null;
-  const stopSc = () => {
-    active = false;
-    if (sLoop) cancelAnimationFrame(sLoop);
-    if (sStream) sStream.getTracks().forEach(t => t.stop());
-    sStream = null;
+// One student camera owner at a time, including pending permission requests.
+function watchStudentCodes(video, status, onCode) {
+  let stream, timer, stopped = false, previous = '', empty = 0;
+  function stop() {
+    stopped = true;
+    clearTimeout(timer);
+    stream?.getTracks().forEach(t => t.stop());
+    if (video.srcObject === stream) { video.srcObject = null; video.hidden = true; }
+  }
+  function fail() {
+    if (stopped) return;
+    stop();
+    status.textContent = 'Camera unavailable · Use Scan QR or type a book number';
+    status.hidden = false;
+  }
+  async function start() {
+    status.hidden = false;
+    status.textContent = 'Starting camera…';
+    stream = await navigator.mediaDevices.getUserMedia({video:{
+      facingMode:{ideal:'environment'}, width:{ideal:640}, height:{ideal:480}
+    }});
+    if (stopped) return stop();
+    stream.getVideoTracks()[0].onended = fail;
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    if (stopped) return;
+    status.hidden = true;
+    let detector;
+    try { detector = new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13']}); }
+    catch { /* Safari and Firefox use the bundled QR reader. */ }
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    async function tick() {
+      if (stopped) return;
+      if (video.readyState >= 2) {
+        let code;
+        if (detector) {
+          try { code = (await detector.detect(video))[0]?.rawValue; }
+          catch { detector = null; }
+        }
+        if (stopped) return;
+        if (!code && window.jsQR) {
+          const w = Math.min(640, video.videoWidth), h = Math.round(w*video.videoHeight/video.videoWidth);
+          if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
+          ctx.drawImage(video,0,0,w,h);
+          code = window.jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'})?.data;
+        }
+        if (!code && ++empty === 4) { previous = ''; onCode(''); }
+        if (code) {
+          empty = 0;
+          if (code !== previous) { previous = code; onCode(code); }
+        }
+      }
+      if (!stopped) timer = setTimeout(() => tick().catch(fail), 180);
+    }
+    await tick();
+  }
+  start().catch(fail);
+  return stop;
+}
+
+let disposeStudentScan;
+function setupSmartScan() {
+  const panel = document.getElementById('smart-scan');
+  const button = document.getElementById('btn-find-scan');
+  const view = document.getElementById('view-find');
+  const modal = document.getElementById('modal-bg');
+  const desktop = matchMedia('(min-width:1024px) and (pointer:fine) and (hover:hover)');
+  const wide = matchMedia('(min-width:1440px)');
+  const phone = matchMedia('(max-width:767px)');
+  let expanded = false, paused = false, stop, last = '';
+  function sync() {
+    const auto = desktop.matches && !paused;
+    const visible = !phone.matches && (auto || expanded);
+    const parent = view.querySelector(wide.matches && desktop.matches ? '.hero-split' : '.hero-left');
+    if (panel.parentNode !== parent || parent.lastElementChild !== panel) parent.append(panel);
+    panel.hidden = !visible;
+    button.setAttribute('aria-expanded', String(visible));
+    const run = visible && view.classList.contains('active') && !document.hidden && !modal.classList.contains('show');
+    if (!run) { stop?.(); stop = null; return; }
+    if (!stop) stop = watchStudentCodes(panel.querySelector('video'), panel.querySelector('span'), code => {
+      if (last === code) return;
+      last = code;
+      if (code) {
+        stop();
+        stop = null;
+        openStudentScannerModal(code);
+      }
+    });
+  }
+  button.onclick = () => {
+    if (phone.matches || !panel.hidden) {
+      stop?.();
+      stop = null;
+      return openStudentScannerModal();
+    }
+    paused = false;
+    expanded = true;
+    sync();
   };
+  panel.querySelector('button').onclick = () => { paused = true; expanded = false; sync(); button.focus(); };
+  const observer = new MutationObserver(sync);
+  for (const el of [view,modal]) observer.observe(el,{attributes:true,attributeFilter:['class']});
+  for (const mq of [desktop,wide,phone]) mq.addEventListener('change',sync);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && disposeStudentScan) closeModal();
+    sync();
+  });
+  window.addEventListener('pagehide', () => {
+    if (disposeStudentScan) closeModal();
+    stop?.();
+    stop = null;
+  });
+  window.addEventListener('pageshow',sync);
+  sync();
+}
+
+function openStudentScannerModal(initialCode = '') {
+  let scannedMem = null, stopCameraFeed, idle;
+  const stopSc = () => { stopCameraFeed?.(); clearTimeout(idle); };
   openModal(`
     <h3>QR किंवा बारकोड स्कॅन करा · Scan Book or ID</h3>
     <p style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">Hold a book QR/barcode or Student ID QR in front of the camera, or enter the Book No below.</p>
     <div class="cam-stage" style="margin-top:12px;min-height:220px;border-radius:16px;position:relative;overflow:hidden;background:#1D1A17;display:grid;place-items:center;">
-      <video id="sq-vid" playsinline webkit-playsinline autoplay muted style="width:100%;max-height:260px;object-fit:cover;display:none;"></video>
-      <div class="cam-reticle" id="sq-reticle" style="display:none;"></div>
+      <video id="sq-vid" playsinline autoplay muted hidden style="width:100%;max-height:260px;object-fit:cover;"></video>
       <div id="sq-msg" style="color:#F6F0E4;font-size:12.5px;padding:18px;text-align:center;">Starting camera…</div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
@@ -4007,12 +4145,22 @@ function openStudentScannerModal() {
       <button class="btn-soft" id="m-cancel">Close</button>
     </div>
   `);
-  const closeSc = () => { stopSc(); closeModal(); };
+  const video = document.getElementById('sq-vid');
+  const body = document.getElementById('modal-body');
+  const resetIdle = () => { clearTimeout(idle); idle = setTimeout(closeModal, 20000); };
+  disposeStudentScan = () => {
+    stopSc();
+    for (const event of ['input','pointerdown','keydown']) body.removeEventListener(event,resetIdle);
+    disposeStudentScan = null;
+  };
+  for (const event of ['input','pointerdown','keydown']) body.addEventListener(event,resetIdle);
+  const closeSc = closeModal;
   document.getElementById('m-cancel').onclick = closeSc;
   document.getElementById('sq-reg').onclick = () => { stopSc(); openStudentRegModal(); };
   const handleCode = (raw) => {
     const code = String(raw || '').trim();
     if (!code) return;
+    resetIdle();
     if (code.startsWith('RJC-MEM|')) {
       const mid = code.split('|')[1];
       const m = memberById(mid);
@@ -4029,17 +4177,19 @@ function openStudentScannerModal() {
     if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
     if (!b) { beep(false); document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;">No book matched <strong>${esc(code)}</strong>. Try typing the Book No.</div>`; return; }
     beep(true);
-    stopSc();
+    stopCameraFeed?.();
+    video.parentElement.style.display = "none";
     const st = statusOf(b);
     document.getElementById('sq-result').innerHTML = `
       <div style="padding:12px;border-radius:14px;background:var(--bg-warm);">
-        <div class="mono" style="font-size:11px;color:var(--sage);font-weight:700;">${esc(b.no || b.id)} · ${esc(fmtAddr(b))}</div>
+        <div class="mono" style="font-size:11px;color:var(--sage);font-weight:700;">${esc(b.no || b.id)} · ${esc(st)}</div>
+        <div style="font-size:17px;margin:8px 0;font-weight:800;">${b.r ? esc(lineOf(b.r)) + ' · Rack ' + b.r + ' · Shelf ' + b.rw : 'Staging Box · Ask the librarian'}</div>
         <div style="font-size:15.5px;font-weight:800;margin-top:2px;">${esc(b.t)}</div>
         <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${esc(b.a || 'Author not listed')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-          <button class="btn-main" id="sq-3d" style="padding:7px 11px;font-size:12px;">Show in 3D</button>
-          <button class="btn-soft sage" id="sq-ret" style="padding:7px 11px;font-size:12px;">Return Request</button>
-          ${st === 'available' ? `<button class="btn-soft ochre" id="sq-pass" style="padding:7px 11px;font-size:12px;">QR Pass</button>` : ''}
+          <button class="btn-main" id="sq-3d" ${b.r ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Show in 3D</button>
+          <button class="btn-soft sage" id="sq-ret" ${st === "issued" ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Return Request</button>
+          ${st === 'available' ? `<button class="btn-soft ochre" id="sq-pass" style="padding:7px 11px;font-size:12px;">Borrow · QR Pass</button>` : ''}
           <button class="btn-soft" id="sq-info" style="padding:7px 11px;font-size:12px;">Details &amp; Notes</button>
         </div>
       </div>`;
@@ -4050,43 +4200,14 @@ function openStudentScannerModal() {
   };
   document.getElementById('sq-go').onclick = () => handleCode(document.getElementById('sq-manual').value);
   document.getElementById('sq-manual').addEventListener('keydown', e => { if (e.key === 'Enter') handleCode(e.target.value); });
-  (async () => {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
-      try { sStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); }
-      catch (_) { sStream = await navigator.mediaDevices.getUserMedia({ video: true }); }
-      if (!active) { sStream.getTracks().forEach(t => t.stop()); return; }
-      const v = document.getElementById('sq-vid');
-      if (!v) return;
-      v.srcObject = sStream; await v.play();
-      v.style.display = 'block';
-      document.getElementById('sq-reticle').style.display = 'block';
-      document.getElementById('sq-msg').style.display = 'none';
-      const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] }) : null;
-      const wc = document.createElement('canvas');
-      const wx = wc.getContext('2d', { willReadFrequently: true });
-      const tick = async () => {
-        if (!active) return;
-        if (v.videoWidth > 0) {
-          let hit = null;
-          if (det) { try { const h = await det.detect(v); if (h.length) hit = h[0].rawValue; } catch (_) {} }
-          if (!hit && typeof window.jsQR === 'function') {
-            wc.width = v.videoWidth; wc.height = v.videoHeight;
-            wx.drawImage(v, 0, 0);
-            const im = wx.getImageData(0, 0, wc.width, wc.height);
-            const qr = window.jsQR(im.data, im.width, im.height, { inversionAttempts: 'dontInvert' });
-            if (qr && qr.data) hit = qr.data;
-          }
-          if (hit) { handleCode(hit); return; }
-        }
-        sLoop = requestAnimationFrame(tick);
-      };
-      tick();
-    } catch (_) {
-      const msg = document.getElementById('sq-msg');
-      if (msg) msg.textContent = 'Camera not available — type or scan Book No below.';
-    }
-  })();
+  resetIdle();
+  if (initialCode) handleCode(initialCode);
+  if (video.parentElement.style.display !== 'none') {
+    stopCameraFeed = watchStudentCodes(video, document.getElementById('sq-msg'), code => {
+      if (code && code !== initialCode) handleCode(code);
+      initialCode = code;
+    });
+  }
 }
 
 function stopCamera() {
@@ -4105,10 +4226,11 @@ function stopCamera() {
 // 10. MODALS (PIN, EDIT BOOK, HOLD, ADD MEMBER, REMINDER SLIP, BACKUP)
 // =========================================================================
 function openModal(html) {
+  disposeStudentScan?.();
   document.getElementById('modal-body').innerHTML = html;
   document.getElementById('modal-bg').classList.add('show');
 }
-function closeModal() { document.getElementById('modal-bg').classList.remove('show'); }
+function closeModal() { disposeStudentScan?.(); document.getElementById('modal-bg').classList.remove('show'); }
 document.getElementById('modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
 
 function openPinModal() {
@@ -5170,7 +5292,7 @@ window.addEventListener('online', () => {
   populateRackSelects();
   renderFindCats();
   renderFindResults();
-  document.getElementById('btn-find-scan')?.addEventListener('click', openStudentScannerModal);
+  setupSmartScan();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
