@@ -151,6 +151,8 @@ def check_ui_invariants() -> list[str]:
         errs.append("REGRESSION: .shelf-carousel .book-card must use min-height + height: auto (no rigid overflow)")
     if "setupShelfMotion" in kiosk or "hero_shelf.jpg" in kiosk:
         errs.append("REGRESSION: dead setupShelfMotion/hero_shelf.jpg reference re-introduced")
+    if "typeof isFree === 'function'" in kiosk:
+        errs.append("REGRESSION: TDZ guard bug 'typeof isFree' before const declaration")
     return errs
 
 

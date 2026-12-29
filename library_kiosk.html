@@ -3488,7 +3488,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r27' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r28' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6713,7 +6713,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r27</span>
+            <span class="mono">Build v20261230r28</span>
           </div>
         </div>
       `;
@@ -7655,29 +7655,6 @@ function setupPencilHeroAnimation() {
   const magicCanvas = document.getElementById('magic-graphite-canvas');
   const mctx = magicCanvas ? magicCanvas.getContext('2d') : null;
   let mDpr = 1, mW = innerWidth, mH = innerHeight;
-  const resizeMagicCanvas = () => {
-    if (!magicCanvas || !mctx) return;
-    mDpr = Math.min(2, window.devicePixelRatio || 1);
-    mW = innerWidth; mH = innerHeight;
-    magicCanvas.width = Math.round(mW * mDpr);
-    magicCanvas.height = Math.round(mH * mDpr);
-    mctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
-    if (typeof isFree === 'function' && isFree()) {
-      fx = Math.max(16, Math.min(mW - 16, fx));
-      fy = Math.max(26, Math.min(mH - 18, fy));
-      applyFreeTransform();
-    }
-  };
-  resizeMagicCanvas();
-  window.addEventListener('resize', resizeMagicCanvas);
-
-  const strokes = []; // active/fading strokes; each point holds deterministic graphite tooth jitter
-  const gDust = [];   // falling real graphite shavings / dust particles
-  let activeStroke = null;
-  let magicRaf = 0;
-  let lastScrapeAt = 0;
-  let drawMode = false;
-
   const isFree = () => pencil.classList.contains('is-free');
   const homeParent = pencil.parentElement;
   const homeNext = pencil.nextSibling;
@@ -7689,6 +7666,29 @@ function setupPencilHeroAnimation() {
   let lastPX = 0, lastPY = 0, lastPT = 0, movedDist = 0;
   let grabNibDX = 0, grabNibDY = 0;
   const searchOrbEl = inp.closest('.search-orb') || pencil.parentElement;
+
+  const resizeMagicCanvas = () => {
+    if (!magicCanvas || !mctx) return;
+    mDpr = Math.min(2, window.devicePixelRatio || 1);
+    mW = innerWidth; mH = innerHeight;
+    magicCanvas.width = Math.round(mW * mDpr);
+    magicCanvas.height = Math.round(mH * mDpr);
+    mctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
+    if (isFree()) {
+      fx = Math.max(16, Math.min(mW - 16, fx));
+      fy = Math.max(26, Math.min(mH - 18, fy));
+      pencil.style.transform = `translate3d(${(fx - NIB_OX).toFixed(1)}px, ${(fy - NIB_OY).toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
+    }
+  };
+  resizeMagicCanvas();
+  window.addEventListener('resize', resizeMagicCanvas);
+
+  const strokes = []; // active/fading strokes; each point holds deterministic graphite tooth jitter
+  const gDust = [];   // falling real graphite shavings / dust particles
+  let activeStroke = null;
+  let magicRaf = 0;
+  let lastScrapeAt = 0;
+  let drawMode = false;
 
   const getToyBounds = () => {
     const wrapRect = homeParent.getBoundingClientRect();
