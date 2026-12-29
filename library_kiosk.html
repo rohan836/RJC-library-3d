@@ -1464,24 +1464,44 @@
     padding: 0; border: 0; margin: 0;
   }
   .sketch-pencil {
-    position: absolute; left: 0; bottom: 62%; width: 34px; height: 34px; margin-left: -4.5px; margin-bottom: -4px;
-    pointer-events: none; z-index: 25; opacity: 0.96; transform: translate3d(0, 0, 0);
+    position: absolute; left: 0; bottom: 62%; width: 38px; height: 38px; margin-left: -5px; margin-bottom: -4px;
+    pointer-events: none; z-index: 25; opacity: 0.98; transform: translate3d(0, 0, 0);
     transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    filter: drop-shadow(0 3px 4px rgba(42,33,26,0.16));
+    filter: drop-shadow(0 4px 5px rgba(52,42,44,0.20));
   }
-  .hero-shelf-stage { touch-action: pan-y; }
-  .sketch-pencil svg { animation: pencilRest 2.8s ease-in-out infinite; transform-origin: 4px 30px; }
+  .sketch-pencil svg {
+    width: 38px; height: 38px;
+    animation: pencilRest 2.8s ease-in-out infinite;
+    transform-origin: 4.5px 31px;
+    transition: transform 0.16s var(--spring-bounce);
+  }
   @keyframes pencilRest {
-    0%, 100% { transform: rotate(-4deg) translateY(0); }
-    50% { transform: rotate(2deg) translateY(-2.4px); }
+    0%, 100% { transform: rotate(9deg) translate3d(0, -4.5px, 0); }
+    50% { transform: rotate(3deg) translate3d(0, -1.5px, 0); }
   }
-  .sketch-pencil.writing svg { animation: pencilNib 0.15s ease-in-out infinite alternate; transform-origin: 4px 30px; }
-  @keyframes pencilNib {
-    0% { transform: rotate(-9deg) translate(0px, 1px); }
-    100% { transform: rotate(6deg) translate(1px, -2px); }
+  .sketch-pencil.writing svg {
+    animation: pencilScribble 0.22s ease-in-out infinite;
+    transform-origin: 4.5px 31px;
   }
-  .sketch-pencil .pencil-spark { opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease; transform-origin: 4px 30px; }
-  .sketch-pencil.writing .pencil-spark { opacity: 0.9; transform: scale(1.4); }
+  @keyframes pencilScribble {
+    0%   { transform: rotate(-14deg) translate3d(-1.5px, 2.5px, 0) scale(1.04, 0.96); }
+    25%  { transform: rotate(8deg)   translate3d(2px, -2.5px, 0)  scale(0.97, 1.04); }
+    50%  { transform: rotate(-10deg) translate3d(2.5px, 2px, 0)   scale(1.03, 0.97); }
+    75%  { transform: rotate(11deg)  translate3d(-1px, -3px, 0)   scale(0.96, 1.05); }
+    100% { transform: rotate(-14deg) translate3d(-1.5px, 2.5px, 0) scale(1.04, 0.96); }
+  }
+  .sketch-pencil .pencil-spark { opacity: 0; transition: opacity 0.1s ease, transform 0.1s ease; transform-origin: 4.5px 31px; }
+  .sketch-pencil.writing .pencil-spark { opacity: 0.95; transform: scale(1.55); }
+  .pencil-puff {
+    position: absolute; bottom: 0; left: 0;
+    width: 5px; height: 5px; border-radius: 50%;
+    pointer-events: none; z-index: 24;
+    animation: puffPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes puffPop {
+    0%   { opacity: 0.85; transform: translate3d(0, 0, 0) scale(0.9); }
+    100% { opacity: 0; transform: translate3d(var(--px, -10px), var(--py, -14px), 0) scale(0.15); }
+  }
   /* Subtle graphite underline stroke that stretches slightly under active typing */
   .search-orb::after {
     content: ""; position: absolute; left: 48px; right: 120px; bottom: 5px; height: 1.5px;
@@ -3290,7 +3310,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r14' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r15' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7393,6 +7413,57 @@ function setupPencilHeroAnimation() {
   const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   let writeTimer = null;
+  let pencilAudioCtx = null;
+  let lastScratchAt = 0;
+  const playPencilScratch = () => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+      if (prefs.beep === false) return;
+      const now = performance.now();
+      if (now - lastScratchAt < 45) return;
+      lastScratchAt = now;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!pencilAudioCtx) pencilAudioCtx = new AC();
+      if (pencilAudioCtx.state === 'suspended') pencilAudioCtx.resume().catch(() => {});
+      const ctx = pencilAudioCtx;
+      const dur = 0.042 + Math.random() * 0.024;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.9;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1850 + Math.random() * 1450;
+      filter.Q.value = 1.6;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.048;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  };
+  const spawnPencilPuff = () => {
+    if (reduced || document.hidden) return;
+    const host = pencil;
+    if (!host || host.querySelectorAll('.pencil-puff').length > 6) return;
+    const colors = ['#342A2C', '#E9B44C', '#D46642'];
+    for (let i = 0; i < 2; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'pencil-puff';
+      dot.style.background = colors[(Math.random() * colors.length) | 0];
+      dot.style.setProperty('--px', (-14 + Math.random() * 24).toFixed(1) + 'px');
+      dot.style.setProperty('--py', (-8 - Math.random() * 16).toFixed(1) + 'px');
+      host.appendChild(dot);
+      setTimeout(() => dot.remove(), 400);
+    }
+  };
   const syncMirrorStyle = () => {
     const cs = getComputedStyle(inp);
     mirror.style.fontFamily = cs.fontFamily;
@@ -7413,14 +7484,18 @@ function setupPencilHeroAnimation() {
     const textW = mirror.getBoundingClientRect().width;
     const x = Math.max(0, Math.min(maxW, borderL + padL + textW - inp.scrollLeft));
     pencil.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
-    if (isTypingNow && !reduced) {
-      pencil.classList.add('writing');
-      stage.classList.add('is-typing');
-      clearTimeout(writeTimer);
-      writeTimer = setTimeout(() => {
-        pencil.classList.remove('writing');
-        stage.classList.remove('is-typing');
-      }, 520);
+    if (isTypingNow) {
+      playPencilScratch();
+      if (!reduced) {
+        pencil.classList.add('writing');
+        stage.classList.add('is-typing');
+        spawnPencilPuff();
+        clearTimeout(writeTimer);
+        writeTimer = setTimeout(() => {
+          pencil.classList.remove('writing');
+          stage.classList.remove('is-typing');
+        }, 480);
+      }
     }
   };
   document.fonts?.ready?.then(() => placePencil(false));
