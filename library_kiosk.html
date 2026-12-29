@@ -1377,7 +1377,7 @@
 
 
   /* ===== POLISH V2: COMPACT SPLIT HERO, BIG SEARCH BAR, RICHER TOPICS & FOOTER BAND ===== */
-  .hero { max-width: 1320px; margin: 0 auto; padding: 10px 6px 6px; text-align: left; }
+  .hero { max-width: 1720px; margin: 0 auto; padding: 10px 6px 6px; text-align: left; }
   .hero-split {
     display: grid;
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.92fr);
@@ -1464,7 +1464,7 @@
 
   #sq-result [hidden] { display:none; }
   #sq-result { overflow-wrap:anywhere; }
-  .hero-left .hero-shelf-stage { margin:22px auto 0; width:min(100%,510px); }
+
   .hero-left .search-wrap { z-index:5; }
   #smart-scan {
     width:min(100%,540px); margin:auto; background:#fffaf0; padding:10px;
@@ -1516,6 +1516,42 @@
   @media(prefers-reduced-motion:reduce) {
     .scan-live .scan-lens i::after { animation:none; }
     .scan-lens::before,.scan-lens::after,#smart-scan .scan-face { transition:none; }
+  }
+  .hero-split { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:24px; }
+  .hero-left { grid-column:1/-1; text-align:center; }
+  .hero-left h1, .hero-left p { margin-inline:auto; }
+  .hero-left .search-orb input { min-width:0; }
+  .hero-left .search-orb > svg { flex:none; }
+  .hero-right .scan-copy span { max-width:100%; }
+  .hero-left .readers-stage { width:min(90%,clamp(320px,33vw,460px)); }
+  .hero-split > .hero-shelf-stage, .hero-right #smart-scan {
+    width:100%; max-width:none; margin:0; min-width:0; border-radius:26px;
+    background:#fffaf0; border:1px solid #fff; padding:10px;
+    box-shadow:0 10px 28px #60411e14,0 2px 5px #64452512,inset 0 0 0 1px #ab784524;
+  }
+  .hero-split > .hero-shelf-stage { padding:36px 10px; display:grid; align-items:center; }
+  .shelf-art { position:relative; min-width:0; }
+  .shelf-art canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+    mix-blend-mode:multiply; filter:brightness(1.05) contrast(1.04); }
+  .hero-shelf-stage :is(.stk-a,.stk-b,.stk-c) { top:10px; }
+  .hero-shelf-stage :is(.stk-f,.stk-g,.stk-h) { bottom:10px; }
+  .hero-right #smart-scan { height:100%; display:flex; flex-direction:column; }
+  #smart-scan .scan-lens { aspect-ratio:auto; flex:1; min-height:200px; }
+  .scan-face svg { max-height:28%; }
+  @media(min-width:768px) and (max-width:1000px) {
+    .hero-split { gap:18px; }
+    .hero-shelf-stage .shelf-sticker { font-size:10px; padding:6px 8px; }
+    .hero-shelf-stage .stk-g { left:39%; }
+    .scan-face svg { width:68px; }
+    .hero-right .scan-copy { min-height:71px; }
+  }
+  @media(max-width:767px) {
+    .hero-split { grid-template-columns:minmax(0,1fr); gap:18px; }
+    #smart-scan .scan-lens { aspect-ratio:1.8; flex:auto; }
+    .hero-split > .hero-shelf-stage { padding:34px 6px; }
+    .hero-shelf-stage .stk-a { left:2%; }
+    .hero-shelf-stage .stk-b { left:34%; }
+    .hero-shelf-stage .stk-c { right:2%; }
   }
   @media print {
     #smart-scan { display:none; }
@@ -1592,7 +1628,8 @@
               </div>
               <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
             </div>
-            <div class="hero-shelf-stage" aria-label="Interactive library topics bookshelf">
+          </div>
+          <div class="hero-shelf-stage" aria-label="Interactive library topics bookshelf">
               <button type="button" class="shelf-sticker stk-a" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य</button>
               <button type="button" class="shelf-sticker stk-b" data-quick-cat="stories"><span class="st-dot" style="background:#E7B23B;"></span>कथा / Stories</button>
               <button type="button" class="shelf-sticker stk-c" id="stk-open-3d"><span class="st-dot" style="background:#DE6E3F;"></span>◈ 3D Map</button>
@@ -1601,7 +1638,9 @@
               <button type="button" class="shelf-sticker stk-f" data-quick-cat="maths"><span class="st-dot" style="background:#4F774B;"></span>Maths</button>
               <button type="button" class="shelf-sticker stk-g" data-quick-cat="reference"><span class="st-dot" style="background:#705A48;"></span>Reference</button>
               <button type="button" class="shelf-sticker stk-h" data-quick-cat="poetry"><span class="st-dot" style="background:#7C5A82;"></span>Poetry · कविता</button>
+              <div class="shelf-art">
               <img src="./hero_shelf.jpg" alt="Sunlit two-tier wooden bookshelf with colorful hardcover books" class="hero-shelf-img" width="1120" height="516" decoding="sync" fetchpriority="high" />
+              <canvas width="1120" height="516" aria-hidden="true"></canvas>
             </div>
           </div>
 
@@ -2331,7 +2370,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p8' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p9' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4123,6 +4162,83 @@ function watchStudentCodes(video, status, onCode, onReady) {
 }
 
 let disposeStudentScan;
+// The two rows use the native coordinates of hero_shelf.jpg.
+// Each spine pivots at its foot. The fourth value follows pre-leaning books.
+function setupShelfMotion() {
+  const stage = document.querySelector('.hero-shelf-stage');
+  const image = stage.querySelector('img');
+  const canvas = stage.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!ctx) return;
+  const spines = [];
+  function row(base, books) {
+    for (const [x,width,top,lean=0] of books) {
+      spines.push({x,width,top,lean,base,center:x+width/2+lean/2,lift:0,velocity:0,tilt:0});
+    }
+  }
+  row(195,[
+    [161,24,52],[187,20,75],[209,22,41],[233,21,60],[255,19,81],[276,17,71],
+    [294,23,46],[318,21,60],[368,22,73,-29],[391,16,73,30],[438,23,48],
+    [463,22,61],[486,19,44],[507,17,77],[527,13,89],[543,16,72],[560,17,78],
+    [578,23,49],[602,19,71],[623,12,90],[636,14,78],[652,21,89],[675,16,73],
+    [693,18,46],[713,22,59],[758,21,72,-22],[780,18,80,23],[823,19,61],
+    [844,18,67],[864,19,48],[885,26,66],[914,17,45],[933,23,71]
+  ]);
+  row(433,[
+    [165,21,306],[188,19,282],[209,22,296],[232,19,305],[252,16,311],
+    [270,22,295],[294,16,305],[312,19,289],[356,20,309,-25],[380,21,307],
+    [403,12,323],[417,22,282],[440,25,303],[467,19,283],[488,14,311],
+    [504,18,307],[524,23,282],[549,22,301],[573,19,306],[724,19,311,-35],
+    [746,15,319,-26],[763,20,305,21],[805,19,290],[826,17,305],[845,16,316],
+    [863,23,297],[888,24,282],[914,17,284],[934,22,306]
+  ]);
+  let pointer, frame, time;
+  function draw(now) {
+    frame = 0;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const dt = Math.min(1.5,(now-time)/16.67 || 1);
+    time = now;
+    let moving = false;
+    for (const b of spines) {
+      const h = b.base-b.top;
+      const dx = pointer ? pointer.x-b.center : 0;
+      const dy = pointer ? pointer.y-b.base+h/2 : 0;
+      const pull = pointer ? Math.exp(-((dx/99)**2+(dy/138)**2)) : 0;
+      b.velocity += ((pull-b.lift)*.135-b.velocity*.48)*dt;
+      b.lift += b.velocity*dt;
+      b.tilt += (dx*pull*.25-b.tilt)*.24*dt;
+      if (Math.abs(b.lift-pull)+Math.abs(b.velocity)+Math.abs(b.tilt-dx*pull*.25)>.002) moving=true;
+      if (b.lift<.005) continue;
+      ctx.save();
+      ctx.translate(b.x,b.base);
+      ctx.transform(1,0,-b.tilt/h,1+Math.min(29,b.lift*29)/h,0,0);
+      ctx.beginPath();
+      ctx.moveTo(0,0); ctx.lineTo(b.lean,-h);
+      ctx.lineTo(b.lean+b.width,-h); ctx.lineTo(b.width,0);
+      ctx.closePath(); ctx.clip();
+      ctx.drawImage(image,-b.x,-b.base);
+      ctx.fillStyle = 'rgba(255,218,141,' + (.14*b.lift) + ')';
+      ctx.fill();
+      ctx.restore();
+    }
+    if (moving) frame=requestAnimationFrame(draw);
+  }
+  function schedule() {
+    if (!frame) frame=requestAnimationFrame(draw);
+  }
+  stage.addEventListener('pointermove', event => {
+    if (reduce.matches || !image.naturalWidth) return;
+    const r=canvas.getBoundingClientRect();
+    pointer={x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height};
+    schedule();
+  });
+  function reset() { pointer=null; schedule(); }
+  for (const event of ['pointerleave','pointercancel','lostpointercapture']) stage.addEventListener(event,reset);
+  stage.addEventListener('pointerup', e => { if (e.pointerType==='touch') reset(); });
+  reduce.addEventListener('change',reset);
+}
+
 function setupSmartScan() {
   const panel = document.getElementById('smart-scan');
   const button = document.getElementById('btn-find-scan');
@@ -5370,6 +5486,7 @@ window.addEventListener('online', () => {
   renderFindCats();
   renderFindResults();
   setupSmartScan();
+  setupShelfMotion();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
