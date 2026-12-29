@@ -197,7 +197,7 @@
   .set-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 12px; }
   .set-tab { padding:8px 14px; min-height:40px; border-radius:999px; background:var(--surface-soft); color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; border:1px solid transparent; transition:background 0.16s ease, color 0.16s ease; }
   .set-tab.active { background:var(--sage); color:#FFFDF9; }
-  .set-body-fixed { min-height:420px; max-height:60dvh; overflow-y:auto; padding-right:4px; }
+  .set-body-fixed { height:min(460px, 56dvh); min-height:360px; overflow-y:auto; padding-right:4px; }
   .set-card { padding:14px; border-radius:14px; background:var(--surface-soft); display:flex; flex-direction:column; gap:9px; margin-bottom:10px; }
   .set-card h4 { font-size:12.5px; font-weight:800; color:var(--ink); margin:0; }
   .set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; }
@@ -1031,8 +1031,9 @@
   .bar-fill { height: 100%; border-radius: 99px; background: var(--sage); }
 
   /* ===== DRAWER / MODAL ===== */
+  .sf-pill { white-space: nowrap; flex-shrink: 0; }
   .backdrop {
-    position: fixed; inset: 0; background: rgba(35, 31, 27, 0.34);
+    position: fixed; inset: 0; height: 100dvh; background: rgba(35, 31, 27, 0.34);
     backdrop-filter: blur(5px); z-index: 80;
     display: none; align-items: center; justify-content: center; padding: 20px;
   }
@@ -2554,7 +2555,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r1' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r2' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5470,7 +5471,7 @@ function openSettingsModal(startTab = 'security') {
             <button class="btn-soft" id="st-d1dl" style="justify-content:center;">☁ Download Live D1 Backup (.json)</button>
           ` : ''}
         </div>
-        ${isD1 ? `<div class="set-card"><h4>Recent Security &amp; Checkout Audit Log</h4><div class="audit-mini" id="st-audit">Loading log…</div></div>` : ''}
+        ${isD1 ? (isCloudAuthed ? `<div class="set-card"><h4>Recent Security &amp; Checkout Audit Log</h4><div class="audit-mini" id="st-audit">Loading log…</div></div>` : `<div class="set-card"><h4>Server Audit Log</h4><p style="font-size:12px;color:var(--ink-3);margin:0;">Sign in to Cloud D1 Admin under <strong>Security &amp; Staff</strong> to view server security and checkout logs.</p></div>`) : ''}
       `;
     } else {
       body = `

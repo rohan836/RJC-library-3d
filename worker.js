@@ -153,7 +153,8 @@ function isReservedPrefix(code) {
 }
 
 async function verifySupervisorPassword(env, sess, password) {
-  if (!sess || sess.role !== 'admin') return { ok: false, status: 403, error: 'Supervisor (admin) account required.' };
+  if (!sess) return { ok: false, status: 401, error: 'Sign in required.' };
+  if (sess.role !== 'admin') return { ok: false, status: 403, error: 'Supervisor (admin) account required.' };
   const pw = String(password || '');
   if (!pw) return { ok: false, status: 400, error: 'Re-enter your admin password to confirm this change.' };
   const user = await env.DB.prepare('SELECT id, username, password_hash, active FROM users WHERE id = ?').bind(sess.uid).first();

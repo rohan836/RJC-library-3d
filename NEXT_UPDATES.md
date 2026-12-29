@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r1`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, and zero-jump Settings are **built & deployed**. Items requiring physical hardware/printing/pilot testing or further polish remain `[ ]` below.
+> **Latest Build Status (`2026-12-29` · `v=20261229r2`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, exact locked-height Settings (zero tab jump, zero unauth `/api/audit` 401), and single-line mobile status pills are **built & deployed**. Items requiring physical hardware/printing/pilot testing or further polish remain `[ ]` below.
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 
