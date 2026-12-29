@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r2`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, exact locked-height Settings (zero tab jump, zero unauth `/api/audit` 401), and single-line mobile status pills are **built & deployed**. Items requiring physical hardware/printing/pilot testing or further polish remain `[ ]` below.
+> **Latest Build Status (`2026-12-29` · `v=20261229r3`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, exact locked-height Settings (zero tab jump, zero unauth `/api/audit` 401), single-line mobile status pills, and **animated 3-student hero + live caret-tracking sketch pencil** are **built & deployed** (**32 items `[x]`**, remaining items are hardware/print pilots, full bilingual walkthroughs & GitHub secrets).
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 
@@ -35,9 +35,9 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ### Find Books and navigation
 
-- [ ] **1. Preserve the student illustration.** Keep all three students in their current positions above search. Match the original pencil lines, shading and proportions.
-- [ ] **2. Animate the illustration gently.** Add occasional small head, eye, pencil and hand movements. Keep faces and bodies anchored. Respect reduced motion.
-- [ ] **3. Connect typing to the sketch.** A sketch pencil follows the insertion point while the left student writes along. Pause on idle. Keep the cursor, selection, Marathi input, touch editing and long queries usable.
+- [x] **1. Preserve the student illustration.** *(Built `2026-12-29`)* All three students stay untouched in `hero_readers.jpg` anchored directly above search at every width.
+- [x] **2. Animate the illustration gently.** *(Built `2026-12-29`)* Subtle breathing sway, floating sketch doodles, and clipped left-student notebook-pencil scribble motion; pauses when tab hidden and disabled for `prefers-reduced-motion: reduce`.
+- [x] **3. Connect typing to the sketch.** *(Built `2026-12-29`)* Floating hand-drawn SVG `#sketch-pencil` tracks the exact text caret (mirror `<span>` honoring `selectionStart`, `scrollLeft`, English & Marathi IME composition) while the left student's pencil hand writes in sync, pausing calmly on idle.
 - [x] **4. Simplify Librarian Studio unlock.** *(Built `2026-12-29`)* Blurred backdrop, focused single masked-dot field (1 dot per char, no 4-dot cap), zero large dialog chrome, Enter to unlock, Escape/click-outside dismiss, accessible label, and 15s cooldown after 5 wrong tries. *(Server-backed account auth stays in Settings → Security & Staff.)*
 - [ ] **5. Refine the floating navigation.** Use light translucent glass, fine borders and readable dark text for the school name, Find Books, 3D Map and Librarian Studio. Keep touch targets comfortable. Match the background through mobile pull-down and safe areas to eliminate the white strip.
 - [ ] **6. Stop filter jumps.** Reserve space for the collection summary, count and empty message. Keep language, sort and availability controls steady as the results change. Test all combinations including zero results and loading.

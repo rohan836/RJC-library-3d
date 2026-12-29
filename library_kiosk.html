@@ -1330,7 +1330,7 @@
   .search-wrap { margin-top: 6px; padding-top: 0; }
   .readers-stage {
     position: relative; width: min(460px, 92%); margin: 6px auto -4px;
-    pointer-events: none; z-index: 2; line-height: 0;
+    pointer-events: none; z-index: 2; line-height: 0; overflow: visible;
   }
   .readers-img {
     width: 100%; height: auto; display: block;
@@ -1339,10 +1339,76 @@
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
     mask-composite: intersect;
+    animation: readerBreath 6.5s ease-in-out infinite;
+    transform-origin: 50% 100%;
   }
-  .doodle-star { position: absolute; pointer-events: none; opacity: 0.9; }
+  @keyframes readerBreath {
+    0%, 100% { transform: scaleY(1) translateY(0); }
+    50% { transform: scaleY(1.008) translateY(-0.6px); }
+  }
+  /* Clipped writing hand & terracotta pencil of the left student — scribbles in sync while typing! */
+  .readers-pencil-arm {
+    position: absolute; inset: 0; width: 100%; height: auto; display: block;
+    mix-blend-mode: multiply; pointer-events: none;
+    clip-path: polygon(13% 58%, 26% 58%, 27% 94%, 13% 94%);
+    transform-origin: 18% 72%;
+    transition: transform 0.16s ease;
+  }
+  .readers-stage.is-typing .readers-pencil-arm {
+    animation: armScribble 0.34s ease-in-out infinite alternate;
+  }
+  @keyframes armScribble {
+    0% { transform: rotate(-1.8deg) translate(-0.8px, 0.6px); }
+    50% { transform: rotate(1.2deg) translate(1px, -0.5px); }
+    100% { transform: rotate(-0.6deg) translate(0.2px, 0.8px); }
+  }
+  .readers-stage.is-idle-write .readers-pencil-arm {
+    animation: armScribble 0.55s ease-in-out 4 alternate;
+  }
+  .readers-eye-glint {
+    position: absolute; width: 6px; height: 2px; border-radius: 99px; background: rgba(42,33,26,0.22);
+    opacity: 0; pointer-events: none;
+  }
+  .readers-stage .g-l { left: 26%; top: 37%; animation: softBlink 7.2s ease-in-out infinite; }
+  .readers-stage .g-m { left: 49%; top: 41%; animation: softBlink 8.6s ease-in-out 2.1s infinite; }
+  .readers-stage .g-r { left: 73%; top: 40%; animation: softBlink 9.4s ease-in-out 4.3s infinite; }
+  @keyframes softBlink {
+    0%, 94%, 100% { opacity: 0; transform: scaleY(0.5); }
+    96% { opacity: 0.7; transform: scaleY(1.2); }
+  }
+  .doodle-star { position: absolute; pointer-events: none; opacity: 0.9; animation: doodleFloat 4.8s ease-in-out infinite; }
   .doodle-left { left: -46px; bottom: 16px; width: 34px; }
-  .doodle-right { right: -44px; bottom: 26px; width: 36px; }
+  .doodle-right { right: -44px; bottom: 26px; width: 36px; animation-delay: 1.7s; }
+  @keyframes doodleFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(6deg); }
+  }
+  /* Live caret-following Sketch Pencil on the Search Bar (item #3) */
+  .search-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+  .search-input-wrap input { width: 100%; }
+  .caret-mirror {
+    position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none;
+    font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: normal; padding: 0;
+  }
+  .sketch-pencil {
+    position: absolute; left: 0; bottom: 100%; width: 34px; height: 34px; margin-bottom: -14px; margin-left: -4px;
+    pointer-events: none; z-index: 8; opacity: 0; transform: translate3d(0, 0, 0);
+    transition: transform 0.08s linear, opacity 0.2s ease;
+    filter: drop-shadow(0 3px 5px rgba(42,33,26,0.18));
+  }
+  .sketch-pencil.show { opacity: 1; }
+  .sketch-pencil.writing svg { animation: pencilNib 0.19s ease-in-out infinite alternate; transform-origin: 4px 30px; }
+  @keyframes pencilNib {
+    0% { transform: rotate(-6deg) translateY(0); }
+    100% { transform: rotate(4deg) translateY(-1.6px); }
+  }
+  .sketch-pencil .pencil-spark { opacity: 0; transition: opacity 0.15s ease; }
+  .sketch-pencil.writing .pencil-spark { opacity: 1; }
+  .page-paused .readers-img, .page-paused .readers-pencil-arm, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .readers-img, .readers-pencil-arm, .doodle-star, .readers-eye-glint, .sketch-pencil svg { animation: none !important; }
+    .sketch-pencil { display: none !important; }
+  }
   .search-orb {
     position: relative; z-index: 3;
     border: 1.8px solid rgba(42, 33, 26, 0.78);
@@ -1689,8 +1755,9 @@
             <p>पुस्तक, लेखक किंवा क्रमांक शोधा — अचूक शेल्फ आणि ३डी नकाशासह.<br /><span style="font-size:0.92em;opacity:0.84;">Find books by title, author, or number — with exact shelf location.</span></p>
 
             <div class="search-wrap" id="search-wrap">
-              <div class="readers-stage" aria-hidden="true">
+              <div class="readers-stage" id="readers-stage" aria-hidden="true">
                 <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
+                <img src="./hero_readers.jpg" alt="" class="readers-pencil-arm" width="960" height="339" decoding="async" />
               </div>
               <svg class="doodle-star doodle-left" viewBox="0 0 40 40" fill="none" aria-hidden="true">
                 <path d="M20 4 L23 16 L35 19 L23 22 L20 34 L17 22 L5 19 L17 16 Z" fill="#F1BE42"/>
@@ -1700,7 +1767,19 @@
               </svg>
               <div class="search-orb">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
+                <div class="search-input-wrap" id="search-input-wrap">
+                  <span class="caret-mirror" id="find-q-mirror" aria-hidden="true"></span>
+                  <div class="sketch-pencil" id="sketch-pencil" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+                      <circle class="pencil-spark" cx="5" cy="30" r="2.2" fill="#F1BE42"/>
+                      <path d="M5 31 L9 21 L25 5 L31 11 L15 27 Z" fill="#DE6E3F" stroke="#2A211A" stroke-width="1.9" stroke-linejoin="round"/>
+                      <path d="M22 8 L28 14" stroke="#F6F0E4" stroke-width="2.2"/>
+                      <path d="M25 5 L28 2 L34 8 L31 11 Z" fill="#F1BE42" stroke="#2A211A" stroke-width="1.7" stroke-linejoin="round"/>
+                      <path d="M5 31 L9 27 L11 29 Z" fill="#2A211A"/>
+                    </svg>
+                  </div>
+                  <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
+                </div>
                 <button type="button" class="search-cam-btn" id="btn-find-scan" title="Scan Book QR, Barcode, or Student ID" aria-label="Scan QR or Barcode">
                   <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
                   <span>Scan QR</span>
@@ -2555,7 +2634,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r2' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r3' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6269,8 +6348,72 @@ window.addEventListener('online', () => {
   populateRackSelects();
   renderFindCats();
   renderFindResults();
+function setupPencilHeroAnimation() {
+  const inp = document.getElementById('find-q');
+  const mirror = document.getElementById('find-q-mirror');
+  const pencil = document.getElementById('sketch-pencil');
+  const stage = document.getElementById('readers-stage');
+  if (!inp || !mirror || !pencil || !stage) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  let writeTimer = null, idleTimer = null;
+  const syncMirrorStyle = () => {
+    const cs = getComputedStyle(inp);
+    mirror.style.fontFamily = cs.fontFamily;
+    mirror.style.fontSize = cs.fontSize;
+    mirror.style.fontWeight = cs.fontWeight;
+    mirror.style.letterSpacing = cs.letterSpacing;
+  };
+  const placePencil = (isTypingNow = false) => {
+    syncMirrorStyle();
+    const pos = typeof inp.selectionStart === 'number' ? inp.selectionStart : inp.value.length;
+    mirror.textContent = inp.value.slice(0, pos);
+    const maxW = Math.max(0, inp.clientWidth - 28);
+    const rawX = mirror.getBoundingClientRect().width - inp.scrollLeft;
+    const x = Math.max(0, Math.min(maxW, rawX));
+    pencil.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
+    const active = document.activeElement === inp && (inp.value.length > 0 || isTypingNow);
+    pencil.classList.toggle('show', active);
+    if (isTypingNow) {
+      pencil.classList.add('writing');
+      stage.classList.add('is-typing');
+      stage.classList.remove('is-idle-write');
+      clearTimeout(writeTimer);
+      writeTimer = setTimeout(() => {
+        pencil.classList.remove('writing');
+        stage.classList.remove('is-typing');
+      }, 420);
+    }
+  };
+  inp.addEventListener('input', () => placePencil(true));
+  inp.addEventListener('compositionupdate', () => placePencil(true));
+  inp.addEventListener('keyup', () => placePencil(false));
+  inp.addEventListener('click', () => placePencil(false));
+  inp.addEventListener('scroll', () => placePencil(false));
+  inp.addEventListener('focus', () => placePencil(false));
+  inp.addEventListener('blur', () => {
+    pencil.classList.remove('show', 'writing');
+    stage.classList.remove('is-typing');
+  });
+  window.addEventListener('resize', () => { if (document.activeElement === inp) placePencil(false); });
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('page-paused', document.hidden);
+  });
+  // Occasional gentle idle doodle motion for the left student's notebook pencil
+  const triggerIdle = () => {
+    if (!document.hidden && !stage.classList.contains('is-typing')) {
+      stage.classList.remove('is-idle-write');
+      void stage.offsetWidth;
+      stage.classList.add('is-idle-write');
+    }
+    idleTimer = setTimeout(triggerIdle, 9500 + Math.random() * 5500);
+  };
+  idleTimer = setTimeout(triggerIdle, 3500);
+}
+
   setupSmartScan();
   setupShelfMotion();
+  setupPencilHeroAnimation();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
