@@ -10,6 +10,57 @@ A clean checklist to note down future ideas and improvements after the current u
 - [x] [`DESIGN.md`](./DESIGN.md) — Visual, color, typography, bilingual voice, responsive, and privacy standards.
 - [x] [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md) — Reusable Agent Skill following the open `SKILL.md` standard so future coding agents follow these rules automatically.
 
+## Next plan · पुढील योजना
+
+These items are pending approval. Start with circulation accuracy (14) and bulk labels (12) before automating returns (13). Keep the existing redesign tasks below.
+
+### Clear language and useful screens · सर्व स्क्रीनसाठी
+
+- [ ] Review Find Books, 3D Map, Desk, Catalog, Shelf Studio, Scan & Print, Settings, registration, dialogs, reports and printed pages in both English and Marathi. Log the screen, current wording, problem and proposed replacement for each confusing item.
+- [ ] Make the next step obvious. Use one clear heading, a short instruction only when needed and a verb that describes what the button actually does. Remove jargon, filler, repeated headings, misleading promises and controls with no useful purpose.
+- [ ] Use the same terms everywhere. Distinguish a book number from a shelf address, a borrowing request from an issued loan, and a return request from a confirmed return. Keep internal IDs out of everyday views.
+- [ ] Check spelling, grammar, punctuation, Marathi vowel marks, translations and typography. Preserve original book titles and source data. Check wrapping, spacing, contrast and alignment with long titles, large text and small screens.
+- [ ] Test each task with a student or librarian. Can they tell what to do, what happened and how to recover without an explanation? Check loading, empty, offline, permission denied, error and success messages.
+
+| Where | Example wording or change |
+| --- | --- |
+| Find Books | “Rack 3 · Shelf 1 · Position 19” in place of unexplained codes |
+| 3D Map | “Show shelf” and “Exit full view” |
+| Desk | “Awaiting physical check” until the book is verified |
+| Catalog | “Book number” and “Book title” on separate fields |
+| Shelf Studio | “Move book” with the destination rack and shelf visible before saving |
+| Scan & Print | “Print 60 labels” when the selected batch contains 60 books |
+| Student return | “Return request sent. Put the book in the return box.” |
+| Failed submission | “Request not sent. Check your connection and try again.” |
+
+### Find Books and navigation
+
+- [ ] **1. Preserve the student illustration.** Keep all three students in their current positions above search. Match the original pencil lines, shading and proportions.
+- [ ] **2. Animate the illustration gently.** Add occasional small head, eye, pencil and hand movements. Keep faces and bodies anchored. Respect reduced motion.
+- [ ] **3. Connect typing to the sketch.** A sketch pencil follows the insertion point while the left student writes along. Pause on idle. Keep the cursor, selection, Marathi input, touch editing and long queries usable.
+- [ ] **4. Simplify Librarian Studio unlock.** Blur the page and focus a single masked field. Show one dot per character, with no fixed four-dot limit. Remove the large dialog, extra text and visible OK or Cancel buttons. Support quick automatic unlock without sending each partial password to the server. Keep accessible labeling, safe dismissal, clear failure feedback and login attempt limits.
+- [ ] **5. Refine the floating navigation.** Use light translucent glass, fine borders and readable dark text for the school name, Find Books, 3D Map and Librarian Studio. Keep touch targets comfortable. Match the background through mobile pull-down and safe areas to eliminate the white strip.
+- [ ] **6. Stop filter jumps.** Reserve space for the collection summary, count and empty message. Keep language, sort and availability controls steady as the results change. Test all combinations including zero results and loading.
+- [ ] **7. Simplify book details.** Align information on one grid. Label aisle, rack, shelf and position in plain language. Move technical codes to optional details. Explain unassigned books without inventing a shelf.
+- [ ] **8. Protect comments and issue reports.** Require verified membership or staff access to submit. Check permissions on the server. Add moderation, input validation, duplicate and spam controls, rate limits and private handling of reports.
+- [ ] **9. Make book cards useful at a glance.** Keep consistent dimensions. Show title, author, book number, language, category, location, availability and copy counts where reliable. Distinguish Available, Issued, Reserved, Damaged, Under repair, Lost and Unavailable. Explain the desk pass with “Show borrowing code”. Only offer borrowing or returns to eligible users. Hide irrelevant actions or disable them with a short reason.
+- [ ] **10. Stop 3D Map jitter.** Keep the navigation bar fixed in size and position. Float Full View inside the map at the upper right. Test switching views, entering and leaving full view, and rotating the device.
+
+### Student scanner, labels and returns
+
+- [ ] **11. Guide student scans.** Start the camera only on request. Recognize a student card and book, verify eligibility, fill known details and offer the relevant action or Show in 3D. Support consecutive returns, then clear the student session. Explain librarian modes in plain words and keep staff actions restricted.
+- [ ] **12. Print labels for the entire collection.** In Librarian Studio → Scan & Print → Book QR Stickers, replace the silent 60-book all-racks limit and 120-book rack limit with explicit batches. Cover all 7,031 original books and future additions, including unassigned copies.
+  - [ ] Select all books, a rack, a shelf, a range or individual copies. Show selected, printed and remaining counts. Preview A4 sheets, choose sticker size, resume interrupted jobs and reprint replacements. Record printing only after confirmation.
+  - [ ] Use a plain white sticker. Place one square black QR on the left and two aligned, clearly tagged fields on the right. Use **Book number / पुस्तक क्रमांक** and **Book title / पुस्तकाचे नाव**. Label the QR **Scan book / पुस्तक स्कॅन करा** outside its clear margin. Exclude internal IDs, shelf codes, extra descriptions and decorative clutter.
+  - [ ] Keep a clear border at least four QR modules wide on every side. Use consistent gutters, margins and cut lines. Never stretch the QR. Wrap long English and Marathi titles without clipping. Encode the permanent copy identifier so a shelf move does not require reprinting.
+  - [ ] Print a sample at actual size. Check first and last stickers, long titles, duplicate titles and scan accuracy. Verify every selected copy appears exactly once across batches and no blank or broken code prints.
+- [ ] **13. Reduce manual return work.** Match the verified student to the active loan, record time and condition, issue a receipt and show the drop-off instruction. Distinguish pending from confirmed. A QR scan alone cannot prove deposit. Evaluate a sensor or book-facing return box before automatic clearing. Avoid collecting student footage. Keep staff confirmation until physical verification works, then route exceptions and damage to staff.
+- [ ] **14. Fix circulation reliability.** Verify these preliminary code findings before release.
+  - [ ] Use server active loans for student availability. Match each return to the correct borrower and specific loan. Reject duplicate, stale or already settled requests.
+  - [ ] Retain the server request ID, check submission and approval responses, and reconcile offline retries. Never announce success after a failed save.
+  - [ ] Synchronize damage, repair, availability and loan status across devices. Ensure a delayed approval cannot close a newer loan.
+- [ ] **15. Audit the whole project.** Walk through every student and librarian flow, button, form and dialog. Test permissions, privacy, offline recovery, concurrent transactions, camera failures and printing. Check desktop, iPad and Android with touch, keyboard, pointer, zoom and both orientations. Record reproducible defects, missing steps and unnecessary work by screen, then retest fixes.
+
 ## Pending Checklist (Add New Items Anytime)
 - [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
   - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
