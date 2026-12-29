@@ -1331,6 +1331,7 @@
   .readers-stage {
     position: relative; width: min(460px, 92%); margin: 6px auto -4px;
     pointer-events: none; z-index: 2; line-height: 0; overflow: visible;
+    will-change: transform; transition: transform 0.22s ease-out;
   }
   .readers-img {
     width: 100%; height: auto; display: block;
@@ -1339,75 +1340,68 @@
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
     mask-composite: intersect;
-    animation: readerBreath 6.5s ease-in-out infinite;
+    animation: readerBreath 4.2s ease-in-out infinite;
     transform-origin: 50% 100%;
   }
   @keyframes readerBreath {
     0%, 100% { transform: scaleY(1) translateY(0); }
-    50% { transform: scaleY(1.008) translateY(-0.6px); }
+    50% { transform: scaleY(1.016) translateY(-1.8px); }
   }
-  /* Clipped writing hand & terracotta pencil of the left student — scribbles in sync while typing! */
+  /* Clipped writing hand & terracotta pencil of the left student — visibly writes in sync! */
   .readers-pencil-arm {
     position: absolute; inset: 0; width: 100%; height: auto; display: block;
     mix-blend-mode: multiply; pointer-events: none;
-    clip-path: polygon(13% 58%, 26% 58%, 27% 94%, 13% 94%);
+    clip-path: polygon(13% 54%, 27% 54%, 28% 93%, 12% 93%);
     transform-origin: 18% 72%;
-    transition: transform 0.16s ease;
+    animation: armScribble 1.1s ease-in-out infinite alternate;
   }
   .readers-stage.is-typing .readers-pencil-arm {
-    animation: armScribble 0.34s ease-in-out infinite alternate;
+    animation: armScribbleFast 0.22s ease-in-out infinite alternate;
   }
   @keyframes armScribble {
-    0% { transform: rotate(-1.8deg) translate(-0.8px, 0.6px); }
-    50% { transform: rotate(1.2deg) translate(1px, -0.5px); }
-    100% { transform: rotate(-0.6deg) translate(0.2px, 0.8px); }
+    0% { transform: rotate(-2.4deg) translate(-1.2px, 1px); }
+    100% { transform: rotate(2.4deg) translate(1.4px, -1.2px); }
   }
-  .readers-stage.is-idle-write .readers-pencil-arm {
-    animation: armScribble 0.55s ease-in-out 4 alternate;
+  @keyframes armScribbleFast {
+    0% { transform: rotate(-4.5deg) translate(-2px, 1.5px); }
+    100% { transform: rotate(4.2deg) translate(2.2px, -1.6px); }
   }
-  .readers-eye-glint {
-    position: absolute; width: 6px; height: 2px; border-radius: 99px; background: rgba(42,33,26,0.22);
-    opacity: 0; pointer-events: none;
-  }
-  .readers-stage .g-l { left: 26%; top: 37%; animation: softBlink 7.2s ease-in-out infinite; }
-  .readers-stage .g-m { left: 49%; top: 41%; animation: softBlink 8.6s ease-in-out 2.1s infinite; }
-  .readers-stage .g-r { left: 73%; top: 40%; animation: softBlink 9.4s ease-in-out 4.3s infinite; }
-  @keyframes softBlink {
-    0%, 94%, 100% { opacity: 0; transform: scaleY(0.5); }
-    96% { opacity: 0.7; transform: scaleY(1.2); }
-  }
-  .doodle-star { position: absolute; pointer-events: none; opacity: 0.9; animation: doodleFloat 4.8s ease-in-out infinite; }
+  .doodle-star { position: absolute; pointer-events: none; opacity: 0.95; animation: doodleFloat 3.6s ease-in-out infinite; will-change: transform; }
   .doodle-left { left: -46px; bottom: 16px; width: 34px; }
-  .doodle-right { right: -44px; bottom: 26px; width: 36px; animation-delay: 1.7s; }
+  .doodle-right { right: -44px; bottom: 26px; width: 36px; animation-delay: 1.2s; }
   @keyframes doodleFloat {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-4px) rotate(6deg); }
+    0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+    50% { transform: translateY(-7px) rotate(10deg) scale(1.08); }
   }
-  /* Live caret-following Sketch Pencil on the Search Bar (item #3) */
-  .search-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+  /* Live caret-following Sketch Pencil on the Search Bar (ALWAYS visible on search bar, hops to caret when typing!) */
+  .search-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; overflow: visible; }
   .search-input-wrap input { width: 100%; }
   .caret-mirror {
     position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none;
     font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: normal; padding: 0;
   }
   .sketch-pencil {
-    position: absolute; left: 0; bottom: 100%; width: 34px; height: 34px; margin-bottom: -14px; margin-left: -4px;
-    pointer-events: none; z-index: 8; opacity: 0; transform: translate3d(0, 0, 0);
-    transition: transform 0.08s linear, opacity 0.2s ease;
-    filter: drop-shadow(0 3px 5px rgba(42,33,26,0.18));
+    position: absolute; left: 0; top: -22px; width: 36px; height: 36px; margin-left: -4px;
+    pointer-events: none; z-index: 25; opacity: 0.95; transform: translate3d(0, 0, 0);
+    transition: transform 0.09s ease-out, opacity 0.2s ease;
+    filter: drop-shadow(0 4px 6px rgba(42,33,26,0.22));
   }
-  .sketch-pencil.show { opacity: 1; }
-  .sketch-pencil.writing svg { animation: pencilNib 0.19s ease-in-out infinite alternate; transform-origin: 4px 30px; }
+  .sketch-pencil svg { animation: pencilRest 2.6s ease-in-out infinite; transform-origin: 5px 31px; }
+  @keyframes pencilRest {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(2deg) translateY(-3px); }
+  }
+  .sketch-pencil.writing svg { animation: pencilNib 0.16s ease-in-out infinite alternate; transform-origin: 5px 31px; }
   @keyframes pencilNib {
-    0% { transform: rotate(-6deg) translateY(0); }
-    100% { transform: rotate(4deg) translateY(-1.6px); }
+    0% { transform: rotate(-10deg) translateY(1px); }
+    100% { transform: rotate(8deg) translateY(-2.5px); }
   }
-  .sketch-pencil .pencil-spark { opacity: 0; transition: opacity 0.15s ease; }
-  .sketch-pencil.writing .pencil-spark { opacity: 1; }
+  .sketch-pencil .pencil-spark { opacity: 0.35; transition: opacity 0.12s ease, transform 0.12s ease; transform-origin: 5px 30px; }
+  .sketch-pencil.writing .pencil-spark { opacity: 1; transform: scale(1.6); }
   .page-paused .readers-img, .page-paused .readers-pencil-arm, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
-    .readers-img, .readers-pencil-arm, .doodle-star, .readers-eye-glint, .sketch-pencil svg { animation: none !important; }
-    .sketch-pencil { display: none !important; }
+    .readers-img, .readers-pencil-arm, .doodle-star, .sketch-pencil svg { animation: none !important; }
+    .readers-stage { transform: none !important; }
   }
   .search-orb {
     position: relative; z-index: 3;
@@ -2634,7 +2628,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r3' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r4' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6356,7 +6350,7 @@ function setupPencilHeroAnimation() {
   if (!inp || !mirror || !pencil || !stage) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-  let writeTimer = null, idleTimer = null;
+  let writeTimer = null;
   const syncMirrorStyle = () => {
     const cs = getComputedStyle(inp);
     mirror.style.fontFamily = cs.fontFamily;
@@ -6372,17 +6366,14 @@ function setupPencilHeroAnimation() {
     const rawX = mirror.getBoundingClientRect().width - inp.scrollLeft;
     const x = Math.max(0, Math.min(maxW, rawX));
     pencil.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
-    const active = document.activeElement === inp && (inp.value.length > 0 || isTypingNow);
-    pencil.classList.toggle('show', active);
     if (isTypingNow) {
       pencil.classList.add('writing');
       stage.classList.add('is-typing');
-      stage.classList.remove('is-idle-write');
       clearTimeout(writeTimer);
       writeTimer = setTimeout(() => {
         pencil.classList.remove('writing');
         stage.classList.remove('is-typing');
-      }, 420);
+      }, 520);
     }
   };
   inp.addEventListener('input', () => placePencil(true));
@@ -6392,23 +6383,32 @@ function setupPencilHeroAnimation() {
   inp.addEventListener('scroll', () => placePencil(false));
   inp.addEventListener('focus', () => placePencil(false));
   inp.addEventListener('blur', () => {
-    pencil.classList.remove('show', 'writing');
+    pencil.classList.remove('writing');
     stage.classList.remove('is-typing');
   });
-  window.addEventListener('resize', () => { if (document.activeElement === inp) placePencil(false); });
+  // Gentle anchored cursor-follow parallax so the 3 students react live when you move the mouse!
+  const hero = document.querySelector('.hero');
+  hero?.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || document.hidden) return;
+    const rect = hero.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
+    stage.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0) rotate(${(nx * 0.9).toFixed(2)}deg)`;
+    if (document.activeElement !== inp && !inp.value) {
+      const sw = inp.clientWidth || 260;
+      const px = Math.max(0, Math.min(sw - 32, (nx * 0.5 + 0.5) * (sw - 40)));
+      pencil.style.transform = `translate3d(${Math.round(px)}px, 0, 0)`;
+    }
+  });
+  hero?.addEventListener('pointerleave', () => {
+    stage.style.transform = '';
+    if (!inp.value) pencil.style.transform = 'translate3d(0, 0, 0)';
+  });
+  window.addEventListener('resize', () => placePencil(false));
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('page-paused', document.hidden);
   });
-  // Occasional gentle idle doodle motion for the left student's notebook pencil
-  const triggerIdle = () => {
-    if (!document.hidden && !stage.classList.contains('is-typing')) {
-      stage.classList.remove('is-idle-write');
-      void stage.offsetWidth;
-      stage.classList.add('is-idle-write');
-    }
-    idleTimer = setTimeout(triggerIdle, 9500 + Math.random() * 5500);
-  };
-  idleTimer = setTimeout(triggerIdle, 3500);
+  placePencil(false);
 }
 
   setupSmartScan();
