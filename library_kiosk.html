@@ -2628,7 +2628,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r4' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r5' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4928,22 +4928,33 @@ function setupShelfMotion() {
     [746,15,319,-26],[763,20,305,21],[805,19,290],[826,17,305],[845,16,316],
     [863,23,297],[888,24,282],[914,17,284],[934,22,306]
   ]);
-  let pointer, frame, time;
+  let pointer, frame, time, wavePhase = 0;
   function draw(now) {
     frame = 0;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const dt = Math.min(1.5,(now-time)/16.67 || 1);
     time = now;
-    let moving = false;
+    wavePhase += 0.012 * dt;
+    const useWave = !pointer && !reduce.matches && !document.hidden && image.naturalWidth > 0;
+    const waveXTop = 180 + (Math.sin(wavePhase) * 0.5 + 0.5) * 760;
+    const waveXBot = 930 - (Math.sin(wavePhase * 0.85 + 1.2) * 0.5 + 0.5) * 750;
+    let moving = useWave;
     for (const b of spines) {
       const h = b.base-b.top;
-      const dx = pointer ? pointer.x-b.center : 0;
-      const dy = pointer ? pointer.y-b.base+h/2 : 0;
-      const pull = pointer ? Math.exp(-((dx/99)**2+(dy/138)**2)) : 0;
+      let pull = 0, dx = 0;
+      if (pointer) {
+        dx = pointer.x - b.center;
+        const dy = pointer.y - b.base + h/2;
+        pull = Math.exp(-((dx/99)**2+(dy/138)**2));
+      } else if (useWave) {
+        const wx = b.base < 300 ? waveXTop : waveXBot;
+        dx = wx - b.center;
+        pull = 0.42 * Math.exp(-((dx/72)**2));
+      }
       b.velocity += ((pull-b.lift)*.135-b.velocity*.48)*dt;
       b.lift += b.velocity*dt;
-      b.tilt += (dx*pull*.25-b.tilt)*.24*dt;
-      if (Math.abs(b.lift-pull)+Math.abs(b.velocity)+Math.abs(b.tilt-dx*pull*.25)>.002) moving=true;
+      b.tilt += (dx*pull*.22-b.tilt)*.24*dt;
+      if (Math.abs(b.lift-pull)+Math.abs(b.velocity)+Math.abs(b.tilt-dx*pull*.22)>.002) moving=true;
       if (b.lift<.005) continue;
       ctx.save();
       ctx.translate(b.x,b.base);
@@ -4953,14 +4964,14 @@ function setupShelfMotion() {
       ctx.lineTo(b.lean+b.width,-h); ctx.lineTo(b.width,0);
       ctx.closePath(); ctx.clip();
       ctx.drawImage(image,-b.x,-b.base);
-      ctx.fillStyle = 'rgba(255,218,141,' + (.14*b.lift) + ')';
+      ctx.fillStyle = 'rgba(255,218,141,' + (.18*b.lift) + ')';
       ctx.fill();
       ctx.restore();
     }
     if (moving) frame=requestAnimationFrame(draw);
   }
   function schedule() {
-    if (!frame) frame=requestAnimationFrame(draw);
+    if (!frame) { time = performance.now(); frame=requestAnimationFrame(draw); }
   }
   stage.addEventListener('pointermove', event => {
     if (reduce.matches || !image.naturalWidth) return;
@@ -4972,6 +4983,10 @@ function setupShelfMotion() {
   for (const event of ['pointerleave','pointercancel','lostpointercapture']) stage.addEventListener(event,reset);
   stage.addEventListener('pointerup', e => { if (e.pointerType==='touch') reset(); });
   reduce.addEventListener('change',reset);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
+  // Start gentle ambient shelf wave once image loads (pauses on reduced motion / hidden tab)
+  if (image.complete && image.naturalWidth) schedule();
+  else image.addEventListener('load', schedule, { once: true });
 }
 
 function setupSmartScan() {
