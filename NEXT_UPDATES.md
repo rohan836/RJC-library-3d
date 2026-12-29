@@ -70,6 +70,20 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - **Shelf** — rack and row in plain words, ordered book list, book numbers, availability and where each copy belongs. Distinguish assigned location from verified physical presence. Never reveal borrower details.
   - [ ] Pilot one rack before printing the whole library. Confirm the floor plan and numbering against the room, attach signs, scan with Android and iPad, place books in shelf order and verify each copy by scanning. Correct mismatches before repeating rack by rack. Mark unverified shelves clearly and preserve existing placements and IDs.
 
+### Website audit and computer vision
+
+- [ ] **18. Verify these findings from the code review before physical setup.** Reproduce them with test records, then check the fixes on the website and on printed samples.
+  - [ ] Rack signs say S1–S8 although each rack has five shelves. Print S01 (top) through S05 (bottom). Selecting one rack currently includes other racks in its aisle and all aisle signs. Make the preview and printout match the exact selection.
+  - [ ] The staff scanner recognizes shelf strips but may treat rack and aisle codes as unknown books. Route each sign to its own information view. Never offer to link a location sign to a book.
+  - [ ] Auto-Checkout can return an issued book. Separate lookup, issue and return. Start in lookup mode and make the active task visible. Scanning for information must never change a loan.
+  - [ ] Shelf Studio relies on drag events, while tapping a book opens editing. Test a separate Select → Move → Confirm path for touch and keyboard users.
+- [ ] **19. Pilot computer vision on one rack and one return station.** Automate routine transactions after verification. Give staff one list of exceptions with reasons and clear next steps.
+  - [ ] **Find and borrow.** Open the camera on request. Detect a book QR, highlight the exact copy and show its shelf. Use text recognition to suggest matches for unreadable labels. Require a verified student session, clear borrowing intent and server eligibility checks before issuing. Give a receipt and due date.
+  - [ ] **Return.** Track the identified book through a one-way drop, confirm deposit with independent evidence such as a chute sensor and match the active loan. Handle multiple books one at a time. Reject replayed codes, withdrawals and duplicate events. Queue uncertain deposits for review. Keep returned copies separate from shelved copies until placement is verified.
+  - [ ] **Shelf check.** Scan a shelf marker and visible spine labels. Compare copy IDs with assigned positions and guide corrections. Treat hidden or unreadable labels as unverified. Do not mark books lost or change assignments from uncertain images.
+  - [ ] **Privacy and reliability.** Aim cameras at books, process frames locally where possible and avoid face recognition or routine video storage. Record transaction IDs, timestamps, outcomes and review reasons. Retain manual entry and recovery for poor lighting, camera failure and outages.
+  - [ ] **Acceptance.** Start with suggestions only using test loans. Compare predictions with staff observations under glare, motion, partial coverage, lookalike copies and repeated scans. Measure false confirmations, missed reads, transaction time and staff workload. Require zero incorrect loan changes in the pilot and staff approval before enabling automatic writes.
+
 ## Pending Checklist (Add New Items Anytime)
 - [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
   - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
