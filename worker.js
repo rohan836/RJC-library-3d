@@ -935,8 +935,11 @@ async function handleApi(request, env) {
     const ovRow = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(bookId).first();
     const patch = ovRow ? JSON.parse(ovRow.patch_json || '{}') : {};
     const oldValue = patch[fieldName] ?? null;
-    if (body?.useOriginal) delete patch[fieldName];
-    else patch[fieldName] = body?.value ?? '';
+    if (body?.useOriginal) {
+      const isAdded = await env.DB.prepare('SELECT book_id FROM added_books WHERE book_id = ?').bind(bookId).first();
+      if (isAdded) return json({ error: 'Added copies have no original PDF record to restore.' }, 400);
+      delete patch[fieldName];
+    } else patch[fieldName] = body?.value ?? '';
     const nowIso = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare('INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at').bind(
@@ -1067,6 +1070,17 @@ async function handleApi(request, env) {
         const prev = existingOvMap.get(bookId) || {};
         if (prev.qrAlias) cleanPatch.qrAlias = prev.qrAlias;
         else delete cleanPatch.qrAlias;
+        // Record field-level version history for every changed metadata/placement field (#32)
+        const tracked = ['no', 't', 'titleEn', 'a', 'authorEn', 'c', 'pr', 'r', 'rw', 'ps', 'st'];
+        for (const k of tracked) {
+          if (String(prev[k] ?? '') !== String(cleanPatch[k] ?? '')) {
+            stmts.push(
+              env.DB.prepare('INSERT INTO book_versions (actor, book_id, field_name, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(
+                sess.name || sess.uid, bookId, k, String(prev[k] ?? ''), String(cleanPatch[k] ?? ''), 'Catalog / Shelf update'
+              )
+            );
+          }
+        }
         stmts.push(
           env.DB.prepare(
             'INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at'

@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r7` — Local Preview Verified, Ready for Deploy Approval):** All software-implementable requirements across the 37-point plan are built locally and verified (**15/15 QA checks passed** across Desktop, iPad Portrait/Landscape & Android; `0` unexpected console/network errors). Not yet pushed to `main` so you can preview at `http://localhost:8765/` first.
+> **Latest Build Status (`2026-12-29` · `v=20261229r8` on branch `review/r7` — NOT merged to `main`):** Fixed all 6 independent review findings (server-first restore error handling, student duplicate-copy chooser, `book_versions` diffing in `/api/state/sync` + `added_books` restore guard, caret-baseline pencil alignment, removed overlapping `.readers-pencil-arm` artwork, touch-triggered domino shelf ripple). Cloudflare live site stays on `main` (`37990cc`) until review approval. See [`REVIEW_R7_AUDIT.md`](./REVIEW_R7_AUDIT.md).
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 

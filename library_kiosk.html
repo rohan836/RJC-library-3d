@@ -1328,6 +1328,7 @@
 
   /* Image-4 inspired: 3 Friendly Students Leaning Over the Top Edge of the Search Bar */
   .search-wrap { margin-top: 6px; padding-top: 0; }
+  /* Clean single-layer student artwork (zero overlapping/doubled ink!) */
   .readers-stage {
     position: relative; width: min(460px, 92%); margin: 6px auto -4px;
     pointer-events: none; z-index: 2; line-height: 0; overflow: visible;
@@ -1340,31 +1341,25 @@
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
     mask-composite: intersect;
-    animation: readerBreath 4.2s ease-in-out infinite;
+    animation: readerBreath 4.6s ease-in-out infinite;
     transform-origin: 50% 100%;
   }
   @keyframes readerBreath {
     0%, 100% { transform: scaleY(1) translateY(0); }
-    50% { transform: scaleY(1.016) translateY(-1.8px); }
+    50% { transform: scaleY(1.012) translateY(-1.2px); }
   }
-  /* Clipped writing hand & terracotta pencil of the left student — visibly writes in sync! */
-  .readers-pencil-arm {
-    position: absolute; inset: 0; width: 100%; height: auto; display: block;
-    mix-blend-mode: multiply; pointer-events: none;
-    clip-path: polygon(13% 54%, 27% 54%, 28% 93%, 12% 93%);
-    transform-origin: 18% 72%;
-    animation: armScribble 1.1s ease-in-out infinite alternate;
+  /* Subtle non-overlapping graphite scribble line over the left student's notebook page */
+  .readers-notebook-scribble {
+    position: absolute; left: 20%; top: 75%; width: 7%; height: auto; pointer-events: none;
+    opacity: 0.25; transform-origin: left center;
   }
-  .readers-stage.is-typing .readers-pencil-arm {
-    animation: armScribbleFast 0.22s ease-in-out infinite alternate;
-  }
-  @keyframes armScribble {
-    0% { transform: rotate(-2.4deg) translate(-1.2px, 1px); }
-    100% { transform: rotate(2.4deg) translate(1.4px, -1.2px); }
-  }
-  @keyframes armScribbleFast {
-    0% { transform: rotate(-4.5deg) translate(-2px, 1.5px); }
-    100% { transform: rotate(4.2deg) translate(2.2px, -1.6px); }
+  .readers-notebook-scribble path { stroke-dasharray: 28; stroke-dashoffset: 28; animation: scribbleTrace 3.4s ease-in-out infinite; }
+  .readers-stage.is-typing .readers-notebook-scribble { opacity: 0.9; }
+  .readers-stage.is-typing .readers-notebook-scribble path { animation: scribbleTrace 0.65s linear infinite; }
+  @keyframes scribbleTrace {
+    0% { stroke-dashoffset: 28; opacity: 0.2; }
+    50% { stroke-dashoffset: 0; opacity: 0.95; }
+    100% { stroke-dashoffset: -28; opacity: 0.2; }
   }
   .doodle-star { position: absolute; pointer-events: none; opacity: 0.95; animation: doodleFloat 3.6s ease-in-out infinite; will-change: transform; }
   .doodle-left { left: -46px; bottom: 16px; width: 34px; }
@@ -1373,19 +1368,20 @@
     0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
     50% { transform: translateY(-7px) rotate(10deg) scale(1.08); }
   }
-  /* Graphite-matched hand-drawn Sketch Pencil following caret inside Search Bar (#3) */
+  /* Graphite-matched hand-drawn Sketch Pencil aligned precisely to input caret (#3) */
   .search-input-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; overflow: visible; }
   .search-input-wrap input { width: 100%; }
   .caret-mirror {
     position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none;
-    font-family: inherit; font-size: 17.5px; font-weight: 500; letter-spacing: normal; padding: 0;
+    padding: 0; border: 0; margin: 0;
   }
   .sketch-pencil {
-    position: absolute; left: 0; top: -20px; width: 34px; height: 34px; margin-left: -4px;
+    position: absolute; left: 0; bottom: 62%; width: 34px; height: 34px; margin-left: -4.5px; margin-bottom: -4px;
     pointer-events: none; z-index: 25; opacity: 0.96; transform: translate3d(0, 0, 0);
     transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     filter: drop-shadow(0 3px 4px rgba(42,33,26,0.16));
   }
+  .hero-shelf-stage { touch-action: pan-y; }
   .sketch-pencil svg { animation: pencilRest 2.8s ease-in-out infinite; transform-origin: 4px 30px; }
   @keyframes pencilRest {
     0%, 100% { transform: rotate(-4deg) translateY(0); }
@@ -1406,9 +1402,9 @@
     transition: opacity 0.2s ease, transform 0.28s ease; pointer-events: none;
   }
   .search-orb:focus-within::after { opacity: 0.8; transform: scaleX(1); }
-  .page-paused .readers-img, .page-paused .readers-pencil-arm, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
+  .page-paused .readers-img, .page-paused .readers-notebook-scribble path, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
-    .readers-img, .readers-pencil-arm, .doodle-star, .sketch-pencil svg { animation: none !important; }
+    .readers-img, .readers-notebook-scribble path, .doodle-star, .sketch-pencil svg { animation: none !important; }
     .readers-stage { transform: none !important; }
   }
   .search-orb {
@@ -1759,7 +1755,9 @@
             <div class="search-wrap" id="search-wrap">
               <div class="readers-stage" id="readers-stage" aria-hidden="true">
                 <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
-                <img src="./hero_readers.jpg" alt="" class="readers-pencil-arm" width="960" height="339" decoding="async" />
+                <svg class="readers-notebook-scribble" viewBox="0 0 36 12" fill="none" aria-hidden="true">
+                  <path d="M2 8 Q 9 3, 16 8 T 34 5" stroke="#C97355" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
               </div>
               <svg class="doodle-star doodle-left" viewBox="0 0 40 40" fill="none" aria-hidden="true">
                 <path d="M20 4 L23 16 L35 19 L23 22 L20 34 L17 22 L5 19 L17 16 Z" fill="#F1BE42"/>
@@ -2643,7 +2641,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r7' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r8' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5065,19 +5063,37 @@ function setupShelfMotion() {
   function schedule() {
     if (!frame) { time = performance.now(); frame = requestAnimationFrame(draw); }
   }
-  stage.addEventListener('pointermove', event => {
+  let touchDecayTimer = null;
+  const updatePtr = (event, isTapStart = false) => {
     if (reduce.matches || !image.naturalWidth) return;
     const r = canvas.getBoundingClientRect();
     const nx = (event.clientX - r.left) * canvas.width / r.width;
     const ny = (event.clientY - r.top) * canvas.height / r.height;
-    if (prevPointerX != null) pointerVelX = Math.max(-45, Math.min(45, nx - prevPointerX));
+    if (isTapStart) {
+      // Touch tap / drag imparts a crisp domino impulse outward from the tapped spine!
+      pointerVelX = (nx < canvas.width * 0.5 ? 24 : -24);
+    } else if (prevPointerX != null) {
+      pointerVelX = Math.max(-45, Math.min(45, nx - prevPointerX));
+    }
     prevPointerX = nx;
     pointer = { x: nx, y: ny };
+    clearTimeout(touchDecayTimer);
     schedule();
+  };
+  stage.addEventListener('pointerdown', event => { updatePtr(event, true); });
+  stage.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' && event.buttons === 0 && !pointer) return;
+    updatePtr(event, false);
   });
   function reset() { pointer = null; prevPointerX = null; pointerVelX = 0; schedule(); }
   for (const event of ['pointerleave','pointercancel','lostpointercapture']) stage.addEventListener(event,reset);
-  stage.addEventListener('pointerup', e => { if (e.pointerType==='touch') reset(); });
+  stage.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch') {
+      // Keep the touch domino wave visible briefly before smooth spring-back
+      clearTimeout(touchDecayTimer);
+      touchDecayTimer = setTimeout(reset, 680);
+    }
+  });
   reduce.addEventListener('change',reset);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
   // Start gentle ambient shelf wave once image loads (pauses on reduced motion / hidden tab)
@@ -5208,34 +5224,61 @@ function openStudentScannerModal(initialCode = '') {
       document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-size:12.5px;">ID detected (<strong>${esc(mid)}</strong>) — now scan your book QR!</div>`;
       return;
     }
+    if (isRetiredQr(code)) {
+      beep(false);
+      document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;">Sticker <strong>${esc(code)}</strong> was retired. Ask the librarian for the updated label.</div>`;
+      return;
+    }
+    const locHit = parseScannedLocation(code);
+    if (locHit?.type === 'line' || locHit?.type === 'rack' || locHit?.type === 'shelf' || locHit?.type === 'loc') {
+      beep(true); stopCameraFeed?.();
+      const locCode = locHit.type === 'loc' ? locHit.loc : (locHit.type === 'line' ? locHit.code : (locHit.type === 'rack' ? `R${String(locHit.rack).padStart(2,'0')}` : `R${String(locHit.rack).padStart(2,'0')}-S${locHit.row}`));
+      closeModal(); openPublicLocationModal(locCode); return;
+    }
+    const showBookCard = (b) => {
+      beep(true);
+      stopCameraFeed?.();
+      video.parentElement.style.display = "none";
+      const st = statusOf(b);
+      document.getElementById('sq-result').innerHTML = `
+        <div style="padding:12px;border-radius:14px;background:var(--bg-warm);">
+          <div class="mono" style="font-size:11px;color:var(--sage);font-weight:700;">${esc(b.no || b.id)} · Copy ${esc(b.id)} · ${esc(st)}</div>
+          <div style="font-size:17px;margin:8px 0;font-weight:800;">${b.r ? 'Rack ' + b.r + ' · Shelf ' + b.rw + ' · Pos ' + (b.ps || 1) : 'Not on a shelf yet (Staging)'}</div>
+          <div style="font-size:15.5px;font-weight:800;margin-top:2px;">${esc(b.t)}</div>
+          <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${esc(b.a || 'Author not listed')}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn-main" id="sq-3d" ${b.r ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Show in 3D</button>
+            <button class="btn-soft sage" id="sq-ret" ${st === "issued" ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Return Request</button>
+            ${st === 'available' ? `<button class="btn-soft ochre" id="sq-pass" style="padding:7px 11px;font-size:12px;">Borrow Code</button>` : ''}
+            <button class="btn-soft" id="sq-info" style="padding:7px 11px;font-size:12px;">Details &amp; Notes</button>
+          </div>
+        </div>`;
+      document.getElementById('sq-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
+      document.getElementById('sq-ret').onclick = () => openStudentReturnModal(b.id, scannedMem);
+      document.getElementById('sq-pass')?.addEventListener('click', () => openSelfBorrowModal(b.id));
+      document.getElementById('sq-info').onclick = () => openBookPreviewModal(b.id);
+    };
     let b = null;
-    if (code.startsWith('RJC|')) {
+    if (locHit?.type === 'book') b = bookById.get(locHit.id) || null;
+    if (!b && code.startsWith('RJC|')) {
       const tok = code.split('|')[1];
       b = books.find(x => (x.qrAlias || '') === code || (x.qrAlias || '') === tok) || bookById.get(tok);
     }
-    if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
+    if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase());
+    if (!b) {
+      // NEVER silently pick matches[0] on duplicate Book Numbers! Require explicit copy selection.
+      const dups = booksByNo.get(code.toUpperCase()) || [];
+      if (dups.length === 1) b = dups[0];
+      else if (dups.length > 1) {
+        beep(true); stopCameraFeed?.(); video.parentElement.style.display = "none";
+        document.getElementById('sq-result').innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--terra);margin-bottom:6px;">${dups.length} copies share Book No "${esc(code)}" — pick the exact copy:</div>` +
+          dups.map(x => `<button type="button" class="loan-row" data-sq-pick="${esc(x.id)}" style="width:100%;text-align:left;cursor:pointer;margin-bottom:6px;"><div class="loan-meta"><h4>${esc(x.t)}</h4><p class="mono">${esc(x.id)} · ${esc(fmtPlace(x))} · ${statusOf(x)}</p></div><span class="status-pill st-${statusOf(x)}">Select</span></button>`).join('');
+        document.querySelectorAll('[data-sq-pick]').forEach(btn => btn.onclick = () => showBookCard(bookById.get(btn.dataset.sqPick)));
+        return;
+      }
+    }
     if (!b) { beep(false); document.getElementById('sq-result').innerHTML = `<div style="padding:10px 12px;border-radius:12px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;">No book matched <strong>${esc(code)}</strong>. Try typing the Book No.</div>`; return; }
-    beep(true);
-    stopCameraFeed?.();
-    video.parentElement.style.display = "none";
-    const st = statusOf(b);
-    document.getElementById('sq-result').innerHTML = `
-      <div style="padding:12px;border-radius:14px;background:var(--bg-warm);">
-        <div class="mono" style="font-size:11px;color:var(--sage);font-weight:700;">${esc(b.no || b.id)} · ${esc(st)}</div>
-        <div style="font-size:17px;margin:8px 0;font-weight:800;">${b.r ? esc(lineOf(b.r)) + ' · Rack ' + b.r + ' · Shelf ' + b.rw : 'Staging Box · Ask the librarian'}</div>
-        <div style="font-size:15.5px;font-weight:800;margin-top:2px;">${esc(b.t)}</div>
-        <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${esc(b.a || 'Author not listed')}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-          <button class="btn-main" id="sq-3d" ${b.r ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Show in 3D</button>
-          <button class="btn-soft sage" id="sq-ret" ${st === "issued" ? "" : "hidden"} style="padding:7px 11px;font-size:12px;">Return Request</button>
-          ${st === 'available' ? `<button class="btn-soft ochre" id="sq-pass" style="padding:7px 11px;font-size:12px;">Borrow · QR Pass</button>` : ''}
-          <button class="btn-soft" id="sq-info" style="padding:7px 11px;font-size:12px;">Details &amp; Notes</button>
-        </div>
-      </div>`;
-    document.getElementById('sq-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
-    document.getElementById('sq-ret').onclick = () => openStudentReturnModal(b.id, scannedMem);
-    document.getElementById('sq-pass')?.addEventListener('click', () => openSelfBorrowModal(b.id));
-    document.getElementById('sq-info').onclick = () => openBookPreviewModal(b.id);
+    showBookCard(b);
   };
   document.getElementById('sq-go').onclick = () => handleCode(document.getElementById('sq-manual').value);
   document.getElementById('sq-manual').addEventListener('keydown', e => { if (e.key === 'Enter') handleCode(e.target.value); });
@@ -5488,22 +5531,37 @@ function openEditBookModal(bookId = null) {
          <div>Title: <strong>${esc(orig.t)}</strong> · Author: ${esc(orig.a || '—')} · Book No: <span class="mono">${esc(orig.no || '—')}</span></div>
          <div>Raw Category: ${esc(orig.rt || '—')} · Price: ${orig.pr != null ? '₹' + orig.pr : '—'} · Original Shelf: Rack ${orig.r} · Shelf ${orig.rw}</div>
          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
-           <button type="button" class="btn-soft" id="eb-rst-t" style="padding:3px 9px;font-size:10.5px;">Restore Title</button>
-           <button type="button" class="btn-soft" id="eb-rst-a" style="padding:3px 9px;font-size:10.5px;">Restore Author</button>
+           <button type="button" class="btn-soft" data-rst-fld="no" style="padding:3px 9px;font-size:10.5px;">Restore Book No</button>
+           <button type="button" class="btn-soft" data-rst-fld="t" style="padding:3px 9px;font-size:10.5px;">Restore Title</button>
+           <button type="button" class="btn-soft" data-rst-fld="a" style="padding:3px 9px;font-size:10.5px;">Restore Author</button>
+           <button type="button" class="btn-soft" data-rst-fld="c" style="padding:3px 9px;font-size:10.5px;">Restore Category</button>
+           <button type="button" class="btn-soft" data-rst-fld="pr" style="padding:3px 9px;font-size:10.5px;">Restore Price</button>
          </div>${verHtml ? `<div style="margin-top:8px;"><strong>Cloud Edit History:</strong>${verHtml}</div>` : ''}`
       : `<div>Added copy (not in original 7,031 PDF archive).</div>${verHtml}`;
-    const restoreLocal = async (fld, val) => {
-      snapshotUndo();
-      const ov = Object.assign({}, state.overrides[b.id] || {});
-      delete ov[fld];
-      state.overrides[b.id] = ov;
+    const restoreLocal = async (fld) => {
+      // Cloud-authoritative (#24, #32): confirm server save BEFORE changing local state or announcing success!
       if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
-        await fetch(`/api/books/${encodeURIComponent(b.id)}/restore-field`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fieldName: fld, useOriginal: true }) });
+        try {
+          const res = await fetch(`/api/books/${encodeURIComponent(b.id)}/restore-field`, {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ fieldName: fld, useOriginal: true })
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) { beep(false); return toast('Restore failed: ' + (d.error || 'server error — record unchanged')); }
+          state.overrides[b.id] = d.patch || {};
+        } catch (_) {
+          beep(false);
+          return toast('Restore failed: check connection — record unchanged.');
+        }
+      } else {
+        snapshotUndo();
+        const ov = Object.assign({}, state.overrides[b.id] || {});
+        delete ov[fld];
+        state.overrides[b.id] = ov;
       }
-      rebuildBookIndex(); persist(); toast(`Restored original ${fld}`); openEditBookModal(b.id);
+      rebuildBookIndex(); persist(); beep(true); toast(`Restored original "${fld}"`); openEditBookModal(b.id);
     };
-    document.getElementById('eb-rst-t')?.addEventListener('click', () => restoreLocal('t', orig?.t));
-    document.getElementById('eb-rst-a')?.addEventListener('click', () => restoreLocal('a', orig?.a));
+    ob.querySelectorAll('[data-rst-fld]').forEach(btn => btn.addEventListener('click', () => restoreLocal(btn.dataset.rstFld)));
   });
   document.getElementById('eb-print1')?.addEventListener('click', () => { closeModal(); openSingleLabelPrint(b.id); });
   document.getElementById('eb-manage-qr')?.addEventListener('click', () => { closeModal(); openRelinkQRModal(b.id); });
@@ -6527,14 +6585,19 @@ function setupPencilHeroAnimation() {
     mirror.style.fontSize = cs.fontSize;
     mirror.style.fontWeight = cs.fontWeight;
     mirror.style.letterSpacing = cs.letterSpacing;
+    mirror.style.fontStyle = cs.fontStyle;
+    mirror.style.textTransform = cs.textTransform;
   };
   const placePencil = (isTypingNow = false) => {
     syncMirrorStyle();
+    const cs = getComputedStyle(inp);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const borderL = parseFloat(cs.borderLeftWidth) || 0;
     const pos = typeof inp.selectionStart === 'number' ? inp.selectionStart : inp.value.length;
     mirror.textContent = inp.value.slice(0, pos);
-    const maxW = Math.max(0, inp.clientWidth - 28);
-    const rawX = mirror.getBoundingClientRect().width - inp.scrollLeft;
-    const x = Math.max(0, Math.min(maxW, rawX));
+    const maxW = Math.max(0, inp.clientWidth - 24);
+    const textW = mirror.getBoundingClientRect().width;
+    const x = Math.max(0, Math.min(maxW, borderL + padL + textW - inp.scrollLeft));
     pencil.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
     if (isTypingNow && !reduced) {
       pencil.classList.add('writing');
@@ -6546,6 +6609,7 @@ function setupPencilHeroAnimation() {
       }, 520);
     }
   };
+  document.fonts?.ready?.then(() => placePencil(false));
   inp.addEventListener('input', () => placePencil(true));
   inp.addEventListener('compositionupdate', () => placePencil(true));
   inp.addEventListener('keyup', () => placePencil(false));
