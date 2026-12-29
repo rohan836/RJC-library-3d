@@ -12,11 +12,13 @@ description: >-
 Always read [`DESIGN.md`](../../../DESIGN.md) alongside [`AGENTS.md`](../../../AGENTS.md) before editing `library_kiosk.html` or `rj_chavre_library_3d.html`.
 
 ## Pre-Edit Checklist
-1. **Palette & Tone Parity:** Use `#F6F0E4` cotton cream, `#2B5B53` forest teal, `#DE6E3F` terracotta, `#F1BE42` ochre, and `Fraunces` headings in **both** the kiosk and 3D viewer. Never add status dots beside the school name.
+1. **Palette & Tone Parity:** Use `#F7F1E3` sunlit cream (60%), `#2B5B53` storybook sage & `#342A2C` espresso-plum ink (30%), `#D46642` clay terracotta, `#E9B44C` sun-ochre, `#6B4E71` dusty plum, `#4F7590` story sky (10%), plus `Kalam`/`Baloo 2` display headings across the kiosk and `Fraunces` in 3D viewer. Never add status dots beside the school name.
 2. **Easy to Start & Understand:** Replace technical/robotic text with short, welcoming English + Marathi phrasing. Avoid long paragraphs — use crisp icons, numbered visual steps, or subtle labels.
-3. **No Layout Jumping:** Tabbed modals (Settings Center, Scan & Print sub-views) must keep a fixed/minimum body height with internal scrolling.
+3. **Zero Layout Jumping (Strict Rule):**
+   - Tabbed modals (Settings Center, Scan & Print sub-views) must keep a fixed/minimum body height with internal scrolling.
+   - **Filter / Sort / Status bars** must **NEVER** share a `flex-wrap` row with dynamic result-count text (`Showing 0 books` vs long text). Use a **locked 2-tier layout** (Row 1: truncated count + fixed `Clear all` slot + fixed `224px` Sort trigger; Row 2: stationary language & status pills) plus `min-height: 540px+` on `#find-results-zone` so empty states (`Reserved`, `Under Repair`, `Lost / Missing`, `Reader Notes`) produce **0px shift**.
 4. **No Endless Vertical Scroll:** Collections or registers that can exceed 20–100+ items must be paged (`‹ Prev · Page X of Y · Next ›`), searchable, or horizontally scrollable.
-5. **Uniform Geometry:** Match topbar capsules (`46px` desktop / `42px` compact), consistent button heights, and `44px+` touch targets on Android/iPad/iOS.
+5. **Uniform Geometry & Matched SVG Icons:** Match topbar capsules (`46px` desktop / `42px` compact), consistent button heights, crisp 2px rounded inline SVG icons (avoid raw Unicode `⌕` / `◈` / `🔒` on primary nav), and `44px+` touch targets on Android/iPad/iOS.
 6. **Student Privacy & Safety:**
    - Never reveal borrower names, classes, photos, or the full student roster when `role !== 'librarian'`.
    - Always gate student returns through the **`Pending Return Check`** queue (never directly clear a loan without librarian verification).

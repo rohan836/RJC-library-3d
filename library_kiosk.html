@@ -18,31 +18,32 @@
 <title>R. J. Chaware School &amp; Convent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #F6F0E4;
-    --bg-warm: #ECE3D2;
+    --bg: #F7F1E3;
+    --bg-warm: #EFE6D5;
     --surface: #FFFDF8;
     --surface-soft: #F3ECE0;
-    --ink: #2A211A;
-    --ink-2: #574C41;
-    --ink-3: #847768;
+    --ink: #342A2C;
+    --ink-2: #574B4A;
+    --ink-3: #837571;
     --sage: #2B5B53;
     --sage-soft: #E1ECE8;
     --sage-hover: #20463F;
-    --terra: #DE6E3F;
+    --terra: #D46642;
     --terra-soft: #FBE9DF;
     --ochre: #C99124;
-    --ochre-sun: #F1BE42;
+    --ochre-sun: #E9B44C;
     --ochre-soft: #FCF0D1;
-    --plum: #6A4E6E;
+    --plum: #6B4E71;
     --plum-soft: #EFE9F1;
-    --sky: #4A6B82;
+    --sky: #4F7590;
     --sky-soft: #DFE9EF;
     --font-serif: "Fraunces", Georgia, "Noto Sans Devanagari", serif;
     --font-sketch: "Kalam", "Noto Sans Devanagari", "Comic Sans MS", cursive;
-    --font-playful: "Fredoka", "Kalam", "Noto Sans Devanagari", sans-serif;
+    --font-playful: "Baloo 2", "Fredoka", "Noto Sans Devanagari", sans-serif;
+    --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --shadow-sm: 0 2px 10px rgba(42, 30, 18, 0.045);
     --shadow-md: 0 10px 30px rgba(42, 30, 18, 0.07);
     --shadow-lg: 0 22px 54px rgba(42, 30, 18, 0.12);
@@ -1875,6 +1876,289 @@
     .hero-topic-bar::-webkit-scrollbar { display: none; }
     .hero-topic-bar .shelf-sticker { flex: 0 0 auto; font-size: 11.5px; padding: 6px 12px; }
   }
+  /* ===== R11 ART-DIRECTOR POLISH: SKETCHY UI, UNBOXED MASTHEAD, CHAPTER BANNERS, RUBBER BOUNCE & ZERO-JUMP FILTER BAR ===== */
+  .nav-ico { width: 16px; height: 16px; flex: 0 0 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .brand {
+    background: rgba(247, 241, 227, 0.62);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: none;
+    border-radius: 16px;
+    padding: 4px 12px 4px 6px;
+  }
+  .brand-name {
+    font-family: var(--font-playful);
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-family: var(--font-sketch);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    line-height: 1.05;
+  }
+  .dock-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-playful); font-weight: 700; transition: transform 0.28s var(--spring-bounce), background 0.18s ease, color 0.18s ease; }
+  .dock-btn:hover { transform: translateY(-1px) scale(1.03); }
+  .dock-btn:active { transform: scale(0.94, 1.04); }
+  .topbar .icon-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-playful); font-weight: 700; transition: transform 0.28s var(--spring-bounce), background 0.18s ease; }
+  .topbar .icon-btn:active { transform: scale(0.94, 1.04); }
+
+  /* Sketchy organic crest watermark behind the 3 students */
+  .readers-stage { position: relative; }
+  .readers-crest-wm {
+    position: absolute;
+    left: 50%;
+    top: -64px;
+    transform: translateX(-50%);
+    width: 196px;
+    height: auto;
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+  }
+  .readers-stage > img.readers-img,
+  .readers-stage > .readers-notebook-scribble { position: relative; z-index: 1; }
+
+  /* Subtle hand-drawn sketchy frames on Search Bar & Smart Scan Camera */
+  .hero-left .search-orb {
+    border-radius: 28px 36px 26px 34px / 32px 26px 34px 28px;
+    border: 2.2px solid rgba(52, 42, 44, 0.80);
+    box-shadow: 0 4px 0 rgba(52, 42, 44, 0.12), -2px 2px 0 rgba(233, 180, 76, 0.22), 0 16px 32px rgba(52, 42, 44, 0.10);
+    transition: transform 0.3s var(--spring-bounce), box-shadow 0.25s ease;
+  }
+  .hero-left .search-orb:focus-within {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: 0 5px 0 rgba(43, 91, 83, 0.26), -3px 3px 0 rgba(233, 180, 76, 0.38), 0 20px 38px rgba(43, 91, 83, 0.12);
+  }
+  .hero-right #smart-scan {
+    border-radius: 24px 30px 26px 28px / 28px 24px 30px 26px;
+    border: 2.2px solid rgba(52, 42, 44, 0.32);
+    box-shadow: 0 5px 0 rgba(52, 42, 44, 0.10), -3px 3px 0 rgba(212, 102, 66, 0.16), 0 14px 30px rgba(52, 42, 44, 0.10);
+    background: rgba(255, 250, 240, 0.94);
+    transition: transform 0.32s var(--spring-bounce), box-shadow 0.25s ease;
+  }
+  .hero-right #smart-scan:hover {
+    transform: translateY(-2px) rotate(0.25deg);
+    box-shadow: 0 7px 0 rgba(43, 91, 83, 0.18), -3px 3px 0 rgba(233, 180, 76, 0.28), 0 18px 34px rgba(52, 42, 44, 0.13);
+  }
+  #smart-scan .scan-lens {
+    border-radius: 18px 22px 20px 18px / 20px 18px 22px 20px;
+    background: radial-gradient(circle at 30% 25%, #2a5b52 0%, #19312c 72%);
+  }
+  .scan-face {
+    border: 1.8px dashed rgba(255, 231, 174, 0.56);
+    border-radius: 14px 18px 15px 16px;
+  }
+  #smart-scan #scan-open {
+    font-family: var(--font-playful);
+    font-size: 15px;
+    border-radius: 999px;
+    border: 2px solid rgba(52, 42, 44, 0.22);
+    box-shadow: 0 4px 0 rgba(16, 43, 38, 0.26);
+    transition: transform 0.3s var(--spring-bounce), background 0.18s ease, box-shadow 0.18s ease;
+  }
+  #smart-scan #scan-open:hover { transform: translateY(-2px) scale(1.05); background: #ffdf99; }
+  #smart-scan #scan-open:active { transform: translateY(2px) scale(0.95, 1.04); box-shadow: 0 1px 0 rgba(16, 43, 38, 0.24); }
+  .hero-left .search-cam-btn {
+    border-radius: 999px;
+    transition: transform 0.3s var(--spring-bounce), background 0.18s ease;
+  }
+  .hero-left .search-cam-btn:hover { transform: scale(1.06) rotate(-1deg); }
+  .hero-left .search-cam-btn:active { transform: scale(0.93, 1.05); }
+
+  /* LOCKED 2-TIER ZERO-JUMP RESULTS BAR (0px shift between 7,031 books and 0 books!) */
+  .results-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin: 18px 0 12px;
+    padding: 12px 14px;
+    border-radius: 20px 24px 19px 22px;
+    background: rgba(255, 253, 248, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(52, 42, 44, 0.10);
+    box-shadow: 0 4px 16px rgba(52, 42, 44, 0.05);
+    min-height: 98px;
+  }
+  .rb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+  }
+  #find-count {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rb-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #btn-clear-all-find {
+    width: 82px;
+    text-align: center;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+  .rb-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-height: 38px;
+    scrollbar-width: thin;
+  }
+  .rb-filters > * { flex: 0 0 auto; }
+  .rb-filters .status-filter-row { flex-wrap: nowrap; }
+  .sf-pill {
+    font-family: var(--font-playful);
+    font-weight: 700;
+    font-size: 12.2px;
+    transition: transform 0.28s var(--spring-bounce), background 0.18s ease, color 0.18s ease;
+  }
+  .sf-pill:hover { transform: translateY(-1px) scale(1.04); }
+  .sf-pill:active { transform: scale(0.93, 1.06); }
+  #find-results-zone { min-height: 600px; }
+
+  /* BIG, BOLD STORYBOOK CHAPTER HEADERS */
+  .shelf-section { margin: 28px 0 8px; }
+  .shelf-sec-head {
+    position: relative;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px dashed rgba(52, 42, 44, 0.14);
+    align-items: flex-end;
+  }
+  .shelf-sec-title {
+    font-family: var(--font-playful);
+    font-weight: 800;
+    font-size: clamp(23px, 2.35vw, 31px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .sec-brush {
+    position: relative;
+    display: inline-block;
+    padding: 0 8px;
+    z-index: 1;
+  }
+  .sec-brush::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    bottom: 2px;
+    height: 44%;
+    background: var(--sec-accent, #E9B44C);
+    opacity: 0.28;
+    border-radius: 6px 14px 8px 12px;
+    transform: rotate(-0.8deg);
+    z-index: -1;
+  }
+  .sec-count-pill {
+    font-family: var(--font-playful);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--sec-accent, var(--ink-2));
+    border: 1.5px solid color-mix(in srgb, var(--sec-accent, #342A2C) 38%, transparent);
+    box-shadow: 0 2px 6px rgba(52, 42, 44, 0.06);
+  }
+  .shelf-sec-sub {
+    font-family: var(--font-sketch);
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+  .shelf-sec-head .btn-soft.sage {
+    font-family: var(--font-playful);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--sec-accent, #2B5B53) 34%, transparent);
+    color: var(--sec-accent, var(--sage));
+    background: rgba(255, 253, 248, 0.94);
+    transition: transform 0.3s var(--spring-bounce), background 0.18s ease, color 0.18s ease;
+  }
+  .shelf-sec-head .btn-soft.sage:hover {
+    transform: translateY(-2px) scale(1.06) rotate(-1deg);
+    background: var(--sec-accent, var(--sage));
+    color: #FFFDF8;
+  }
+  .shelf-sec-head .btn-soft.sage:active { transform: scale(0.93, 1.06); }
+
+  /* PLAYFUL RUBBER-BOUNCE SPRING PHYSICS ON BOOK CARDS & TOPIC PILLS */
+  @media (prefers-reduced-motion: no-preference) {
+    .book-card {
+      border-radius: 18px 22px 19px 21px;
+      border: 1.5px solid rgba(52, 42, 44, 0.08);
+      transition: transform 0.38s var(--spring-bounce), box-shadow 0.28s ease, border-color 0.2s ease;
+      will-change: transform;
+    }
+    .book-card:nth-child(odd):hover {
+      transform: translateY(-7px) scale(1.032) rotate(-0.65deg);
+      box-shadow: 0 18px 34px rgba(52, 42, 44, 0.13), 0 4px 0 rgba(233, 180, 76, 0.32);
+      border-color: rgba(43, 91, 83, 0.26);
+      z-index: 6;
+    }
+    .book-card:nth-child(even):hover {
+      transform: translateY(-7px) scale(1.032) rotate(0.65deg);
+      box-shadow: 0 18px 34px rgba(52, 42, 44, 0.13), 0 4px 0 rgba(212, 102, 66, 0.26);
+      border-color: rgba(43, 91, 83, 0.26);
+      z-index: 6;
+    }
+    .book-card:active {
+      transform: translateY(1px) scale(0.96, 1.032) rotate(0deg);
+      transition-duration: 0.12s;
+    }
+    .book-card .real-book {
+      transition: transform 0.42s var(--spring-bounce);
+    }
+    .book-card:hover .real-book {
+      transform: perspective(600px) rotateY(-12deg) translateY(-5px) scale(1.055);
+    }
+    .hero-topic-bar .shelf-sticker {
+      transition: transform 0.34s var(--spring-bounce), box-shadow 0.2s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .hero-topic-bar .shelf-sticker:active {
+      transform: scale(0.92, 1.08) !important;
+      transition-duration: 0.12s;
+    }
+  }
+  @media (max-width: 767px) {
+    .brand-name { font-size: 13.5px; }
+    .readers-crest-wm { width: 148px; top: -46px; }
+    .results-bar { padding: 10px 10px; min-height: 112px; }
+    .rb-top { flex-wrap: wrap; gap: 6px; }
+    .rb-right { width: 100%; justify-content: space-between; }
+    #sort-trigger { width: 196px !important; }
+    .shelf-sec-title { font-size: 22px; }
+  }
   @media print {
     #smart-scan { display:none; }
     .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper { display: none !important; }
@@ -1903,12 +2187,12 @@
     </div>
 
     <nav class="dock no-print" aria-label="Primary navigation">
-      <button class="dock-btn active" data-view="find">⌕ Find Books</button>
-      <button class="dock-btn" data-view="map">◈ 3D Map</button>
-      <button class="dock-btn locked admin-only" data-view="desk">⇄ Desk</button>
-      <button class="dock-btn locked admin-only" data-view="catalog">▤ Catalog</button>
-      <button class="dock-btn locked admin-only" data-view="studio">▥ Shelf Studio</button>
-      <button class="dock-btn locked admin-only" data-view="scan">◫ Scan &amp; Print</button>
+      <button class="dock-btn active" data-view="find"><svg class="nav-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Find Books</span></button>
+      <button class="dock-btn" data-view="map"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>3D Map</span></button>
+      <button class="dock-btn locked admin-only" data-view="desk"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Desk</span></button>
+      <button class="dock-btn locked admin-only" data-view="catalog"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Catalog</span></button>
+      <button class="dock-btn locked admin-only" data-view="studio"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16"/></svg><span>Shelf Studio</span></button>
+      <button class="dock-btn locked admin-only" data-view="scan"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg><span>Scan &amp; Print</span></button>
     </nav>
 
     <div class="top-actions">
@@ -1917,8 +2201,8 @@
       <button class="icon-btn admin-only" id="btn-settings" title="Settings, Security, Staff &amp; Rules">⚙ Settings</button>
       <button class="icon-btn admin-only" id="btn-undo" title="Undo last change (Ctrl+Z)" disabled>↶</button>
       <button class="icon-btn admin-only" id="btn-backup" title="Backup / Restore / Export">↓ Backup</button>
-      <button class="icon-btn" id="mode-student" data-role="student" title="Exit &amp; lock Librarian Studio back to Student Find">🔒 Lock</button>
-      <button class="icon-btn primary" id="mode-librarian" data-role="librarian" title="Unlock Librarian Studio with password">🔒 Librarian Studio</button>
+      <button class="icon-btn" id="mode-student" data-role="student" title="Exit &amp; lock Librarian Studio back to Student Find"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Lock</span></button>
+      <button class="icon-btn primary" id="mode-librarian" data-role="librarian" title="Unlock Librarian Studio with password"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Librarian Studio</span></button>
     </div>
   </header>
 
@@ -1933,6 +2217,7 @@
 
             <div class="search-wrap" id="search-wrap">
               <div class="readers-stage" id="readers-stage" aria-hidden="true">
+                <img src="./rjc_crest_sketch.jpg" alt="" class="readers-crest-wm" width="220" height="220" decoding="async" />
                 <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
                 <svg class="readers-notebook-scribble" viewBox="0 0 36 12" fill="none" aria-hidden="true">
                   <path d="M2 8 Q 9 3, 16 8 T 34 5" stroke="#C97355" stroke-width="1.8" stroke-linecap="round"/>
@@ -2010,8 +2295,32 @@
       </div>
 
       <div class="results-bar">
-        <span id="find-count">Showing <strong>0</strong> books</span>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="rb-top">
+          <span id="find-count">Showing <strong>0</strong> books</span>
+          <div class="rb-right">
+            <button type="button" class="btn-soft" id="btn-clear-all-find" style="visibility:hidden;">Clear all</button>
+            <div class="sort-pop-wrap" id="sort-pop-wrap">
+              <button type="button" class="sort-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span id="sort-label">Sort: Relevance</span>
+                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="sort-menu" id="sort-menu" role="listbox">
+                <button type="button" class="sort-opt active" data-sort="rel"><span>Relevance</span><span>✓</span></button>
+                <button type="button" class="sort-opt" data-sort="avail"><span>Available first</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="notes"><span>Most reader notes</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="alpha"><span>Title (A–Z / अ–ज्ञ)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="author"><span>Author (A–Z)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="rack"><span>Rack Order (L1 → L6)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="no"><span>Book No (Low → High)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="no_desc"><span>Book No (High → Low)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="pr_desc"><span>Price (High → Low)</span><span></span></button>
+                <button type="button" class="sort-opt" data-sort="pr_asc"><span>Price (Low → High)</span><span></span></button>
+              </div>
+              <input type="hidden" id="find-sort" value="rel" />
+            </div>
+          </div>
+        </div>
+        <div class="rb-filters">
           <div style="display:inline-flex;gap:4px;background:var(--bg-warm);padding:3px;border-radius:999px;" id="find-lang-pills">
             <button class="chip active" style="padding:4px 10px;font-size:11.5px;box-shadow:none;" data-lang="all">All · सर्व</button>
             <button class="chip" style="padding:4px 10px;font-size:11.5px;box-shadow:none;background:transparent;" data-lang="en">English</button>
@@ -2025,26 +2334,6 @@
             <button class="sf-pill" data-stf="repair">Under Repair</button>
             <button class="sf-pill" data-stf="lost">Lost / Missing</button>
             <button class="sf-pill" data-stf="notes">Reader Notes</button>
-          </div>
-          <button type="button" class="btn-soft" id="btn-clear-all-find" style="padding:5px 11px;font-size:11.5px;min-height:34px;visibility:hidden;white-space:nowrap;">Clear all</button>
-          <div class="sort-pop-wrap" id="sort-pop-wrap">
-            <button type="button" class="sort-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
-              <span id="sort-label">Sort: Relevance</span>
-              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="sort-menu" id="sort-menu" role="listbox">
-              <button type="button" class="sort-opt active" data-sort="rel"><span>Relevance</span><span>✓</span></button>
-              <button type="button" class="sort-opt" data-sort="avail"><span>Available first</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="notes"><span>Most reader notes</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="alpha"><span>Title (A–Z / अ–ज्ञ)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="author"><span>Author (A–Z)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="rack"><span>Rack Order (L1 → L6)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="no"><span>Book No (Low → High)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="no_desc"><span>Book No (High → Low)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="pr_desc"><span>Price (High → Low)</span><span></span></button>
-              <button type="button" class="sort-opt" data-sort="pr_asc"><span>Price (Low → High)</span><span></span></button>
-            </div>
-            <input type="hidden" id="find-sort" value="rel" />
           </div>
         </div>
       </div>
@@ -2817,7 +3106,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r10' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r11' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3483,22 +3772,22 @@ function renderFindResults() {
     grid.innerHTML = '';
     more.innerHTML = '';
     const shelfGroups = [
-      { key: 'children', title: 'Children · बालसाहित्य', sub: 'Exact PDF stories & kids shelf', filter: b => b.c === 'children' },
-      { key: 'stories', title: 'Stories & Novels · कथा / कादंबऱ्या', sub: 'Marathi fiction, classics & anthologies', filter: b => b.c === 'stories' },
-      { key: 'english', title: 'English Literature · इंग्रजी साहित्य', sub: 'English stories, readers & grammar', filter: b => b.c === 'english' },
-      { key: 'science', title: 'Science & Maths · विज्ञान व गणित', sub: 'STEM, experiments & NCERT', filter: b => b.c === 'science' || b.c === 'maths' || b.c === 'pcmb' },
-      { key: 'competitive', title: 'Exams & MHT-CET · स्पर्धा परीक्षा', sub: 'NTS, NMMS, Olympiad & MHT-CET', filter: b => b.c === 'competitive' || b.c === 'mhtcet' },
-      { key: 'reference', title: 'Reference & Dictionaries · संदर्भ ग्रंथ', sub: 'Encyclopedias, dictionaries & guides', filter: b => b.c === 'reference' },
-      { key: 'teacher', title: 'Teacher & Guidance · मार्गदर्शनपर', sub: 'Staff reference & pedagogy', filter: b => b.c === 'teacher' },
-      { key: 'drama', title: 'Drama, Poetry & History · नाटक, कविता, इतिहास', sub: 'Stage plays, verse & history', filter: b => b.c === 'drama' || b.c === 'poetry' || b.c === 'history' },
+      { key: 'children', title: 'Children · बालसाहित्य', sub: 'Exact PDF stories & kids shelf', accent: '#2B5B53', filter: b => b.c === 'children' },
+      { key: 'stories', title: 'Stories & Novels · कथा / कादंबऱ्या', sub: 'Marathi fiction, classics & anthologies', accent: '#D46642', filter: b => b.c === 'stories' },
+      { key: 'english', title: 'English Literature · इंग्रजी साहित्य', sub: 'English stories, readers & grammar', accent: '#4F7590', filter: b => b.c === 'english' },
+      { key: 'science', title: 'Science & Maths · विज्ञान व गणित', sub: 'STEM, experiments & NCERT', accent: '#3D7A62', filter: b => b.c === 'science' || b.c === 'maths' || b.c === 'pcmb' },
+      { key: 'competitive', title: 'Exams & MHT-CET · स्पर्धा परीक्षा', sub: 'NTS, NMMS, Olympiad & MHT-CET', accent: '#C99124', filter: b => b.c === 'competitive' || b.c === 'mhtcet' },
+      { key: 'reference', title: 'Reference & Dictionaries · संदर्भ ग्रंथ', sub: 'Encyclopedias, dictionaries & guides', accent: '#8F6A36', filter: b => b.c === 'reference' },
+      { key: 'teacher', title: 'Teacher & Guidance · मार्गदर्शनपर', sub: 'Staff reference & pedagogy', accent: '#5B6478', filter: b => b.c === 'teacher' },
+      { key: 'drama', title: 'Drama, Poetry & History · नाटक, कविता, इतिहास', sub: 'Stage plays, verse & history', accent: '#6B4E71', filter: b => b.c === 'drama' || b.c === 'poetry' || b.c === 'history' },
     ];
     shelvesWrap.innerHTML = stagingBanner + shelfGroups.map(g => {
       const items = books.filter(g.filter);
       const preview = items.slice(0, 14);
       if (!preview.length) return '';
-      return `<div class="shelf-section">
+      return `<div class="shelf-section" style="--sec-accent:${g.accent};">
         <div class="shelf-sec-head">
-          <div><div class="shelf-sec-title">${g.title} <span class="shelf-sec-sub">(${items.length.toLocaleString()})</span></div><div class="shelf-sec-sub">${g.sub}</div></div>
+          <div><div class="shelf-sec-title"><span class="sec-brush">${g.title}</span> <span class="sec-count-pill">${items.length.toLocaleString()}</span></div><div class="shelf-sec-sub">${g.sub}</div></div>
           <button class="btn-soft sage" data-open-cat="${g.key}">View all →</button>
         </div>
         <div class="shelf-carousel-wrap">

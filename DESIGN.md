@@ -12,24 +12,26 @@ A concise, easy-to-follow visual and UX standard for **both** `library_kiosk.htm
 
 ---
 
-## 2. Color Palette (Shared Across Kiosk & 3D Map)
+## 2. Color Palette (60–30–10 Crest-Matched Storybook Harmony)
 | Token | Hex | Usage |
 |---|---|---|
-| Cotton Cream (bg) | `#F6F0E4` | Main page & 3D radial backdrop (with subtle paper grain) |
+| Sunlit Paper Cream (`--bg`, 60%) | `#F7F1E3` | Main page & 3D radial backdrop (with gentle paper grain & edge-framed sketch wallpaper) |
 | Warm Cream (soft) | `#EFE6D5` | Inputs, secondary strips, soft surfaces |
-| Forest Teal (`--sage`) | `#2B5B53` | Primary buttons, active tabs, positive accents |
-| Terracotta (`--terra`) | `#DE6E3F` | Checked-out / overdue / urgent badges, primary callouts |
-| Sunny Ochre (`--ochre`) | `#F1BE42` | Golden accents, highlights, wave divider, waitlist |
-| Sky Slate | `#4A6B82` | Topic pills, secondary badges |
-| Espresso Ink (`--ink`) | `#2A211A` | Primary readable text |
+| Storybook Sage (`--sage`, 30% base) | `#2B5B53` | Primary buttons, active tabs, Children & positive accents |
+| Deep Espresso-Plum Ink (`--ink`) | `#342A2C` | Warm readable text & sketch outlines (echoes the crest's dark plum-indigo shield) |
+| Clay Terracotta (`--terra`, 10%) | `#D46642` | Stories, callouts, checked-out/overdue badges, *"in seconds."* accent |
+| Sun-Ochre Gold (`--ochre`, 10%) | `#E9B44C` | Crest sun & pen nib echo — crayon underlines, sparkles, Reference/Exams |
+| Dusty Plum (`--plum`, 10%) | `#6B4E71` | Crest `R` echo — Drama & Poetry badges |
+| Story Sky (`--sky`, 10%) | `#4F7590` | Science, Maths & English accents |
 
 *Do **not** add yellow/green status dots next to the school name.*
 
 ---
 
 ## 3. Typography & Bilingual Voice (English + Marathi)
-- **Headings:** `Fraunces` (editorial serif, bold/italic accent)
-- **UI Body & Devanagari:** Clean sans-serif (`Plus Jakarta Sans` / `Noto Sans Devanagari`)
+- **Hero & Playful Display:** `Kalam` (handwritten English + Devanagari) and `Baloo 2` (rounded storybook section banners & school masthead)
+- **Topic Pills:** `Fredoka`
+- **UI Body, Book Cards & Devanagari:** Clean sans-serif (`Plus Jakarta Sans` / `Noto Sans Devanagari`)
 - **Codes / Book No / Shelf ID:** `JetBrains Mono`
 - **Tone:** Warm, respectful, school-standard English + Marathi.
   - Good: `School Library · ग्रंथालय`, `Author not listed · लेखक अज्ञात`, `Explore our collection`
@@ -38,8 +40,10 @@ A concise, easy-to-follow visual and UX standard for **both** `library_kiosk.htm
 ---
 
 ## 4. Layout & Component Rules
-- **Top Bar:** Single row on desktop/iPad (`46px` capsules: Brand | Dock | Actions); floating bottom tab bar on phones (`< 768px`).
-- **Large Lists (100+ items):** Never let panels stretch downward endlessly. Use **horizontal shelf rows** or **paged + searchable tables** (`‹ Prev · Page X of Y · Next ›`).
+- **Top Bar:** Single row on desktop/iPad (`46px` capsules: unboxed school masthead with crest + crisp 2px rounded SVG icons in Dock | Actions); floating bottom tab bar on phones (`< 768px`). Never use crude Unicode symbols (`⌕`, `◈`, `🔒`) where matched SVGs belong.
+- **Zero-Jump Filter & Sort Bars (Strict Rule):** NEVER put dynamic count text (`Showing 0 books` vs `7,031 पुस्तकांचा संग्रह…`) inside a `flex-wrap` container beside status/language/sort pills! Always split into **2 locked non-jumping rows**: Row 1 = count (ellipsis) + fixed-width `Clear all` slot + fixed `224px` `Sort` trigger; Row 2 = stationary language & status pills (`All · Available · Issued · Reserved · Under Repair · Lost / Missing · Reader Notes`). Always reserve `min-height: 540px+` on `#find-results-zone`.
+- **Playful Tactile Motion:** Use soft elastic rubber-spring hover/tap (`cubic-bezier(0.34, 1.56, 0.64, 1)`) on book cards & pills (GPU `transform` only, auto-paused on `prefers-reduced-motion` and hidden tabs).
+- **Large Lists (100+ items):** Never let panels stretch downward endlessly. Use **horizontal shelf rows** with big color-coded chapter banners or **paged + searchable tables** (`‹ Prev · Page X of Y · Next ›`).
 - **Tabbed Modals (e.g., Settings Center):** Lock consistent height (`min-height: 440px; max-height: 75dvh; overflow-y: auto` on tab body) so tabs never bounce.
 - **Librarian Workspaces:**
   - **Desk:** Clear visual cue for scanning QR/barcode + compact `Pending Returns` queue + paged Active Loans.

@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r10` on `main`):** Merged `review/r7` (`3119643`, CI green `52544774026`), added fixed bookshelf wallpaper (`f785af5`), and now adding the bespoke **Hand-Drawn Sketchbook Redesign (`r10`)**: Nano Banana graphite/watercolor edge-framed library wallpaper (`hero_wallpaper_sketch.jpg`), book-stack doodle accent (`hero_books_doodle.jpg`), bilingual **`Kalam`** hand-drawn hero typography with organic word tilt + squiggly underline + gentle wiggle, **50/50 compact hero** (search + students side-by-side with equal-height Smart Scan camera), and clean single-row **8-topic pill bar**. See [`REVIEW_R7_AUDIT.md`](./REVIEW_R7_AUDIT.md).
+> **Latest Build Status (`2026-12-29` · `v=20261229r11` on `main`):** Shipped the full **Art-Director Redesign (`r11`)**: crest-matched 60–30–10 storybook palette, Nano Banana sketched RJC crest watermark (`rjc_crest_sketch.jpg`, `14 KB`) behind the 3 students, matched 2px rounded SVG nav icons + unboxed `Baloo 2` school masthead, sketchy Search Bar & Smart Scan frames, big color-coded `Baloo 2` chapter headers, elastic rubber-bounce book-card physics, and the **permanent 2-tier zero-jump `.results-bar` fix** (0px shift when clicking `Reserved` / empty states — codified in [`DESIGN.md`](./DESIGN.md) & [`SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)).
 
 ### Hand-drawn storybook redesign plan (`r10` · user-requested `2026-12-29`)
 
