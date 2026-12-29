@@ -517,8 +517,8 @@
     box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 30, 18, 0.05);
     position: relative; z-index: 1;
     display: flex; flex-direction: row; gap: 14px; align-items: stretch;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-    perspective: 700px; will-change: transform;
+    transition: transform 0.28s var(--spring-bounce), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    perspective: 700px;
   }
   .book-card:hover {
     transform: translateY(-6px) scale(1.03);
@@ -974,7 +974,7 @@
   .pager-bar {
     display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
     margin: 22px auto 6px; padding: 8px 12px;
-    background: rgba(255, 253, 249, 0.85); backdrop-filter: blur(16px);
+    background: rgba(255, 253, 249, 0.85); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     border-radius: var(--radius-pill); box-shadow: var(--shadow-md); width: fit-content; max-width: 100%;
   }
   .pg-btn {
@@ -1352,39 +1352,17 @@
   }
 
 
-  /* ===== STORYBOOK EDITORIAL VISUAL SYSTEM (FROM USER'S 7 REFS) ===== */
+  /* ===== STORYBOOK EDITORIAL VISUAL SYSTEM (iPad/Android/Windows Zoom-Safe Wallpaper!) ===== */
   .app-wallpaper {
     position: fixed;
-    inset: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
     background:
-      radial-gradient(880px 440px at 10% 0%, rgba(241, 190, 66, 0.14), transparent 68%),
-      radial-gradient(760px 480px at 94% 4%, rgba(222, 110, 63, 0.10), transparent 66%),
-      radial-gradient(640px 400px at 50% 42%, rgba(43, 91, 83, 0.06), transparent 72%),
+      linear-gradient(180deg, rgba(247, 241, 227, 0.14) 0%, rgba(247, 241, 227, 0.04) 45%, rgba(247, 241, 227, 0.24) 100%),
+      url("./assets/hero_wallpaper_sketch.jpg") center top / cover no-repeat,
       var(--bg);
-    transform: translateZ(0);
-  }
-  .app-wallpaper::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("./assets/hero_wallpaper_sketch.jpg") center top / cover no-repeat;
-    opacity: 0.72;
-    mix-blend-mode: multiply;
-    transform: translateZ(0);
-  }
-  .app-wallpaper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(246, 240, 228, 0.14) 0%,
-      rgba(246, 240, 228, 0.04) 40%,
-      rgba(246, 240, 228, 0.24) 100%
-    );
   }
   body.is-map-view .app-wallpaper { display: none; }
   .app-shell {
@@ -1432,7 +1410,7 @@
   .readers-stage {
     position: relative; width: min(460px, 92%); margin: 6px auto -4px;
     pointer-events: none; z-index: 2; line-height: 0; overflow: visible;
-    will-change: transform; transition: transform 0.22s ease-out;
+    transition: transform 0.22s ease-out;
   }
   .readers-img {
     width: 100%; height: auto; display: block;
@@ -1461,7 +1439,7 @@
     50% { stroke-dashoffset: 0; opacity: 0.95; }
     100% { stroke-dashoffset: -28; opacity: 0.2; }
   }
-  .doodle-star { position: absolute; pointer-events: none; opacity: 0.95; animation: doodleFloat 3.6s ease-in-out infinite; will-change: transform; }
+  .doodle-star { position: absolute; pointer-events: none; opacity: 0.95; animation: doodleFloat 3.6s ease-in-out infinite; }
   .doodle-left { left: -46px; bottom: 16px; width: 34px; }
   .doodle-right { right: -44px; bottom: 26px; width: 36px; animation-delay: 1.2s; }
   @keyframes doodleFloat {
@@ -2280,14 +2258,27 @@
   }
   .shelf-sec-head .btn-soft.sage:active { transform: scale(0.93, 1.06); }
 
-  /* PLAYFUL RUBBER-BOUNCE SPRING PHYSICS ON BOOK CARDS & TOPIC PILLS */
-  @media (prefers-reduced-motion: no-preference) {
-    .book-card {
-      border-radius: 18px 22px 19px 21px;
-      border: 1.5px solid rgba(52, 42, 44, 0.08);
-      transition: transform 0.38s var(--spring-bounce), box-shadow 0.28s ease, border-color 0.2s ease;
-      will-change: transform;
-    }
+  /* User-triggered rubber-bounce springs run across Windows, Android & iPad (even when OS disables window animations) */
+  .book-card {
+    border-radius: 18px 22px 19px 21px;
+    border: 1.5px solid rgba(52, 42, 44, 0.08);
+    transition: transform 0.34s var(--spring-bounce), box-shadow 0.26s ease, border-color 0.2s ease;
+  }
+  .book-card:active {
+    transform: translateY(1px) scale(0.96, 1.032) rotate(0deg);
+    transition-duration: 0.12s;
+  }
+  .book-card .real-book {
+    transition: transform 0.38s var(--spring-bounce);
+  }
+  .hero-topic-bar .shelf-sticker {
+    transition: transform 0.32s var(--spring-bounce), box-shadow 0.2s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .hero-topic-bar .shelf-sticker:active {
+    transform: scale(0.92, 1.08) !important;
+    transition-duration: 0.12s;
+  }
+  @media (hover: hover) and (pointer: fine) {
     .book-card:nth-child(odd):hover {
       transform: translateY(-7px) scale(1.032) rotate(-0.65deg);
       box-shadow: 0 18px 34px rgba(52, 42, 44, 0.13), 0 4px 0 rgba(233, 180, 76, 0.32);
@@ -2300,22 +2291,8 @@
       border-color: rgba(43, 91, 83, 0.26);
       z-index: 6;
     }
-    .book-card:active {
-      transform: translateY(1px) scale(0.96, 1.032) rotate(0deg);
-      transition-duration: 0.12s;
-    }
-    .book-card .real-book {
-      transition: transform 0.42s var(--spring-bounce);
-    }
     .book-card:hover .real-book {
       transform: perspective(600px) rotateY(-12deg) translateY(-5px) scale(1.055);
-    }
-    .hero-topic-bar .shelf-sticker {
-      transition: transform 0.34s var(--spring-bounce), box-shadow 0.2s ease, background 0.18s ease, color 0.18s ease;
-    }
-    .hero-topic-bar .shelf-sticker:active {
-      transform: scale(0.92, 1.08) !important;
-      transition-duration: 0.12s;
     }
   }
   @media (max-width: 767px) {
@@ -3416,7 +3393,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r19' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r20' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {

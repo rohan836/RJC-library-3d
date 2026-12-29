@@ -109,7 +109,7 @@
     position: fixed; top: 76px; left: calc(clamp(292px, 22vw, 344px) + 20px); z-index: 21;
     width: 34px; height: 38px; border-radius: 10px; border: 1px solid rgba(42, 30, 18, 0.08);
     background: rgba(255, 253, 249, 0.95); color: var(--accent); cursor: pointer; font-size: 13px; font-weight: 800;
-    backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(42, 30, 18, 0.12);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(42, 30, 18, 0.12);
     transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #sidebar.collapsed + #toggle-sidebar { left: 12px; }
@@ -277,7 +277,7 @@
     position: fixed; bottom: 64px; right: 12px;
     background: var(--panel); border: none;
     border-radius: 14px; padding: 7px 11px; font-size: 10px; font-weight: 600; color: var(--muted);
-    z-index: 15; backdrop-filter: blur(12px); line-height: 1.5; box-shadow: var(--shadow-sm);
+    z-index: 15; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); line-height: 1.5; box-shadow: var(--shadow-sm);
   }
   #legend-pill span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
 
