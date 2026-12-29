@@ -1,5 +1,5 @@
 /* R. J. Chavre School Library — Offline-First PWA Service Worker */
-const CACHE_NAME = 'rjc-library-20261230r21';
+const CACHE_NAME = 'rjc-library-20261230r22';
 const PRECACHE_URLS = [
   './',
   './index.html',
