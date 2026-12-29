@@ -94,6 +94,104 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - [ ] **Can I narrow the results?** Combine search, category, language, status and Reader Notes. Review separate Missing and Repair filters, Available first and Most reader notes sorting. Keep active filters visible with Clear all. Check that totals, cards and filters agree after updates, including zero results.
   - [ ] Verify long bilingual titles, multiple copies with different states, touch targets and layout stability on phones, tablets and desktop. Give each type of information a consistent place without crowding the card.
 
+## Coding agent guide · कामाची दिशा
+
+Use the numbered checklist above as the scope. This is a plan awaiting approval. Work on the approved items only. Leave the others unchecked. Read [AGENTS.md](./AGENTS.md) and [DESIGN.md](./DESIGN.md) first. Keep the current student and librarian workflows usable throughout.
+
+### Start here
+
+1. Reproduce the problem with test records. Record what happens now, what should happen and which role is affected. Check the existing UI before adding another button or screen.
+2. Start in `library_kiosk.html` for the interface, `worker.js` for permissions and saved data, and `rj_chavre_library_3d.html` for map behavior. Reuse existing controls and data. Never edit `source_data/` or reset a real library to run tests.
+3. Fix record accuracy and printing first. Pilot one physical rack. Improve student discovery and staff tasks in small changes. Test automation last, after the manual path works reliably.
+4. For each approved change, show before and after screenshots, the tests run and any limitations. Mark it complete only after checking both roles and relevant screen sizes. Keep plans, implementation and deployment separate.
+
+### What to build and how to check it
+
+| Item | How to implement it | What the user should see |
+| --- | --- | --- |
+| 1 | Keep the original illustration as the still fallback. Anchor motion to the image bounds. | Three students stay centered directly above search at every width. |
+| 2 | Animate only small hand, pencil or head areas. Stop when the tab is hidden or reduced motion is on. | Occasional gentle movement without shifting the search bar. |
+| 3 | Track the caret with a matching text measurement layer. Respect horizontal scrolling and Marathi composition. Keep the real input and caret. | A pencil writes alongside the text and the left student writes in sync. Both pause when typing stops. |
+| 4 | Simplify `openPinModal`. Mask one character per dot. Use an explicit completion signal such as keyboard Done or Enter for variable-length passwords unless the authentication system supports safe automatic completion. Never send password prefixes. | A blurred page, focused dots, immediate entry on successful verification and a short retry message on failure. Escape or tapping outside dismisses it. |
+| 5 | Reuse the three navigation groups. Apply translucent cream glass, dark type, soft borders and an opaque fallback. Match the page background through safe areas. | School identity on the left, navigation centered and staff access on the right. Pulling down reveals no white band. |
+| 6 | Keep controls mounted while `renderFindResults` refreshes results. Reserve space for bilingual counts and empty messages. | Switching between thousands of books and zero results leaves the controls in place. |
+| 7 | Group `openBookPreviewModal` into identity, status, location, actions and optional details. Translate location codes into words. | Students can find the correct shelf without decoding internal IDs. |
+| 8 | Check posting rights on the server. Separate moderated public notes from private reports. Test signed-out and unauthorized submissions. | Students see approved notes. Reports reach staff privately. |
+| 9 | Use one availability and action decision for cards, details and scan results. Validate permissions again when saving. | Each surface agrees about what the student can do. A different student's loan never offers a return action. |
+| 10 | Keep header dimensions fixed in `switchView`. Anchor Full View inside the map and resize only the map viewport. | Switching views or rotating a tablet leaves navigation steady. |
+| 11 | Reuse the existing scanner. Identify the code type first, then present the permitted task. Clear student details after completion or timeout. | One scan leads to a clear next step. Looking up a book never changes its loan. |
+| 12 | In `renderQRSheet`, generate a stable list of selected copy IDs, then paginate it. Use the same list for preview and print. | The print count matches the selection. Staff can resume or reprint a batch. |
+| 13 | Give each request a receipt tied to a specific loan. Keep physical verification pending until the approved confirmation process succeeds. | The student sees exactly what is pending, where to put the book and when it is confirmed. |
+| 14 | Reconcile public availability with server records. Use the returned request ID, check response status and make retries safe. Test two devices submitting the same return. | One loan closes once. An offline or failed submission never displays a confirmed return. |
+| 15 | Walk through both roles using the test journeys below. Record defects by screen with steps, expected result and actual result. | Every reachable control has a clear purpose, result and recovery path. |
+| 16 | Use the same rack and shelf selection for preview and print. Route drag and tap-to-move through the same checks as `handleShelfDrop`. | The chosen rack and row stay highlighted. Moving books requires confirmation and supports undo. |
+| 17 | Resolve stable sign links to current public location data. Keep existing QR codes readable in the kiosk. | A phone opens the correct aisle, rack or shelf with no app installation or private records. |
+| 18 | Test one rack, one shelf and one loan before mass printing. Check sign routing before treating a scan as a book. | One selected rack produces one rack sign, five rows and no unrelated signs. Only a return task can return a book. |
+| 19 | Run vision in observation mode first. Compare detections with staff checks. Keep manual review for uncertain evidence. | Staff see a short exception list with a reason and next action. A scan alone cannot clear a loan. |
+| 20 | Share one filtered result set across counts, cards and sorting. Restore searches after opening a book. Share only a stable public book link. | Students can narrow results, inspect a copy, read notes and share it without losing their place. |
+
+### Visual examples
+
+These examples show information order. Use real catalog data and the existing warm cream, sage, terracotta and pencil-sketch styling. Keep the headline readable, the camera closed on arrival and the magnetic shelf optional for reduced motion.
+
+```text
+Wide screen
+School name             Find Books   3D Map             Librarian Studio
+                        Find any book in seconds.
+                           Three students
+[ Search by title, author or book number                       Scan QR ]
+[ Interactive bookshelf           ] [ Closed camera       Open Camera ]
+[ Categories and filters                                  Clear all   ]
+[ Result count                                               Sort by  ]
+[ Book card                 ] [ Book card          ] [ Book card      ]
+
+Phone
+School and navigation
+Heading and students
+Search                                   Scan QR
+Closed camera                            Open Camera
+Interactive bookshelf
+Filters                                  Sort by
+Result count
+Book cards
+```
+
+**Example card for one issued copy**
+
+```text
+Arabian Nights                                  Issued
+Book number  JC8244              English · Stories
+1 of 3 copies available          This copy is on loan
+Home location  Rack 3 · Shelf 1 · Position 19
+[Find available copy]    Reader notes (2)    Share
+```
+
+The example is fictional. Keep the selected copy distinct from other copies of the same edition. Group only confirmed matches. Show a reservation action when eligible. Show a return action only after verifying the current borrower. Put longer notes, secondary metadata and reporting inside details. Never show a borrower name on a public card.
+
+**Staff printing and setup**
+
+```text
+Choose label  →  Select location or books  →  Preview  →  Print
+Book sticker     Rack 3 · Shelf 1             24 labels    Print 24 labels
+
+┌─────────────────────────────────────────────┐
+│  [square QR]    Book number / पुस्तक क्रमांक   │
+│                 JC8244                      │
+│                 Book title / पुस्तकाचे नाव      │
+│  Scan book      Arabian Nights              │
+└─────────────────────────────────────────────┘
+```
+
+Use a real QR in the print preview. Keep its clear margin empty. Size labels to the chosen sheet and test at actual print size. Use separate layouts for book stickers, shelf strips, rack signs and aisle signs. A visitor scanning the rack sign should see five rows, numbered from the top, with subjects, available counts and a way to browse each row.
+
+### Test journeys before marking work complete
+
+- **Student** — Search in English and Marathi, combine filters, reach zero results, clear filters, open a card, find the shelf in 3D and return to the same results. Open a shared link in a signed-out browser.
+- **Camera** — Confirm no permission request on page load. Open, deny, retry, scan, close and verify capture stops. Try an unknown code, a duplicate, another student's book and an interrupted return.
+- **Librarian** — Sign in, issue a test copy, receive a request, verify the book and confirm the updated count on a second device. Check damaged and already returned copies. Sign out and verify staff data disappears.
+- **Physical setup** — Select one rack, preview labels, print a test sheet, scan with a phone, verify all five shelf positions and move one test book back and forth. Check that printing leaves the catalog unchanged.
+- **Layout and wording** — Check narrow Android, iPad portrait and landscape, and desktop at normal and enlarged text sizes. Try keyboard, touch, pointer and reduced motion. Verify the Marathi and English instructions describe the same action. Record which checks used emulation and which used real hardware.
+
 ## Pending Checklist (Add New Items Anytime)
 - [ ] **Desk Section Redesign (Librarian Mode) — Clear, Visual & Scalable:**
   - Add clear visual labeling / concise typography, icons, or lightweight step animations explaining *what each part of the Desk does* and *how to scan a QR / barcode* (easy for any librarian to understand immediately).
