@@ -11,32 +11,36 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="preload" href="./catalog_rjc.js" as="script" />
 <link rel="preload" href="./rjc_logo.png" as="image" />
+<link rel="preload" href="./hero_readers.jpg" as="image" />
+<link rel="preload" href="./hero_shelf.jpg" as="image" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./rjc_logo.png" type="image/png" />
 <title>R. J. Chaware School &amp; Convent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #FAF6F0;
-    --bg-warm: #F3EDE3;
-    --surface: #FFFDF9;
-    --surface-soft: #F7F2EA;
-    --ink: #231F1B;
-    --ink-2: #574F46;
-    --ink-3: #83786C;
-    --sage: #2D5A4C;
-    --sage-soft: #E5EFEA;
-    --sage-hover: #23473C;
-    --terra: #C46543;
-    --terra-soft: #FAEAE3;
-    --ochre: #B98624;
-    --ochre-soft: #FBF2DC;
+    --bg: #F6F0E4;
+    --bg-warm: #ECE3D2;
+    --surface: #FFFDF8;
+    --surface-soft: #F3ECE0;
+    --ink: #2A211A;
+    --ink-2: #574C41;
+    --ink-3: #847768;
+    --sage: #2B5B53;
+    --sage-soft: #E1ECE8;
+    --sage-hover: #20463F;
+    --terra: #DE6E3F;
+    --terra-soft: #FBE9DF;
+    --ochre: #C99124;
+    --ochre-sun: #F1BE42;
+    --ochre-soft: #FCF0D1;
     --plum: #6A4E6E;
     --plum-soft: #EFE9F1;
-    --sky: #316A84;
-    --sky-soft: #E5F0F5;
+    --sky: #4A6B82;
+    --sky-soft: #DFE9EF;
+    --font-serif: "Fraunces", Georgia, "Noto Sans Devanagari", serif;
     --shadow-sm: 0 2px 10px rgba(42, 30, 18, 0.045);
     --shadow-md: 0 10px 30px rgba(42, 30, 18, 0.07);
     --shadow-lg: 0 22px 54px rgba(42, 30, 18, 0.12);
@@ -1185,6 +1189,158 @@
     .brand { padding: 0 7px; }
   }
 
+
+  /* ===== STORYBOOK EDITORIAL VISUAL SYSTEM (FROM USER'S 7 REFS) ===== */
+  .app-shell {
+    position: relative;
+    background:
+      radial-gradient(880px 440px at 10% 0%, rgba(241, 190, 66, 0.14), transparent 68%),
+      radial-gradient(760px 480px at 94% 4%, rgba(222, 110, 63, 0.10), transparent 66%),
+      radial-gradient(640px 400px at 50% 42%, rgba(43, 91, 83, 0.06), transparent 72%),
+      var(--bg);
+  }
+  .app-shell::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+  .container { position: relative; z-index: 1; }
+
+  .palette-dots { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+  .palette-dots span { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+  .hero { position: relative; overflow: visible; padding-top: 8px; }
+  .hero-watermark {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    font-family: var(--font-serif); font-size: clamp(82px, 16vw, 196px);
+    font-weight: 800; letter-spacing: -0.05em; line-height: 0.9;
+    color: rgba(42, 33, 26, 0.042); user-select: none; pointer-events: none;
+    white-space: nowrap; z-index: 0;
+  }
+  .hero > *:not(.hero-watermark) { position: relative; z-index: 1; }
+  .hero > .search-wrap { position: relative; z-index: 35; }
+  .hero-kicker {
+    background: var(--surface); color: var(--sage);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(43, 91, 83, 0.14);
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.032em;
+    font-size: clamp(32px, 5vw, 54px); line-height: 1.06; color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--terra); font-weight: 600;
+    background: linear-gradient(transparent 72%, rgba(241, 190, 66, 0.48) 72%, rgba(241, 190, 66, 0.48) 95%, transparent 95%);
+    padding: 0 5px;
+  }
+
+  /* Image-4 inspired: 3 Friendly Students Leaning Over the Top Edge of the Search Bar */
+  .search-wrap { margin-top: 6px; padding-top: 0; }
+  .readers-stage {
+    position: relative; width: min(460px, 92%); margin: 6px auto -4px;
+    pointer-events: none; z-index: 2; line-height: 0;
+  }
+  .readers-img {
+    width: 100%; height: auto; display: block;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+    mask-composite: intersect;
+  }
+  .doodle-star { position: absolute; pointer-events: none; opacity: 0.9; }
+  .doodle-left { left: -46px; bottom: 16px; width: 34px; }
+  .doodle-right { right: -44px; bottom: 26px; width: 36px; }
+  .search-orb {
+    position: relative; z-index: 3;
+    border: 1.8px solid rgba(42, 33, 26, 0.78);
+    box-shadow: 0 7px 0 rgba(42, 33, 26, 0.08), 0 18px 36px rgba(42, 30, 18, 0.12);
+    background: #FFFDF9;
+  }
+  .search-orb:focus-within {
+    border-color: var(--sage);
+    box-shadow: 0 7px 0 rgba(43, 91, 83, 0.14), 0 20px 44px rgba(43, 91, 83, 0.18);
+  }
+  .search-anon-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-left: 1px solid rgba(42, 33, 26, 0.12);
+    font-size: 11px; font-weight: 700; color: var(--ink-3); white-space: nowrap;
+  }
+  .search-wrap .suggest-pop { z-index: 48; }
+
+  /* Image-1 & 7 inspired: Bespoke 2-Tier Sunlit Wooden Bookshelf + Floating Interactive Stickers */
+  .hero-shelf-stage {
+    position: relative; max-width: 680px; margin: 12px auto 2px; padding: 10px 4px 2px;
+    line-height: 0;
+  }
+  .hero-shelf-img {
+    width: 100%; height: auto; display: block;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.04);
+    -webkit-mask-image: radial-gradient(ellipse 90% 84% at 50% 50%, black 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 84% at 50% 50%, black 60%, transparent 100%);
+    border-radius: 18px;
+  }
+  .shelf-sticker {
+    position: absolute; z-index: 4; line-height: 1.2;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.94); backdrop-filter: blur(10px);
+    color: var(--ink); font-size: 12px; font-weight: 700;
+    box-shadow: 0 8px 22px rgba(42, 30, 18, 0.14), inset 0 0 0 1px rgba(42, 33, 26, 0.09);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.2s ease, color 0.2s ease;
+  }
+  .shelf-sticker:hover {
+    transform: scale(1.06) rotate(0deg) !important;
+    background: var(--sage); color: #FFFDF9;
+    box-shadow: 0 14px 28px rgba(43, 91, 83, 0.26);
+  }
+  .st-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stk-1 { left: 10%; top: 2px; transform: rotate(-3deg); }
+  .stk-2 { right: 11%; top: 0px; transform: rotate(2.5deg); }
+  .stk-3 { right: 3%; top: 43%; transform: rotate(-2deg); }
+  .stk-4 { left: 5%; bottom: 14%; transform: rotate(2deg); }
+
+  /* Golden Ribbon Wave + 3 Color-Blocked Step Cards (Tom & Jerry + baba inspired) */
+  .ed-wave-wrap { width: 100%; max-width: 1120px; margin: 4px auto -6px; overflow: hidden; line-height: 0; pointer-events: none; }
+  .ed-wave-wrap svg { width: 100%; height: 26px; display: block; }
+  .steps-strip {
+    max-width: 1080px; margin: 8px auto 12px; padding: 0 4px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .step-card {
+    border-radius: 20px; padding: 15px 18px; text-align: left;
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 33, 26, 0.06);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .step-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .step-card.s1 { background: #DCE7EE; color: #1E3240; }
+  .step-card.s2 { background: #FCECC7; color: #3D2E10; }
+  .step-card.s3 { background: #2B5B53; color: #FFFDF8; }
+  .step-num { font-family: var(--font-serif); font-size: 13px; font-weight: 700; opacity: 0.78; letter-spacing: 0.02em; }
+  .step-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.18; }
+  .step-desc { font-size: 12px; line-height: 1.42; opacity: 0.86; font-weight: 500; }
+
+  /* Editorial serif polish on section headings */
+  .shelf-sec-title { font-family: var(--font-serif); font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+  .view-head h2 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.025em; }
+  .book-code { font-family: "JetBrains Mono", monospace; }
+
+  @media (max-width: 767px) {
+    .readers-stage { width: 296px; margin-bottom: -3px; }
+    .doodle-star, .search-anon-tag { display: none !important; }
+    .hero-shelf-stage { margin: 12px auto 2px; padding: 10px 0 4px; }
+    .shelf-sticker { font-size: 9.8px; padding: 4px 9px; }
+    .stk-1 { left: 1%; top: -2px; }
+    .stk-2 { right: 1%; top: -2px; }
+    .stk-3 { right: 0%; top: 44%; }
+    .stk-4 { left: 1%; bottom: 8%; }
+    .steps-strip { grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+    .step-card { padding: 11px 14px; flex-direction: row; align-items: center; gap: 12px; }
+    .step-title { font-size: 15px; }
+    .step-desc { font-size: 11.5px; }
+  }
+
   @media print {
     .topbar, .dock-wrap, .no-print, .toast, .backdrop { display: none !important; }
     body, .app-shell { background: #FFF !important; padding: 0 !important; }
@@ -1234,17 +1390,72 @@
     <!-- ==================== 1. STUDENT FIND KIOSK ==================== -->
     <section class="view active" id="view-find">
       <div class="hero">
-        <div class="hero-kicker">Racks 1–32 · 7,031 Books · Bilingual Catalog</div>
-        <h1>Find any book in seconds.</h1>
-        <p>पुस्तक, लेखक किंवा Book No शोधा — exact shelf, live status &amp; 3D view.</p>
+        <div class="hero-watermark" aria-hidden="true">Library</div>
+        <div class="palette-dots" aria-hidden="true">
+          <span style="background:#2A211A;"></span>
+          <span style="background:#DE6E3F;"></span>
+          <span style="background:#E7B23B;"></span>
+          <span style="background:#2B5B53;"></span>
+          <span style="background:#4A6B82;"></span>
+        </div>
+        <div class="hero-kicker">Issue No. 01 · Racks 1–32 · 7,031 Books · EN + मराठी</div>
+        <h1>Find any book <em>in seconds.</em></h1>
+        <p>पुस्तक, लेखक किंवा Book No शोधा — exact 5-row shelf, live status &amp; 3D view.</p>
+
+        <!-- Image-4 inspired: 3 Friendly Illustrated Students Leaning Over the Search Bar -->
         <div class="search-wrap" id="search-wrap">
+          <div class="readers-stage" aria-hidden="true">
+            <img src="./hero_readers.jpg" alt="" class="readers-img" width="960" height="339" decoding="sync" fetchpriority="high" />
+          </div>
+
+          <svg class="doodle-star doodle-left" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 4 L23 16 L35 19 L23 22 L20 34 L17 22 L5 19 L17 16 Z" fill="#F1BE42"/>
+            <path d="M36 33 Q22 39 10 34" stroke="#2A211A" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+          <svg class="doodle-star doodle-right" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M8 10 L14 4 M20 14 L29 6 M24 24 L35 20" stroke="#DE6E3F" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="12" cy="30" r="3" fill="#2B5B53"/>
+          </svg>
+
           <div class="search-orb">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D5A4C" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="find-q" type="search" placeholder="Search title, author, category or Book No — e.g. salim, bal, डॉ. आंबेडकर, JC8244…" autocomplete="off" />
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="find-q" type="search" placeholder="Search books, authors, बालसाहित्य, or JC8244…" autocomplete="off" />
             <span class="search-hint">Press /</span>
+            <span class="search-anon-tag">📚 Live</span>
           </div>
           <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
         </div>
+
+        <!-- Image-1 inspired: Illustrated 2-Tier Sunlit Wooden Bookshelf with Floating Interactive Stickers -->
+        <div class="hero-shelf-stage" aria-label="Illustrated school library bookshelf">
+          <button type="button" class="shelf-sticker stk-1" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य · 1,779</button>
+          <button type="button" class="shelf-sticker stk-2" id="stk-open-3d"><span class="st-dot" style="background:#DE6E3F;"></span>◈ Open 3D Map</button>
+          <button type="button" class="shelf-sticker stk-3" data-quick-cat="science"><span class="st-dot" style="background:#4A6B82;"></span>Science &amp; MHT-CET</button>
+          <button type="button" class="shelf-sticker stk-4" data-quick-cat="stories"><span class="st-dot" style="background:#E7B23B;"></span>Stories · 2,468</button>
+          <img src="./hero_shelf.jpg" alt="Sunlit two-tier wooden bookshelf with colorful hardcover books" class="hero-shelf-img" width="1120" height="516" decoding="sync" fetchpriority="high" />
+        </div>
+
+        <!-- Golden Ribbon Wave + 3 Color-Blocked Step Cards (Tom & Jerry + baba inspired) -->
+        <div class="ed-wave-wrap" aria-hidden="true">
+          <svg viewBox="0 0 1200 32" preserveAspectRatio="none">
+            <path d="M0 22 Q 260 2, 540 18 T 1200 12" stroke="#F1BE42" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.82"/>
+          </svg>
+        </div>
+        <div class="steps-strip">
+          <div class="step-card s1">
+            <div class="step-num">01</div>
+            <div><div class="step-title">Search</div><div class="step-desc">Type English, Marathi, or Book No — instant smart suggestions.</div></div>
+          </div>
+          <div class="step-card s2">
+            <div class="step-num">02</div>
+            <div><div class="step-title">Locate in 3D</div><div class="step-desc">Fly right to the 5-row shelf and pull out the hardcover book.</div></div>
+          </div>
+          <div class="step-card s3">
+            <div class="step-num">03</div>
+            <div><div class="step-title">QR Desk Pass</div><div class="step-desc">Show the book QR pass at the counter for fast checkout.</div></div>
+          </div>
+        </div>
+
         <div class="chip-row" id="find-cats"></div>
       </div>
 
@@ -1918,7 +2129,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r2' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229e2' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4251,6 +4462,12 @@ document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', 
 document.getElementById('btn-undo').onclick = doUndo;
 document.getElementById('btn-backup').onclick = openBackupModal;
 document.getElementById('btn-settings').onclick = () => openSettingsModal('security');
+document.querySelectorAll('[data-quick-cat]').forEach(btn => btn.addEventListener('click', () => {
+  findCat = btn.dataset.quickCat; findPdfCat = ''; findPage = 1;
+  renderFindCats(); renderFindResults();
+  document.getElementById('find-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+document.getElementById('stk-open-3d')?.addEventListener('click', () => switchView('map'));
 document.getElementById('btn-zen-ui').onclick = () => {
   const on = document.body.classList.toggle('zen-ui');
   document.getElementById('btn-zen-ui').textContent = on ? '◎ Show UI' : '◎ Full View';
