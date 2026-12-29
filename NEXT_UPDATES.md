@@ -149,6 +149,53 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
 **Finish the audit** — Track each finding as reproduced, fixed and retested, or ruled out with evidence. Capture before and after screens without student data. Test student, librarian and administrator roles, including a shared kiosk, two simultaneous devices, offline recovery and actual printed labels. Do not enable unattended returns until the physical pilot in item 19 passes.
 
 
+## Librarian handover and permissions
+
+**Audit evidence at d8fae0d.** All 7,031 bundled copy IDs match the archived JSON. Page, book number, title, author, original category, price, language and flags match for every ID. The JS and JSON working catalogs agree. PDF, Markdown and JSON checksums pass. Git stores the CSV with LF line endings. Converting only those endings to CRLF in memory reproduces the recorded checksum exactly. Leave the archive and manifest untouched. These checks cover bundled files, not live additions, physical labels or the production database.
+
+### Priority 1 — preserve every copy and its history
+
+- [ ] **32. Keep the source permanent and daily work editable.** Protect the original PDF and extracts from UI edits and imports. Keep a read-only Original record beside the current record. Save corrections as versioned changes keyed by immutable copy ID. Store additions separately. Preserve original tags when a librarian changes a display category. Show who changed what and when. Let staff restore a selected field without rolling back loans or unrelated edits. Archive withdrawn copies with a reason. Never erase or recycle IDs.
+- [ ] **33. Fix new-copy identity and placement.** The editor uses the last five digits of the millisecond timestamp. Those repeat every 100 seconds. Two copies could share an ID and a cloud upsert could replace the first record. Use unique IDs generated independently of book numbers, enforce uniqueness across original and added copies, and reject conflicting creates. Retry the same save without adding a second copy. The editor also starts new books at position 1. Default to Unassigned until staff choose an open location. Prevent silent shelf collisions.
+  - **Catalog → Add book** — choose New title or Another copy. Enter title, author, number, language and category. Warn about similar records without merging them. Preview copy ID and placement, save, then offer Print one label. Confirm the saved copy appears on a second device. For offline work, show Draft until confirmed.
+  - **Test** — Add two copies of the same title from two devices, retry an interrupted save, edit only the author, then restore that field. Check distinct QR codes, unchanged shelf assignments and intact history for both copies.
+
+### QR maintenance at the point of work
+
+- [ ] **34. Separate reprinting, moving and changing a code.** Replace the editable permanent QR field in ordinary Edit Book with a read-only preview and a Manage label action. Offer Print one label directly from Catalog and Desk. Keep batch printing in Scan & Print.
+
+| Situation | Staff workflow | Result to verify |
+| --- | --- | --- |
+| Sticker torn, faded or unreadable | Find the exact copy by number, title and copy ID. Preview the name and number. Choose Reprint same QR, pick the first unused sheet position and print one label. | Attach it, remove the damaged sticker and rescan. Same copy, same QR, same loans. No password repeat. |
+| Sticker needs a different position | Move the label on the same book or adjust its print position. Keep the clear margin and scan once after placement. | No catalog or QR assignment change. |
+| Book moves to another shelf | Move the copy in Shelf Studio and verify the destination shelf. | Location changes. QR and loan history stay unchanged. |
+| Correct codes stuck on the wrong books | Compare both physical copies against their records. Replace misplaced labels with the correct reprints first. | Both scans match the printed titles and copy IDs. No unnecessary reassignment. |
+| Identifier must change or a legacy QR must be reassigned | Use the protected Replace or Reassign action below. | Old and new codes resolve exactly as approved on every scanner. |
+
+- [ ] **35. Protect QR replacement and reassignment.** Current relinking changes aliases immediately and the Desk and cameras can resolve the same code differently. Centralize mapping and validation on the server, including edits, imports and general sync. Do not allow a normal edit to bypass protection. Keep the copy ID permanent. Never silently redirect a built-in copy ID to a different book.
+  - Show current and proposed assignments side by side with title, number, copy ID, shelf and outstanding transactions. Require both physical copies for a swap. Block unresolved loans, pending returns and conflicting codes. Reject student, rack, shelf or aisle identifiers as book aliases.
+  - Require a permitted supervisor to re-enter their own password, give a reason and confirm the exact change. Save both sides and their audit history together or change neither. Retire replaced codes so a stale sticker cannot identify a different book. Verify scans in Desk, student camera and staff scanner. Offer a logged correction if verification fails.
+
+### Who can do what
+
+- [ ] **36. Apply permissions consistently across Desk, map, scanner, settings and cloud saves.** Use named accounts and server checks. A local screen unlock alone does not authorize a sensitive change. Never store passwords in logs. If confirmation expires, is cancelled or fails, leave data unchanged.
+
+| Action | Required check |
+| --- | --- |
+| Browse, search, locate, scan public signs | No password. Public information only. |
+| Reserve or request a return | Verify the student and eligibility. Match the open loan for returns. A student cannot finalize a return. |
+| Normal issue or return | Signed-in librarian, exact copy and member or matching loan, physical handover and explicit confirmation. No additional password for each book. A QR image alone is insufficient. |
+| Add a copy, correct ordinary metadata, reprint the same label or move a book | Signed-in librarian. Preview the affected copy and record the change. Warn about conflicts. |
+| Wrong transaction, lost item, write-off, manual exception or bulk correction | Supervisor reauthentication, reason and review of affected records. Never turn an unverified deposit into a verified physical return. Record a separate exception. |
+| Replace or reassign QR, merge records, restore data, change permissions or export sensitive member data | Authorized supervisor or administrator, fresh password and explicit confirmation. Preview impact and prepare recovery before bulk changes. |
+
+### Handover acceptance
+
+- [ ] **37. Demonstrate independent operation.** Give the librarian a short bilingual guide with screenshots for adding a copy, correcting a title, changing a shelf, reprinting one label, resolving an incorrect scan, checking returns and escalating mistakes. Show the outcome of each save immediately with the affected title and copy number. Distinguish Saved, Pending sync, Conflict and Failed. Preserve unfinished work after a failure.
+  - Ask a librarian to complete the tasks without developer help on a test library. Verify denied actions leave data unchanged. Simulate a password cancellation, duplicate code, missing sticker, wrong return and two staff editing one record. Show a clear recovery action for each.
+  - Before handover, verify school ownership of hosting, repository and recovery access. Train a second authorized administrator. Keep an independent backup and rehearse a clean restore with the original catalog, changes, QR history and outstanding loans. Recheck source integrity and physical sample labels after restoration.
+
+
 ## Coding agent guide · कामाची दिशा
 
 Use the numbered checklist above as the scope. This is a plan awaiting approval. Work on the approved items only. Leave the others unchecked. Read [AGENTS.md](./AGENTS.md) and [DESIGN.md](./DESIGN.md) first. Keep the current student and librarian workflows usable throughout.
