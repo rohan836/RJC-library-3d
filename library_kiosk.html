@@ -2189,6 +2189,99 @@
   }
   .bp-type-opt:hover { background: var(--bg-warm); }
   .bp-type-opt.active { background: var(--sage-soft); color: var(--sage); font-weight: 800; }
+  /* ===== GLOBAL WARM STORYBOOK <select> HARMONIZATION (ZERO HARSH OS BLUE!) ===== */
+  select {
+    color-scheme: light;
+    accent-color: #2B5B53;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232B5B53' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 13px 13px;
+    padding-right: 30px !important;
+    color: var(--ink);
+  }
+  select:focus, select:focus-visible {
+    outline: none;
+    border-color: var(--sage) !important;
+    box-shadow: 0 0 0 3px rgba(43, 91, 83, 0.16) !important;
+  }
+  select option { background: #FFFDF8; color: #342A2C; }
+  select option:checked { background: #E1ECE8; color: #2B5B53; font-weight: 700; }
+
+  /* ===== TACTILE BISCUIT / COLLECTOR CARD 3D BOOK PREVIEW MODAL ===== */
+  .modal.collector-card {
+    position: relative;
+    max-width: 552px;
+    border-radius: 30px;
+    border: 3.5px solid #FFFDF8;
+    background:
+      radial-gradient(460px 260px at var(--mx, 50%) var(--my, 18%), rgba(233, 180, 76, 0.18), transparent 64%),
+      linear-gradient(162deg, #FFFDF8 0%, #FAF2E1 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -3px 0 rgba(203, 184, 157, 0.55),
+      0 9px 0 #D6C3A5,
+      0 14px 0 rgba(52, 42, 44, 0.12),
+      0 34px 72px rgba(52, 42, 44, 0.30);
+    will-change: transform;
+  }
+  .modal.collector-card .real-book.lg {
+    border-radius: 10px 16px 16px 10px;
+    box-shadow:
+      inset 6px 0 10px rgba(0, 0, 0, 0.16),
+      5px 5px 0 rgba(255, 253, 248, 0.95),
+      8px 10px 0 rgba(52, 42, 44, 0.10),
+      0 20px 34px rgba(52, 42, 44, 0.24);
+    transition: transform 0.38s var(--spring-bounce);
+  }
+  .modal.collector-card .real-book.lg:hover {
+    transform: translateY(-4px) scale(1.03);
+  }
+  .modal.collector-card h3 {
+    font-family: var(--font-playful);
+    font-weight: 800;
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop { transition: opacity 0.22s ease; }
+    .backdrop.closing { opacity: 0 !important; pointer-events: none; }
+    .modal.collector-card.is-floating {
+      animation: card-levitate 6.8s ease-in-out infinite;
+    }
+    .modal.collector-card:hover,
+    .modal.collector-card:focus-within,
+    .page-paused .modal.collector-card {
+      animation-play-state: paused !important;
+    }
+    @keyframes card-levitate {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25%      { transform: translate3d(2.5px, -3px, 0); }
+      50%      { transform: translate3d(0, -5px, 0); }
+      75%      { transform: translate3d(-2.5px, -2px, 0); }
+    }
+    .card-land-pulse {
+      animation: card-land 0.42s var(--spring-bounce);
+    }
+    @keyframes card-land {
+      0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(233, 180, 76, 0.55); }
+      45%  { transform: scale(1.035); box-shadow: 0 0 0 8px rgba(233, 180, 76, 0); }
+      100% { transform: scale(1); }
+    }
+  }
+  @media (max-width: 767px) {
+    .modal.collector-card {
+      border-radius: 26px;
+      border-width: 2.5px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -2px 0 rgba(203, 184, 157, 0.50),
+        0 6px 0 #D6C3A5,
+        0 10px 0 rgba(52, 42, 44, 0.12),
+        0 24px 52px rgba(52, 42, 44, 0.28);
+    }
+  }
   @media print {
     #smart-scan { display:none; }
     .topbar, .dock-wrap, .no-print, .toast, .backdrop, .app-wallpaper { display: none !important; }
@@ -3136,7 +3229,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r12' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r13' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -3413,7 +3506,7 @@ function renderSearchSuggestions() {
   }));
 }
 
-function openBookPreviewModal(bookId) {
+function openBookPreviewModal(bookId, sourceEl = null) {
   const b = bookById.get(bookId);
   if (!b) return;
   const cm = CATS[b.c] || CATS.other;
@@ -3510,7 +3603,7 @@ function openBookPreviewModal(bookId) {
         ${b.r >= 1 ? `<button class="btn-main" id="bp-3d">Show in 3D</button>` : ''}
       </div>
     </div>
-  `);
+  `, { collectorCard: true, sourceEl, sourceBookId: b.id });
   document.getElementById('m-cancel').onclick = closeModal;
   (() => {
     const wrap = document.getElementById('bp-type-wrap');
@@ -3731,7 +3824,7 @@ function buildBookCardHTML(b, titleCounts, availCounts = null) {
 }
 
 function wireBookCards(root) {
-  root.querySelectorAll('[data-preview]').forEach(el => el.addEventListener('click', () => openBookPreviewModal(el.dataset.preview)));
+  root.querySelectorAll('[data-preview]').forEach(el => el.addEventListener('click', () => openBookPreviewModal(el.dataset.preview, el.closest('.book-card') || el)));
   root.querySelectorAll('[data-f-cat]').forEach(el => el.addEventListener('click', e => {
     e.stopPropagation(); findCat = el.dataset.fCat; findPdfCat = ''; findPage = 1; renderFindCats(); renderFindResults();
   }));
@@ -5851,21 +5944,124 @@ function stopCamera() {
 // =========================================================================
 // 10. MODALS (PIN, EDIT BOOK, HOLD, ADD MEMBER, REMINDER SLIP, BACKUP)
 // =========================================================================
+let _modalFlipAnim = null;
+let _modalCloseTimer = null;
+let _modalSourceEl = null;
+let _modalSourceRect = null;
+let _modalSourceBookId = '';
+
 function openModal(html, opts = {}) {
   disposeStudentScan?.();
+  if (_modalCloseTimer) { clearTimeout(_modalCloseTimer); _modalCloseTimer = null; }
+  if (_modalFlipAnim) { try { _modalFlipAnim.cancel(); } catch (_) {} _modalFlipAnim = null; }
   const bg = document.getElementById('modal-bg');
   const box = document.getElementById('modal-body');
+  const isCollector = Boolean(opts.collectorCard);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const alreadyOpen = bg.classList.contains('show');
+  if (opts.sourceEl) {
+    _modalSourceEl = opts.sourceEl;
+    _modalSourceRect = opts.sourceEl.getBoundingClientRect();
+    _modalSourceBookId = opts.sourceBookId || '';
+  } else if (!alreadyOpen) {
+    _modalSourceEl = null;
+    _modalSourceRect = null;
+    _modalSourceBookId = '';
+  }
+  bg.classList.remove('closing');
   bg.classList.toggle('pin-blur', Boolean(opts.pinMinimal));
   box.classList.toggle('pin-minimal', Boolean(opts.pinMinimal));
+  box.classList.toggle('collector-card', isCollector);
+  box.classList.remove('is-floating');
+  box.style.removeProperty('--mx');
+  box.style.removeProperty('--my');
+  box.style.transform = '';
   box.innerHTML = html;
   bg.classList.add('show');
+
+  if (isCollector && !reduceMotion && box.animate) {
+    const last = box.getBoundingClientRect();
+    let dx = 0, dy = 26, sx = 0.88, sy = 0.88;
+    if (_modalSourceRect && _modalSourceRect.width > 0 && last.width > 0) {
+      dx = (_modalSourceRect.left + _modalSourceRect.width / 2) - (last.left + last.width / 2);
+      dy = (_modalSourceRect.top + _modalSourceRect.height / 2) - (last.top + last.height / 2);
+      sx = Math.max(0.42, Math.min(0.95, _modalSourceRect.width / last.width));
+      sy = Math.max(0.42, Math.min(0.95, _modalSourceRect.height / last.height));
+    }
+    _modalFlipAnim = box.animate([
+      { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.55 },
+      { transform: 'translate3d(0, -4px, 0) scale(1.015)', opacity: 1, offset: 0.72 },
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
+    ], { duration: 400, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)', fill: 'none' });
+    _modalFlipAnim.onfinish = () => {
+      _modalFlipAnim = null;
+      if (bg.classList.contains('show') && box.classList.contains('collector-card')) {
+        box.classList.add('is-floating');
+      }
+    };
+  } else if (isCollector) {
+    box.classList.add('is-floating');
+  }
 }
 function closeModal() {
   disposeStudentScan?.();
   const bg = document.getElementById('modal-bg');
-  bg.classList.remove('show', 'pin-blur');
-  document.getElementById('modal-body').classList.remove('pin-minimal');
+  const box = document.getElementById('modal-body');
+  if (!bg.classList.contains('show')) return;
+  if (_modalFlipAnim) { try { _modalFlipAnim.cancel(); } catch (_) {} _modalFlipAnim = null; }
+  if (_modalCloseTimer) { clearTimeout(_modalCloseTimer); _modalCloseTimer = null; }
+
+  const isCollector = box.classList.contains('collector-card');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish = () => {
+    bg.classList.remove('show', 'pin-blur', 'closing');
+    box.classList.remove('pin-minimal', 'collector-card', 'is-floating');
+    box.style.transform = '';
+    _modalFlipAnim = null;
+    _modalCloseTimer = null;
+    const landEl = (_modalSourceEl && document.body.contains(_modalSourceEl))
+      ? _modalSourceEl
+      : (_modalSourceBookId ? document.querySelector(`.book-card [data-preview="${CSS.escape(_modalSourceBookId)}"]`)?.closest('.book-card') : null);
+    if (landEl && !reduceMotion) {
+      landEl.classList.remove('card-land-pulse');
+      void landEl.offsetWidth;
+      landEl.classList.add('card-land-pulse');
+      setTimeout(() => landEl.classList.remove('card-land-pulse'), 460);
+    }
+  };
+
+  if (isCollector && !reduceMotion && box.animate) {
+    box.classList.remove('is-floating');
+    const liveEl = (_modalSourceEl && document.body.contains(_modalSourceEl))
+      ? _modalSourceEl
+      : (_modalSourceBookId ? document.querySelector(`.book-card [data-preview="${CSS.escape(_modalSourceBookId)}"]`)?.closest('.book-card') : null);
+    const dest = liveEl ? liveEl.getBoundingClientRect() : _modalSourceRect;
+    const cur = box.getBoundingClientRect();
+    let dx = 0, dy = 24, sx = 0.88, sy = 0.88;
+    if (dest && dest.width > 0 && cur.width > 0 && dest.bottom > 0 && dest.top < innerHeight) {
+      dx = (dest.left + dest.width / 2) - (cur.left + cur.width / 2);
+      dy = (dest.top + dest.height / 2) - (cur.top + cur.height / 2);
+      sx = Math.max(0.42, Math.min(0.95, dest.width / cur.width));
+      sy = Math.max(0.42, Math.min(0.95, dest.height / cur.height));
+    }
+    bg.classList.add('closing');
+    _modalFlipAnim = box.animate([
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.12 }
+    ], { duration: 250, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
+    _modalFlipAnim.onfinish = finish;
+    _modalCloseTimer = setTimeout(finish, 290);
+    return;
+  }
+  finish();
 }
+document.getElementById('modal-body')?.addEventListener('pointermove', e => {
+  const box = e.currentTarget;
+  if (!box.classList.contains('collector-card')) return;
+  const r = box.getBoundingClientRect();
+  box.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+  box.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+}, { passive: true });
 document.getElementById('modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('modal-bg').classList.contains('show')) closeModal();

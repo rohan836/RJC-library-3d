@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-> **Latest Build Status (`2026-12-29` · `v=20261229r11` on `main`):** Shipped the full **Art-Director Redesign (`r11`)**: crest-matched 60–30–10 storybook palette, Nano Banana sketched RJC crest watermark (`rjc_crest_sketch.jpg`, `14 KB`) behind the 3 students, matched 2px rounded SVG nav icons + unboxed `Baloo 2` school masthead, sketchy Search Bar & Smart Scan frames, big color-coded `Baloo 2` chapter headers, elastic rubber-bounce book-card physics, and the **permanent 2-tier zero-jump `.results-bar` fix** (0px shift when clicking `Reserved` / empty states — codified in [`DESIGN.md`](./DESIGN.md) & [`SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)).
+> **Latest Build Status (`2026-12-29` · `v=20261229r13` on `main`):** Built tactile **Biscuit / Collector-Card 3D Book Preview** with **game-physics FLIP fly-in / fly-back** + golden landing pulse + pearl-gold foil sheen, replaced the blue OS `<select>` in comments & harmonized all `<select>` elements globally, deduplicated `Related Books`, shipped zero-jump 2-tier `.results-bar`, sketched RJC crest watermark, `Baloo 2` chapter banners, SVG nav icons, and rubber-bounce springs. Guardrails locked in [`AGENTS.md`](./AGENTS.md), [`DESIGN.md`](./DESIGN.md), & [`SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md).
 
 ### Hand-drawn storybook redesign plan (`r10` · user-requested `2026-12-29`)
 

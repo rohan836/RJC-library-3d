@@ -39,6 +39,10 @@ Read [`NEXT_UPDATES.md`](./NEXT_UPDATES.md), [`DESIGN.md`](./DESIGN.md), [`.agen
 - **CAD & Splat parity:** Call `registerMesh(mesh, isWall)` on new visible solid meshes and keep `buildGaussianSplatCloud()` aligned.
 - **Never** modify `source_data/` or lose books on rack deletion (unassigned books must retain status safely in `Staging Box` `r = 0`).
 - **Never** commit raw `.mp4` videos or claim the point-cloud preview is a trained COLMAP/3DGS `.splat` capture.
+- **UI & Motion Standards (read `DESIGN.md` + `.agents/skills/rjc-ui-design/SKILL.md`):**
+  - Keep **zero-jump 2-tier filter/sort bars** (dynamic counts never share a `flex-wrap` row with status/language/sort pills).
+  - Never use raw OS blue `<select>` dropdowns in student dialogs (use custom cream/sage popovers; keep global `select` harmonized).
+  - Use **game-physics FLIP** (`.modal.collector-card` flies out of & back into its shelf card with a golden landing pulse), elastic rubber-spring hover/tap, and biscuit bevel 3D shadows — GPU `transform`/`opacity` only, auto-paused on hover/focus/`prefers-reduced-motion`.
 - **Privacy:** Webcam checkout uses local-only `IndexedDB` photo proof — never upload photos or implement silent biometric face matching.
 - **Marathi verbatim:** Keep original Devanagari board text and `b.rt` raw PDF category strings intact.
 
