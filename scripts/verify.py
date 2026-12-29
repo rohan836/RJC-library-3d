@@ -134,6 +134,25 @@ def bump_cache_tag(tag: str) -> None:
             print(f"Bumped {rel} -> {tag} ({n} replacement(s))")
 
 
+def check_ui_invariants() -> list[str]:
+    """Automated regression guard for past UI/cross-device bugs."""
+    errs = []
+    kiosk = (ROOT / "library_kiosk.html").read_text(encoding="utf-8")
+    if "curSort === 'rel'" not in kiosk:
+        errs.append("REGRESSION: isDefaultShelfMode must check curSort === 'rel' so Sort works on Find Books")
+    if re.search(r"\.backdrop\s*\{[^}]*backdrop-filter\s*:", kiosk):
+        errs.append("REGRESSION: never put backdrop-filter directly on .backdrop (blurs/hides modal on iPad WebKit — use .backdrop::before)")
+    if re.search(r"\.app-wallpaper\s*\{[^}]*translateZ\(", kiosk):
+        errs.append("REGRESSION: never put translateZ(0) on .app-wallpaper (clips wallpaper on iPad pinch-zoom)")
+    if not re.search(r"\.results-bar\s*\{[^}]*z-index\s*:\s*40", kiosk):
+        errs.append("REGRESSION: .results-bar must keep z-index: 40 so Sort bubbles stay above book cards")
+    if re.search(r"\.shelf-carousel\s+\.book-card\s*\{[^}]*(?<!min-)height\s*:\s*\d+px", kiosk):
+        errs.append("REGRESSION: .shelf-carousel .book-card must use min-height + height: auto (no rigid overflow)")
+    if "setupShelfMotion" in kiosk or "hero_shelf.jpg" in kiosk:
+        errs.append("REGRESSION: dead setupShelfMotion/hero_shelf.jpg reference re-introduced")
+    return errs
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--bump":
         bump_cache_tag(sys.argv[2])
@@ -144,6 +163,7 @@ def main() -> int:
         ("PDF vault SHA-256", check_pdf_vault),
         ("JSON/JSONC files", check_json_files),
         ("JS & inline scripts", check_js_syntax),
+        ("UI regression invariants", check_ui_invariants),
         ("Vendor/PWA/Git safety", check_assets_and_secrets),
     ]
     for label, fn in checks:

@@ -1535,12 +1535,17 @@
     width: 44px;
     height: 44px;
     margin-left: -6px;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
     z-index: 25;
     transform: translate3d(18px, 4px, 0);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     filter: drop-shadow(0 3px 5px rgba(52, 42, 44, 0.18));
   }
+  .sketch-pencil.is-toy { transition: none; cursor: grabbing; }
+  .sketch-pencil.is-toy .tool-pencil { animation: none !important; transition: none !important; transform: rotate(0deg); }
   .sketch-pencil .tool-pencil,
   .sketch-pencil .tool-eraser {
     position: absolute;
@@ -3434,7 +3439,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r24' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r25' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7519,6 +7524,8 @@ function setupPencilHeroAnimation() {
     mirror.style.textTransform = cs.textTransform;
   };
   const placePencil = (action = 'idle') => {
+    if (action === 'write' || action === 'erase') stopToyPhysics(true);
+    else if (toyActive || toyDrag) return;
     syncMirrorStyle();
     syncEraserBtn();
     const focused = document.activeElement === inp;
@@ -7597,6 +7604,120 @@ function setupPencilHeroAnimation() {
       placePencil('erase');
     }, 34);
   });
+  // ===== PLAYABLE REAL-PHYSICS TOY PENCIL (GRAB, THROW, GRAVITY, BOUNCE & SPIN!) =====
+  let toyRaf = 0, toyActive = false, toyDrag = false;
+  let tx = 18, ty = 4, tvx = 0, tvy = 0, tang = 0, tvang = 0;
+  let dragDX = 0, dragDY = 0, lastPX = 0, lastPY = 0, lastPT = 0, movedDist = 0;
+  const playBounceTap = (strength = 0.5) => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+      if (prefs.beep === false) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!pencilAudioCtx) pencilAudioCtx = new AC();
+      if (pencilAudioCtx.state === 'suspended') pencilAudioCtx.resume().catch(() => {});
+      const ctx = pencilAudioCtx, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220 + Math.random() * 90, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.055);
+      g.gain.setValueAtTime(Math.min(0.08, 0.025 + strength * 0.05), ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.065);
+    } catch (_) {}
+  };
+  const stopToyPhysics = (resetPos = false) => {
+    if (toyRaf) { cancelAnimationFrame(toyRaf); toyRaf = 0; }
+    toyActive = false; toyDrag = false;
+    pencil.classList.remove('is-toy');
+    if (resetPos) { tang = 0; tvang = 0; tvx = 0; tvy = 0; }
+  };
+  const applyToyTransform = () => {
+    pencil.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
+  };
+  const toyStep = () => {
+    if (toyDrag || document.hidden) { toyRaf = 0; return; }
+    const maxW = Math.max(20, (inp.clientWidth || 260) - 24);
+    const minY = -145, floorY = 4;
+    tvy += 0.68; // gravity
+    tvx *= 0.99; tvy *= 0.995; tvang *= 0.97;
+    tx += tvx; ty += tvy; tang += tvang;
+
+    if (tx < -12) { tx = -12; tvx = Math.abs(tvx) * 0.62; tvang += (tvy * 0.4); playBounceTap(Math.abs(tvx) / 16); spawnParticles('write'); }
+    if (tx > maxW) { tx = maxW; tvx = -Math.abs(tvx) * 0.62; tvang -= (tvy * 0.4); playBounceTap(Math.abs(tvx) / 16); spawnParticles('write'); }
+    if (ty < minY) { ty = minY; tvy = Math.abs(tvy) * 0.52; playBounceTap(Math.abs(tvy) / 16); }
+    if (ty >= floorY) {
+      ty = floorY;
+      const impact = Math.abs(tvy);
+      if (impact > 1.8) {
+        tvy = -impact * 0.56;
+        tvx *= 0.84;
+        tvang = tvx * 1.4;
+        playBounceTap(impact / 18);
+        spawnParticles('write');
+      } else {
+        tvy = 0; tvx *= 0.78; tvang *= 0.65;
+        tang += (0 - tang) * 0.25;
+      }
+    }
+    applyToyTransform();
+    if (Math.abs(tvx) > 0.14 || Math.abs(tvy) > 0.18 || ty < floorY - 0.5 || Math.abs(tang) > 0.8) {
+      toyRaf = requestAnimationFrame(toyStep);
+    } else {
+      ty = floorY; tang = 0; tvx = 0; tvy = 0; tvang = 0;
+      toyRaf = 0; toyActive = false;
+      pencil.classList.remove('is-toy');
+      pencil.style.transform = `translate3d(${Math.round(tx)}px, 4px, 0)`;
+    }
+  };
+  pencil.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    stopToyPhysics(false);
+    toyActive = true; toyDrag = true; movedDist = 0;
+    pencil.classList.remove('is-ready', 'writing', 'erasing');
+    pencil.classList.add('is-toy');
+    const curRect = pencil.getBoundingClientRect();
+    dragDX = e.clientX - curRect.left; dragDY = e.clientY - curRect.top;
+    const wrapRect = pencil.parentElement.getBoundingClientRect();
+    tx = curRect.left - wrapRect.left; ty = curRect.top - wrapRect.top - (wrapRect.height - curRect.height - 14);
+    lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
+    tvx = 0; tvy = 0; tvang = 0;
+    pencil.setPointerCapture?.(e.pointerId);
+    applyToyTransform();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!toyDrag) return;
+    const now = performance.now(), dt = Math.max(8, now - lastPT);
+    const wrapRect = pencil.parentElement.getBoundingClientRect();
+    const nx = e.clientX - dragDX - wrapRect.left;
+    const ny = e.clientY - dragDY - (wrapRect.top - 44 + 14);
+    movedDist += Math.hypot(e.clientX - lastPX, e.clientY - lastPY);
+    tvx = Math.max(-24, Math.min(24, ((e.clientX - lastPX) / dt) * 16));
+    tvy = Math.max(-24, Math.min(24, ((e.clientY - lastPY) / dt) * 16));
+    tvang = tvx * 0.9;
+    tx = Math.max(-18, Math.min((inp.clientWidth || 260) + 12, nx));
+    ty = Math.max(-150, Math.min(18, ny));
+    tang = Math.max(-45, Math.min(45, tvx * 1.8));
+    lastPX = e.clientX; lastPY = e.clientY; lastPT = now;
+    applyToyTransform();
+  });
+  const releaseToy = () => {
+    if (!toyDrag) return;
+    toyDrag = false;
+    // Simple tap gives a joyful little flip-toss upward!
+    if (movedDist < 6) {
+      tvx = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4);
+      tvy = -12.5;
+      tvang = tvx * 2.8;
+      playBounceTap(0.75);
+      spawnParticles('write');
+    }
+    toyRaf = requestAnimationFrame(toyStep);
+  };
+  window.addEventListener('pointerup', releaseToy);
+  window.addEventListener('pointercancel', releaseToy);
+  inp.addEventListener('focus', () => { stopToyPhysics(true); placePencil('idle'); });
+
   // Gentle anchored parallax on the 3 students ONLY (pencil rests calmly on the search bar!)
   const hero = document.querySelector('.hero');
   if (!reduced) {

@@ -27,6 +27,14 @@ Always read [`docs/DESIGN.md`](../../../docs/DESIGN.md) alongside [`AGENTS.md`](
    - Always strip borrower PII inside `locateIn3D()` when in Student Mode.
    - Keep webcam photos local-only (`IndexedDB`); never upload photos or do silent face matching.
 
+## Change-Impact Checklist (Run Before Every UI Edit)
+Before changing CSS/HTML/JS, check whether your edit breaks:
+1. **Default vs Filtered View** (e.g., `Sort` on default Find Books, `Clear all`, empty states).
+2. **Stacking Order** (`.results-bar`, `.sort-menu`, `.backdrop::before` vs `.modal`, `.toast`).
+3. **Zoom & Touch** (`75% / 100% / 125% / 150%` — no rigid card heights, no sticky hover on touch).
+4. **Cross-Device** (iPadOS WebKit `backdrop-filter`/`mix-blend-mode`, Windows `prefers-reduced-motion`, Android Gboard `inputType`).
+5. **Run `python scripts/verify.py`** — automated regression checks guard all known past bugs.
+
 ## Post-Edit Quick Verification
 - Verify **0 duplicate top-level declarations** and balanced JS inside inline `<script>` blocks.
 - Keep `source_data/` untouched (PDF SHA-256 unchanged).
