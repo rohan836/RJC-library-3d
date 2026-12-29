@@ -3488,7 +3488,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r28' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r29' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6713,7 +6713,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r28</span>
+            <span class="mono">Build v20261230r29</span>
           </div>
         </div>
       `;
@@ -7843,13 +7843,11 @@ function setupPencilHeroAnimation() {
         const a = pts[i - 1], b = pts[i];
         const age = now - b.born;
         const distBehind = s.headDist - b.d;
-        // Distance-based ribbon fade (~120px crisp + 95px gradual erase tail -> ~1.5-2 inches visible!)
-        const distFade = distBehind <= 115 ? 1 : Math.max(0, 1 - (distBehind - 115) / 95);
-        // Time-based magical dissolve after nib lifts or pauses
-        const holdMs = s.endedAt ? 320 : 620;
-        const fadeMs = 780;
+        // Full-stroke visible while drawing: smoothly dissolves from where you STARTED → forward over time!
+        const holdMs = s.endedAt ? 850 : 1200;
+        const fadeMs = 1650;
         const timeFade = age <= holdMs ? 1 : Math.max(0, 1 - (age - holdMs) / fadeMs);
-        const alpha = distFade * timeFade;
+        const alpha = timeFade;
         if (alpha <= 0.015) continue;
         anyAlive = true;
 
@@ -7878,7 +7876,7 @@ function setupPencilHeroAnimation() {
           }
         }
       }
-      if (!anyAlive && (s.endedAt || now - pts[pts.length - 1].born > 1500)) {
+      if (!anyAlive && (s.endedAt || now - pts[pts.length - 1].born > 3200)) {
         strokes.splice(si, 1);
       }
     }
