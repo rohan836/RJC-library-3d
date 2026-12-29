@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS loans (
   FOREIGN KEY (member_id) REFERENCES students(id)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_loans_one_active_per_book ON loans(book_id) WHERE returned_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_loans_active_book ON loans(book_id) WHERE returned_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_loans_active_member ON loans(member_id) WHERE returned_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_loans_due ON loans(due_at) WHERE returned_at IS NULL;
@@ -106,6 +107,7 @@ CREATE TABLE IF NOT EXISTS book_notes (
   author_role TEXT NOT NULL DEFAULT 'student' CHECK (author_role IN ('student', 'librarian', 'admin')),
   note_type TEXT NOT NULL DEFAULT 'comment' CHECK (note_type IN ('comment', 'missing', 'damaged', 'request')),
   note_text TEXT NOT NULL,
+  approved INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -115,13 +117,14 @@ CREATE TABLE IF NOT EXISTS return_requests (
   id TEXT PRIMARY KEY,
   book_id TEXT NOT NULL,
   book_no TEXT NOT NULL DEFAULT '',
+  loan_id TEXT,
   student_name TEXT NOT NULL,
   student_cls TEXT NOT NULL DEFAULT '',
   student_id TEXT NOT NULL DEFAULT '',
   condition TEXT NOT NULL DEFAULT 'good' CHECK (condition IN ('good', 'damaged')),
   note_text TEXT NOT NULL DEFAULT '',
   photo_sha256 TEXT,           -- Local-only drop proof hash (photo never uploaded)
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'dismissed')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'dismissed', 'needs_review')),
   reviewed_by TEXT,
   reviewed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -137,5 +140,40 @@ CREATE TABLE IF NOT EXISTS student_requests (
   phone TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'dismissed')),
   reviewed_by TEXT,
+  reviewed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+CREATE TABLE IF NOT EXISTS qr_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  actor TEXT NOT NULL,
+  action TEXT NOT NULL,
+  book_id TEXT NOT NULL,
+  old_code TEXT,
+  new_code TEXT,
+  reason TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_qr_hist_book ON qr_history(book_id, ts DESC);
+
+CREATE TABLE IF NOT EXISTS qr_retired (
+  code TEXT PRIMARY KEY,
+  former_book_id TEXT NOT NULL,
+  retired_by TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  retired_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS book_versions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  actor TEXT NOT NULL,
+  book_id TEXT NOT NULL,
+  field_name TEXT NOT NULL,
+  old_value TEXT,
+  new_value TEXT,
+  reason TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_ver_book ON book_versions(book_id, ts DESC);

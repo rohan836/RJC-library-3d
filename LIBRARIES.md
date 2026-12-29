@@ -19,12 +19,10 @@ Zero npm packages and no build step. All browser dependencies load via CDN with 
 | **SheetJS (`xlsx`)** | `0.18.5` | `https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js` | 3-sheet Excel `.xlsx` export (`Catalog 7031`, `Loans Register`, `Rack & Line Map`). |
 
 ### Fonts (Google Fonts, falls back to system fonts)
-- `Plus Jakarta Sans`, `Noto Sans Devanagari` (crisp Marathi rendering), `JetBrains Mono`.
+- `Fraunces` (editorial headings), `Plus Jakarta Sans`, `Noto Sans Devanagari` (crisp Marathi rendering), `JetBrains Mono`.
 
-### Offline / Local Lab Setup
-1. Mirror the CDN files above into a local `./vendor/` folder matching those versions.
-2. Update the `<script type="importmap">` in `rj_chavre_library_3d.html` and `<script src="...">` tags in `library_kiosk.html` to point to `./vendor/`.
-3. Serve locally via HTTP (required for ES modules):
+### Offline / Bundled Setup (`./vendor/`)
+All runtime libraries above are already mirrored into `./vendor/` for reliable loading and offline/PWA caching (`sw.js`). Serve locally via HTTP (required for ES modules):
    ```bash
    python -m http.server 8765
    ```

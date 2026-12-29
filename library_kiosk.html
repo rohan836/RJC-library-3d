@@ -193,16 +193,74 @@
   .icon-btn.primary:hover { background: var(--sage-hover); color: #FFFDF9; }
   .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-  /* Settings Center tabs & rows */
+  /* Settings Center tabs & rows (locked min-height = ZERO tab jumping!) */
   .set-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 12px; }
-  .set-tab { padding:7px 13px; border-radius:999px; background:var(--surface-soft); color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; border:1px solid transparent; }
+  .set-tab { padding:8px 14px; min-height:40px; border-radius:999px; background:var(--surface-soft); color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; border:1px solid transparent; transition:background 0.16s ease, color 0.16s ease; }
   .set-tab.active { background:var(--sage); color:#FFFDF9; }
-  .set-card { padding:13px; border-radius:14px; background:var(--surface-soft); display:flex; flex-direction:column; gap:9px; margin-bottom:10px; }
+  .set-body-fixed { min-height:420px; max-height:60dvh; overflow-y:auto; padding-right:4px; }
+  .set-card { padding:14px; border-radius:14px; background:var(--surface-soft); display:flex; flex-direction:column; gap:9px; margin-bottom:10px; }
   .set-card h4 { font-size:12.5px; font-weight:800; color:var(--ink); margin:0; }
   .set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; }
-  .set-in { width:100%; padding:9px 12px; border-radius:10px; border:1px solid rgba(42,30,18,.13); background:var(--surface); font:inherit; font-size:13px; }
+  .set-in { width:100%; padding:9px 12px; min-height:42px; border-radius:10px; border:1px solid rgba(42,30,18,.13); background:var(--surface); font:inherit; font-size:14px; }
   .audit-mini { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:6px; font-size:11.5px; }
   .audit-item { padding:7px 10px; border-radius:10px; background:var(--surface); display:flex; justify-content:space-between; gap:8px; }
+
+  /* Minimal blurred Librarian Studio unlock (item #4) */
+  .backdrop.pin-blur { background: rgba(246, 240, 228, 0.56); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .modal.pin-minimal { max-width: 340px; padding: 28px 26px; text-align: center; background: rgba(255, 253, 249, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(42,33,26,0.08); box-shadow: 0 24px 60px rgba(42,33,26,0.14); }
+  .pin-dots-wrap { position: relative; margin: 18px auto 6px; min-height: 52px; border-radius: 16px; background: var(--surface-soft); border: 1.5px solid rgba(43,91,83,0.22); display: flex; align-items: center; justify-content: center; padding: 0 18px; cursor: text; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+  .pin-dots-wrap:focus-within { border-color: var(--sage); box-shadow: 0 0 0 4px rgba(43,91,83,0.12); }
+  .pin-dots-wrap.shake { animation: pinShake 0.28s ease; border-color: var(--terra); }
+  @keyframes pinShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pin-dots-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; cursor: text; }
+  .pin-dots-visual { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; align-items: center; pointer-events: none; min-height: 14px; }
+  .pin-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--sage); display: inline-block; transition: transform 0.12s ease; }
+  .pin-placeholder { font-size: 13px; color: var(--ink-3); font-weight: 600; letter-spacing: 0.02em; }
+  .pin-err { min-height: 18px; font-size: 12px; color: var(--terra); font-weight: 700; margin-top: 8px; }
+
+  /* Library Desk 4 equal action tiles (item #21) */
+  .desk-actions-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .desk-actions-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 440px) { .desk-actions-4 { grid-template-columns: 1fr; } }
+  .desk-act-btn { min-height: 68px; border-radius: 16px; background: var(--surface); border: 1.5px solid rgba(42,33,26,0.08); box-shadow: var(--shadow-sm); padding: 12px 14px; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+  .desk-act-btn:hover { transform: translateY(-1px); border-color: rgba(43,91,83,0.35); }
+  .desk-act-btn.active { background: var(--sage); border-color: var(--sage); color: #FFFDF9; }
+  .desk-act-btn.active .da-sub { color: rgba(255,253,249,0.82); }
+  .da-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--surface-soft); color: var(--sage); display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+  .desk-act-btn.active .da-icon { background: rgba(255,253,249,0.18); color: #FFFDF9; }
+  .da-title { font-size: 14px; font-weight: 800; line-height: 1.15; }
+  .da-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; font-weight: 600; }
+  .desk-inline-cam { margin-top: 10px; border-radius: 14px; background: #1D1A17; overflow: hidden; position: relative; aspect-ratio: 16 / 9; display: none; }
+  .desk-inline-cam.open { display: block; }
+  .desk-inline-cam video { width: 100%; height: 100%; object-fit: cover; }
+  .desk-inline-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .desk-copy-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .desk-list-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .desk-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+  .status-badge-note { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: var(--ochre-soft); color: #785310; }
+
+  /* Scan & Print sub-tabs + clean white book stickers (items #12, #29) */
+  .scan-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; background: var(--bg-warm); padding: 5px; border-radius: 999px; width: fit-content; max-width: 100%; }
+  .scan-subtab { min-height: 40px; padding: 7px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; background: transparent; transition: background 0.16s ease, color 0.16s ease; }
+  .scan-subtab.active { background: var(--sage); color: #FFFDF9; }
+  .scan-pane { display: none; min-height: 460px; }
+  .scan-pane.active { display: block; }
+  .qr-card.qr-clean { background: #FFFFFF; border: 1px solid rgba(42,33,26,0.14); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; align-items: center; }
+  .qr-clean-left { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .qr-clean-box { width: 76px; height: 76px; background: #FFF; display: grid; place-items: center; }
+  .qr-clean-box.lg { width: 98px; height: 98px; }
+  .qr-clean-box.sm { width: 62px; height: 62px; }
+  .qr-clean-box svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+  .qr-scan-cap { font-size: 8.5px; font-weight: 700; color: #2A211A; text-align: center; line-height: 1.15; letter-spacing: 0.01em; }
+  .qr-clean-right { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .qr-field-lbl { font-size: 8.5px; font-weight: 700; color: #6B5D51; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.1; }
+  .qr-field-no { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 800; color: #111; line-height: 1.15; }
+  .qr-field-title { font-size: 11.5px; font-weight: 700; color: #1A1512; line-height: 1.25; overflow-wrap: anywhere; }
+
+  /* Tap-to-move bar in Shelf Studio (items #16, #18) */
+  .tap-move-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #EDF4F1; border: 1.5px solid var(--sage); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; }
+  .tap-move-bar.show { display: flex; }
+  .mini-book.tap-selected { outline: 2.5px solid var(--sage); outline-offset: 1px; background: #EDF4F1 !important; }
   /* ===== MAIN CONTENT CONTAINER ===== */
   .container { max-width: 100%; width: 100%; margin: 0; padding: 10px 14px 28px; }
   .view { display: none; }
@@ -1766,48 +1824,79 @@
       </div>
     </section>
 
-    <!-- ==================== 2. LIBRARIAN DESK (ISSUE / RETURN / HOLDS) ==================== -->
+    <!-- ==================== 2. LIBRARIAN DESK (SIMPLIFIED DAILY CIRCULATION) ==================== -->
     <section class="view" id="view-desk">
       <div class="view-head">
         <div>
-          <h2>Circulation Desk</h2>
-          <p>Scan a barcode or QR code to view book details, issue, approve student returns, and find the exact return shelf.</p>
+          <h2>Library Desk · ग्रंथालय कक्ष</h2>
+          <p>Choose a task, scan or type a book number, and confirm the physical copy — all without leaving this screen.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-soft" id="btn-export-loans">Export Register (CSV)</button>
+          <button class="btn-soft" id="btn-export-loans">Export Register</button>
           <button class="btn-soft" id="btn-add-member">+ Add Member</button>
-          <button class="btn-main" id="btn-desk-cam">📷 Scan Barcode / QR</button>
         </div>
       </div>
 
-      <div class="kpi-row" id="desk-kpis"></div>
+      <div class="desk-actions-4" id="desk-actions-4">
+        <button class="desk-act-btn active" data-desk-mode="lookup" type="button">
+          <span class="da-icon">⌕</span>
+          <span><span class="da-title">Scan Book</span><span class="da-sub" style="display:block;">Lookup · माहिती पहा</span></span>
+        </button>
+        <button class="desk-act-btn" data-desk-mode="issue" type="button">
+          <span class="da-icon">↗</span>
+          <span><span class="da-title">Issue Book</span><span class="da-sub" style="display:block;">Lend copy · पुस्तक द्या</span></span>
+        </button>
+        <button class="desk-act-btn" data-desk-mode="return" type="button">
+          <span class="da-icon">↙</span>
+          <span><span class="da-title">Return Book</span><span class="da-sub" style="display:block;">Verify &amp; close · जमा करा</span></span>
+        </button>
+        <button class="desk-act-btn" data-desk-mode="student" type="button">
+          <span class="da-icon">◎</span>
+          <span><span class="da-title">Find Student</span><span class="da-sub" style="display:block;">Loans &amp; dues · विद्यार्थी</span></span>
+        </button>
+      </div>
 
       <div class="desk-grid">
         <div class="panel">
-          <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">Instant Scan &amp; Issue / Return</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <h3 id="desk-mode-title" style="font-size:16px;font-weight:800;">Scan Book · माहिती पहा</h3>
+            <button class="btn-soft sage" id="btn-desk-cam" type="button" style="min-height:38px;padding:6px 12px;font-size:12px;">📷 Open Camera</button>
+          </div>
           <div class="scan-box">
             <span style="font-size:18px;">⌘</span>
-            <input id="desk-scan" type="text" placeholder="Scan 1D barcode, QR, or type Book No (e.g. JC8585)…" autocomplete="off" />
-            <button class="btn-soft sage" id="desk-lookup-btn">Lookup</button>
+            <input id="desk-scan" type="text" placeholder="Scan or type a book number, title, or student ID…" autocomplete="off" />
+            <button class="btn-soft sage" id="desk-lookup-btn" type="button">Look up</button>
           </div>
-          <p style="font-size:11.5px;color:var(--ink-3);margin-top:8px;">USB handheld barcode scanners work automatically anywhere on this page.</p>
+          <p id="desk-mode-hint" style="font-size:11.5px;color:var(--ink-3);margin-top:7px;">Lookup never changes a loan. USB scanners work automatically here.</p>
+          <div class="desk-inline-cam" id="desk-inline-cam">
+            <video id="desk-cam-vid" playsinline webkit-playsinline autoplay muted></video>
+            <canvas id="desk-cam-ov"></canvas>
+            <button type="button" id="desk-cam-close" class="btn-soft" style="position:absolute;top:8px;right:8px;padding:5px 10px;font-size:11.5px;background:rgba(255,253,249,0.9);">Close Camera</button>
+          </div>
+          <div id="desk-copy-choices" class="desk-copy-pick"></div>
           <div id="desk-hydrated"></div>
         </div>
 
         <div class="panel">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <h3 style="font-size:16px;font-weight:800;">Active Loans &amp; Holds</h3>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="chip active" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="issued">Issued</button>
+            <h3 style="font-size:16px;font-weight:800;">Desk Queues</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="desk-queue-tabs">
+              <button class="chip active" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="issued">Issued <span id="dt-cnt-issued">(0)</span></button>
               <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="pending">Pending Returns <span class="pend-badge" id="pend-tab-badge" style="display:none;">0</span></button>
-              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="overdue">Overdue</button>
-              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="holds">Holds</button>
-              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="nodues">No-Dues</button>
+              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="overdue">Overdue <span id="dt-cnt-overdue">(0)</span></button>
+              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="holds">Reservations <span id="dt-cnt-holds">(0)</span></button>
+              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="cards">Card Requests <span id="dt-cnt-cards">(0)</span></button>
+              <button class="chip" style="padding:5px 11px;font-size:11.5px;" data-desk-tab="nodues">Students</button>
             </div>
           </div>
+          <div class="desk-list-tools">
+            <input id="desk-list-q" type="search" placeholder="Search this list by student, title, or book number…" style="flex:1;min-width:190px;border:none;background:var(--bg-warm);padding:9px 14px;border-radius:999px;font-size:13px;" />
+          </div>
           <div id="desk-list" class="list-stack"></div>
+          <div id="desk-pager" class="desk-pager"></div>
         </div>
       </div>
+      <div id="desk-kpis" style="display:none;" aria-hidden="true"></div>
     </section>
 
     <!-- ==================== 3. CATALOG MANAGER (7,031 BOOKS) ==================== -->
@@ -1902,86 +1991,142 @@
             <button class="btn-soft ochre" id="btn-auto-all-racks" title="Re-flow all 32 racks alphabetically within each rack's rows">Reflow All 32</button>
           </div>
 
+          <div id="tap-move-bar" class="tap-move-bar">
+            <span id="tap-move-label"><strong>Selected:</strong> —</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="tap-move-rack" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(42,33,26,.16);background:#FFF;font-size:12px;font-weight:600;"></select>
+              <select id="tap-move-row" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(42,33,26,.16);background:#FFF;font-size:12px;font-weight:600;">
+                <option value="0">Unassigned (Staging)</option>
+                <option value="1">Shelf S01 (Top)</option><option value="2">Shelf S02</option><option value="3">Shelf S03</option><option value="4">Shelf S04</option><option value="5">Shelf S05 (Bottom)</option>
+              </select>
+              <button class="btn-main" id="tap-move-confirm" type="button" style="padding:6px 12px;font-size:12px;min-height:36px;">Move Book</button>
+              <button class="btn-soft" id="tap-move-cancel" type="button" style="padding:6px 10px;font-size:12px;min-height:36px;">Cancel</button>
+            </div>
+          </div>
           <div id="studio-shelves"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 5. CV SCAN, QR LABELS & INSIGHTS ==================== -->
+    <!-- ==================== 5. SCAN, PRINT LABELS & REPORTS (TABBED — ABOVE THE FOLD) ==================== -->
     <section class="view" id="view-scan">
       <div class="view-head">
         <div>
-          <h2>CV Scanner, QR Labels &amp; Insights</h2>
-          <p>Run shelf stock-take audits (detect misplaced books), print QR spine stickers, restore sheet, or view category analytics.</p>
+          <h2>Scan &amp; Print · स्कॅन आणि छपाई</h2>
+          <p>Choose a task below: print exact clean A4 labels, check shelves with your camera, or view collection reports.</p>
         </div>
-        <div style="display:flex;gap:8px;" class="no-print">
-          <button class="btn-soft" id="btn-print-sheet">🖨 Print Labels (A4)</button>
-          <button class="btn-soft sage" id="btn-print-restore">🖨 Master Restore Map</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button class="btn-soft" id="btn-print-sheet">🖨 Print Current Sheet</button>
+          <button class="btn-soft sage" id="btn-print-restore">↓ Shelf Map (.txt)</button>
         </div>
       </div>
 
-      <div class="scan-grid no-print">
-        <div class="panel" style="display:flex;flex-direction:column;">
+      <div class="scan-subtabs no-print" id="scan-subtabs">
+        <button class="scan-subtab active" data-scan-tab="print" type="button">Print Labels</button>
+        <button class="scan-subtab" data-scan-tab="camera" type="button">Camera &amp; Shelf Check</button>
+        <button class="scan-subtab" data-scan-tab="reports" type="button">Reports &amp; Insights</button>
+      </div>
+
+      <!-- TAB 1: PRINT LABELS (EXPLICIT BATCHES, ZERO SILENT TRUNCATION) -->
+      <div class="scan-pane active" id="scan-pane-print">
+        <div class="panel no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Step 1 · Choose Label Type</h3>
+              <p style="font-size:12px;color:var(--ink-2);margin-top:2px;">Printing never changes books or shelf positions. Permanent QR stays valid even after moving a book.</p>
+            </div>
+            <div id="qr-batch-summary" class="status-badge-note">Loading…</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="chip active" data-qr-kind="books" style="padding:8px 14px;font-size:12px;min-height:40px;">Book QR Stickers</button>
+            <button class="chip" data-qr-kind="shelves" style="padding:8px 14px;font-size:12px;min-height:40px;">Shelf Edge Strips (S01–S05)</button>
+            <button class="chip" data-qr-kind="racks" style="padding:8px 14px;font-size:12px;min-height:40px;">Rack &amp; Aisle Signs</button>
+            <button class="chip" data-qr-kind="members" style="padding:8px 14px;font-size:12px;min-height:40px;">Student ID QR Cards</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;align-items:end;">
+            <div class="field"><label>Step 2 · Scope / Rack</label><select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;"></select></div>
+            <div class="field"><label>Shelf Row</label><select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+              <option value="1">Shelf S01 (Top)</option><option value="2">Shelf S02</option><option value="3">Shelf S03</option><option value="4">Shelf S04</option>
+              <option value="5">Shelf S05 (Bottom)</option>
+              <option value="0">All 5 Rows of Selected Rack</option>
+              <option value="-2">Unassigned / Staging Box</option>
+              <option value="-1">All 32 Racks (Full Collection)</option>
+            </select></div>
+            <div class="field" id="qr-size-wrap"><label>Sticker Size</label><select id="qr-size-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+              <option value="md" selected>Standard (3 per row)</option>
+              <option value="lg">Large (2 per row)</option>
+              <option value="sm">Compact (4 per row)</option>
+            </select></div>
+            <div class="field" id="qr-single-wrap"><label>Single Copy Reprint (Optional)</label><input id="qr-single-id" type="text" placeholder="Book No or RJC-ID…" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;min-height:42px;" /></div>
+          </div>
+          <div id="qr-batch-controls" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div id="qr-sheet" class="label-sheet"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CAMERA & SHELF CHECK (SEPARATE MODES — STARTS IN LOOKUP!) -->
+      <div class="scan-pane" id="scan-pane-camera">
+        <div class="panel no-print">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
-            <h3 style="font-size:15.5px;font-weight:800;">Live Camera Scanner (QR + 1D)</h3>
-            <select id="cam-mode" style="border:none;background:var(--bg-warm);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;">
-              <option value="checkout">Auto-Checkout (QR + Photo Proof)</option>
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Camera &amp; Shelf Check</h3>
+              <p style="font-size:12px;color:var(--ink-2);margin-top:2px;">Starts in <strong>Lookup only</strong>. Scanning an aisle, rack, or shelf sign opens its info instead of treating it as a book.</p>
+            </div>
+            <select id="cam-mode" style="border:none;background:var(--bg-warm);padding:9px 14px;border-radius:999px;font-size:12.5px;font-weight:700;min-height:42px;">
+              <option value="lookup" selected>Lookup &amp; Locate in 3D (Safe)</option>
               <option value="audit">Shelf Audit (Detect Misplaced)</option>
-              <option value="return">Rapid Return</option>
-              <option value="lookup">Lookup &amp; Locate in 3D</option>
+              <option value="return">Return Verified Physical Copy</option>
+              <option value="issue">Issue Copy (Opens Checkout)</option>
             </select>
           </div>
-          <div class="form-row" style="display:none;margin-bottom:8px;" id="audit-target-row">
+          <div class="form-row" style="display:none;margin-bottom:10px;" id="audit-target-row">
             <div class="field"><label>Audit Target Rack</label><select id="audit-rack"></select></div>
-            <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option><option value="5">Row 5 (S5 Bottom)</option></select></div>
+            <div class="field"><label>Audit Target Row</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Shelf S01 (Top)</option><option value="2">Shelf S02</option><option value="3">Shelf S03</option><option value="4">Shelf S04</option><option value="5">Shelf S05 (Bottom)</option></select></div>
           </div>
-          <div class="cam-stage" id="cam-stage">
-            <video id="cam-video" playsinline webkit-playsinline autoplay muted style="display:none;"></video>
-            <canvas id="cam-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
-            <div class="cam-reticle" id="cam-reticle" style="display:none;"></div>
-            <div id="cam-placeholder" style="text-align:center;padding:24px;">
-              <div style="font-size:32px;margin-bottom:8px;">📷</div>
-              <p style="font-size:13px;opacity:0.86;">Works with webcam/tablet QR scanner (`jsQR` + BarcodeDetector) or USB scanner input below.</p>
+          <div class="scan-grid">
+            <div>
+              <div class="cam-stage" id="cam-stage">
+                <video id="cam-video" playsinline webkit-playsinline autoplay muted style="display:none;"></video>
+                <canvas id="cam-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+                <div class="cam-reticle" id="cam-reticle" style="display:none;"></div>
+                <div id="cam-placeholder" style="text-align:center;padding:24px;">
+                  <div style="font-size:32px;margin-bottom:8px;">📷</div>
+                  <p style="font-size:13px;opacity:0.86;">Camera opens only when you tap <strong>Start Camera</strong>. USB scanner input works below too.</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                <button class="btn-main" id="btn-cam-start">Start Camera</button>
+                <button class="btn-soft" id="btn-cam-stop" disabled>Stop</button>
+                <input id="audit-manual" type="text" placeholder="Or scan/type Book No, Rack, or Shelf QR…" style="flex:1;min-width:170px;border:none;background:var(--bg-warm);padding:10px 14px;border-radius:999px;font-size:13px;min-height:42px;" />
+              </div>
             </div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <button class="btn-main" id="btn-cam-start">Start Camera</button>
-            <button class="btn-soft" id="btn-cam-stop" disabled>Stop</button>
-            <input id="audit-manual" type="text" placeholder="Or scan/type Book No…" style="flex:1;min-width:150px;border:none;background:var(--bg-warm);padding:9px 14px;border-radius:999px;font-size:13px;" />
-          </div>
-          <div id="audit-log" class="list-stack" style="max-height:175px;overflow-y:auto;margin-top:10px;"></div>
-        </div>
-
-        <div class="scan-right-col">
-          <div class="panel">
-            <h3 style="font-size:15.5px;font-weight:800;">Printable QR Sticker Studio (A4 Ready)</h3>
-            <p style="font-size:12px;color:var(--ink-2);margin-top:3px;"><strong>Permanent QR (<span class="mono">RJC|ID</span>):</strong> rename or move books without re-printing stickers.</p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-              <button class="chip active" data-qr-kind="books" style="padding:6px 12px;font-size:11.5px;">Book QR Stickers</button>
-              <button class="chip" data-qr-kind="shelves" style="padding:6px 12px;font-size:11.5px;">Shelf Edge Strips</button>
-              <button class="chip" data-qr-kind="racks" style="padding:6px 12px;font-size:11.5px;">Line &amp; Rack Signs</button>
-              <button class="chip" data-qr-kind="members" style="padding:6px 12px;font-size:11.5px;">Student ID QR Cards</button>
+            <div>
+              <h4 style="font-size:13.5px;font-weight:800;margin-bottom:8px;">Scan Activity Log</h4>
+              <div id="audit-log" class="list-stack" style="max-height:360px;overflow-y:auto;"></div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-              <select id="qr-rack-pick" style="flex:1;min-width:140px;border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:600;"></select>
-              <select id="qr-row-pick" style="flex:1;min-width:140px;border:none;background:var(--bg-warm);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:600;">
-                <option value="1">Row 1 (S1 Top)</option><option value="2">Row 2 (S2)</option><option value="3">Row 3 (S3)</option><option value="4">Row 4 (S4)</option>
-                <option value="5">Row 5 (S5 Bottom)</option>
-                <option value="0">All Rows of Rack</option>
-                <option value="-1">All 32 Racks</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="panel" style="flex:1;">
-            <h3 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">Library Health &amp; Category Breakdown</h3>
-            <div id="insights-bars" style="max-height:240px;overflow-y:auto;"></div>
           </div>
         </div>
       </div>
 
-      <div class="panel" style="margin-top:16px;">
-        <div id="qr-sheet" class="label-sheet"></div>
+      <!-- TAB 3: REPORTS & INSIGHTS -->
+      <div class="scan-pane" id="scan-pane-reports">
+        <div class="panel no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Collection Reports &amp; Category Health</h3>
+              <p style="font-size:12px;color:var(--ink-2);margin-top:2px;">One place for Excel workbooks, formatted A4 PDF reports, CSV exports, and category counts.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-main" id="rep-xlsx" type="button">↓ Excel Workbook</button>
+              <button class="btn-soft sage" id="rep-pdf" type="button">⎙ A4 PDF Report</button>
+              <button class="btn-soft" id="rep-csv" type="button">↓ Catalog CSV</button>
+              <button class="btn-soft" id="rep-loans-csv" type="button">↓ Loans CSV</button>
+            </div>
+          </div>
+          <div id="insights-bars"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -2208,9 +2353,18 @@ const LINES = [
 ];
 const LINE_BY_RACK = {};
 for (const ln of LINES) for (const rn of ln.racks) LINE_BY_RACK[rn] = ln;
-function lineOf(rackNum) { return (LINE_BY_RACK[rackNum] || LINES[0]).code; }
+function lineOf(rackNum) { return rackNum >= 1 ? (LINE_BY_RACK[rackNum] || LINES[0]).code : '—'; }
+function fmtPlace(b) {
+  if (!b || !b.r || b.r < 1) return 'Unassigned · Staging Box (शेल्फ नियुक्त नाही)';
+  return `Rack ${b.r} · Shelf ${b.rw} · Position ${b.ps || 1}`;
+}
 function fmtAddr(b) {
+  if (!b || !b.r || b.r < 1) return 'Unassigned · Staging Box';
   return `${lineOf(b.r)} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps).padStart(3,'0')} · ${b.b}`;
+}
+function todayIST() {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); }
+  catch { return new Date().toISOString().slice(0, 10); }
 }
 function activeLoanFor(bookId) {
   return state.loans.find(l => l.bookId === bookId && !l.returnedAt) || null;
@@ -2222,22 +2376,27 @@ function memberById(id) {
   return state.members.find(m => m.id === id) || { name: 'Unknown', cls: '', roll: '' };
 }
 function statusOf(b) {
-  if (b.st === 'lost' || b.st === 'repair') return b.st;
+  const cond = b?.st || b?.s || '';
+  if (cond === 'lost' || cond === 'repair' || cond === 'damaged') return cond === 'damaged' ? 'repair' : cond;
   if (activeLoanFor(b.id)) return 'issued';
-  if (holdsFor(b.id).length) return 'reserved';
+  if (holdsFor(b.id).length || ((window.RJC_CLOUD?.holdCounts?.[b.id] || 0) > 0)) return 'reserved';
   return 'available';
 }
 function isOverdue(loan) {
-  return !loan.returnedAt && new Date(loan.dueAt) < new Date(new Date().toDateString());
+  if (!loan || loan.returnedAt) return false;
+  const dueDay = String(loan.dueAt || '').slice(0, 10);
+  return dueDay && dueDay < todayIST();
 }
 function daysFromNow(n) {
-  const d = new Date(); d.setDate(d.getDate() + n);
+  const d = new Date(todayIST() + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''));
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const day = String(iso).slice(0, 10);
+  const d = new Date(day + 'T00:00:00');
+  return isNaN(d) ? String(iso) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2251,6 +2410,8 @@ function toast(msg) {
 }
 function beep(ok = true) {
   try {
+    const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+    if (prefs.beep === false) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = ok ? 'sine' : 'triangle';
@@ -2353,8 +2514,9 @@ function rebuildBookIndex() {
   books = combined.map(src => {
     const ov = state.overrides[src.id];
     const b = ov ? Object.assign({}, src, ov) : Object.assign({}, src);
-    // Auto-migrate any cached legacy 8-row IndexedDB override down to real 5-row layout without losing loans/edits!
+    // Auto-migrate legacy 8-row overrides down to 5 rows & normalize legacy `s` -> `st` without losing data!
     if (b.rw > 5) { b.rw = src.rw || Math.min(5, Math.ceil((b.rw * 5) / 8)); b.ps = src.ps || b.ps; }
+    if (!b.st && b.s) b.st = b.s;
     b.b = b.b || bucketOf(b.t);
     const catMeta = CATS[b.c] || CATS.other;
     const romT = devToRom(b.t), romA = devToRom(b.a), romC = devToRom(catMeta.label);
@@ -2389,25 +2551,30 @@ let pendingMapPayload = null;
 
 function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
+  const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p10' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229r1' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
-          frame.contentWindow?.postMessage(pendingMapPayload, '*');
+          frame.contentWindow?.postMessage(pendingMapPayload, tgtOrigin);
           pendingMapPayload = null;
         }, 250);
       }
-      setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, '*'), 120);
+      setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, tgtOrigin), 120);
     }, { once: true });
     frame.src = url;
   } else {
-    setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, '*'), 80);
+    setTimeout(() => frame.contentWindow?.postMessage({ type: 'resize_refresh' }, tgtOrigin), 80);
   }
 }
 
 function locateIn3D(b, switchToMap = true) {
+  if (!b || !b.r || b.r < 1) {
+    toast('This book is in the Unassigned / Staging Box (no shelf assigned yet).');
+    return;
+  }
   const loan = activeLoanFor(b.id);
   const mem = loan ? memberById(loan.memberId) : null;
   const isLib = role === 'librarian';
@@ -2429,15 +2596,16 @@ function locateIn3D(b, switchToMap = true) {
     borrowerName: isLib && mem ? mem.name : '',
     borrowerCls: isLib && mem ? mem.cls : '',
     dueAt: loan ? fmtDate(loan.dueAt) : '',
-    borrowerPhoto: isLib && loan && loan.photo ? loan.photo : '',
+    borrowerPhoto: '',
   };
   if (syncBC) syncBC.postMessage(payload);
-  toast(`Pulling ${b.no || b.id} out in 3D → Rack #${b.r}, Row ${b.rw}`);
+  toast(`Showing ${b.no || b.id} in 3D → Rack ${b.r}, Shelf ${b.rw}`);
   const qs = new URLSearchParams({
     rack: b.r, row: b.rw, book: b.no || b.id, title: b.t, status: statusOf(b)
   }).toString();
   const alreadyLoaded = mapLoaded;
   pendingMapPayload = payload;
+  const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (switchToMap) {
     activeView = 'map';
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-map'));
@@ -2450,12 +2618,13 @@ function locateIn3D(b, switchToMap = true) {
   ensureMapMounted(qs);
   if (alreadyLoaded) {
     const frame = document.getElementById('map-iframe');
-    setTimeout(() => frame.contentWindow?.postMessage(payload, '*'), 120);
+    setTimeout(() => frame.contentWindow?.postMessage(payload, tgtOrigin), 120);
   }
 }
 
-// Listen for live Borrow/Return actions coming directly from inside the 3D VR Book!
+// Listen for live Borrow/Return actions coming directly from inside the 3D VR Book (same-origin verified!)
 window.addEventListener('message', e => {
+  if (location.origin && location.origin !== 'null' && e.origin !== location.origin) return;
   if (!e.data || e.data.type !== 'kiosk_action_book') return;
   const b = bookById.get(e.data.bookId);
   if (!b) return;
@@ -2688,12 +2857,13 @@ function openBookPreviewModal(bookId) {
         ${b._en ? `<div style="font-size:14px;color:var(--sage);font-weight:700;margin-top:2px;">${esc(b._en)}</div>` : ''}
         <div style="font-size:13.5px;color:var(--ink-2);margin-top:4px;font-weight:600;">${esc(b.a || 'Author not listed · लेखक अज्ञात')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
         <div style="font-size:12px;color:var(--sage);font-weight:700;margin-top:6px;">${esc(cm.en)} · ${esc(cm.label)}${b.rt ? ` <span class="rt-badge" style="background:var(--ochre-soft);color:#785310;">PDF: ${esc(b.rt)}</span>` : ''}</div>
-        <div class="addr-strip" style="margin-top:10px;background:var(--bg-warm);">▦ ${esc(fmtAddr(b))}</div>
+        <div class="addr-strip" style="margin-top:10px;background:var(--bg-warm);">▦ ${esc(fmtPlace(b))}</div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:12px;background:var(--surface-soft);padding:10px;border-radius:14px;">
           <div style="width:62px;height:62px;background:#FFF;border-radius:8px;padding:3px;flex-shrink:0;">${makeQrSvg(qrPayload)}</div>
           <div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">
-            <div><strong class="mono">${esc(b.no || b.id)}</strong> · QR: <span class="mono">${esc(qrPayload)}</span></div>
+            <div><strong>Book number:</strong> <span class="mono">${esc(b.no || '—')}</span></div>
             <div>Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong> · Copies: <strong>${copies}</strong></div>
+            <button type="button" class="btn-soft" id="bp-share" style="margin-top:6px;padding:4px 10px;font-size:11px;">↗ Share / Copy Link</button>
           </div>
         </div>
       </div>
@@ -2734,21 +2904,29 @@ function openBookPreviewModal(bookId) {
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${st === 'available' ? `<button class="btn-soft terra" id="bp-borrow">${role === 'librarian' ? 'Issue Book' : 'Book QR Pass'}</button>` : `<button class="btn-soft ochre" id="bp-hold">Reserve</button>`}
         ${role !== 'librarian' && st === 'issued' ? `<button class="btn-soft sage" id="bp-ret-req">Return Request</button>` : ''}
-        ${role === 'librarian' ? `<button class="btn-soft" id="bp-edit">Edit</button>` : ''}
-        <button class="btn-main" id="bp-3d">Open in 3D Shelf</button>
+        ${role === 'librarian' ? `<button class="btn-soft" id="bp-print1">🖨 Print 1 Label</button><button class="btn-soft" id="bp-edit">Edit</button>` : ''}
+        ${b.r >= 1 ? `<button class="btn-main" id="bp-3d">Show in 3D</button>` : ''}
       </div>
     </div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
   document.querySelectorAll('[data-rel-book]').forEach(btn => btn.onclick = () => openBookPreviewModal(btn.dataset.relBook));
-  document.getElementById('bp-3d').onclick = () => { closeModal(); locateIn3D(b, true); };
+  document.getElementById('bp-3d')?.addEventListener('click', () => { closeModal(); locateIn3D(b, true); });
+  document.getElementById('bp-share')?.addEventListener('click', () => {
+    const shareUrl = `${location.origin}${location.pathname}?book=${encodeURIComponent(b.id)}`;
+    if (navigator.share) navigator.share({ title: b.t, text: `${b.t} (${b.no || b.id}) — ${fmtPlace(b)}`, url: shareUrl }).catch(() => {});
+    else navigator.clipboard?.writeText(shareUrl).then(() => toast('Public book link copied!')).catch(() => toast(shareUrl));
+  });
+  document.getElementById('bp-print1')?.addEventListener('click', () => { closeModal(); openSingleLabelPrint(b.id); });
   document.getElementById('bp-borrow')?.addEventListener('click', () => openSelfBorrowModal(b.id));
   document.getElementById('bp-ret-req')?.addEventListener('click', () => openStudentReturnModal(b.id));
   document.getElementById('bp-hold')?.addEventListener('click', () => openHoldModal(b.id));
   document.getElementById('bp-edit')?.addEventListener('click', () => openEditBookModal(b.id));
   const setBookStatus = (newSt, label) => {
     snapshotUndo();
-    state.overrides[b.id] = Object.assign({}, state.overrides[b.id] || {}, { s: newSt });
+    const ov = Object.assign({}, state.overrides[b.id] || {}, { st: newSt || 'available' });
+    delete ov.s;
+    state.overrides[b.id] = ov;
     rebuildBookIndex(); persist(); renderCurrent(); toast(`Marked "${b.t}" as ${label}`);
     openBookPreviewModal(b.id);
   };
@@ -2784,7 +2962,14 @@ function openBookPreviewModal(bookId) {
     const authorName = document.getElementById('bp-n-who')?.value.trim() || (role === 'librarian' ? 'Librarian' : 'Student');
     if (window.RJC_CLOUD?.mode === 'd1') {
       const r = await fetch('/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId: b.id, authorName, noteType, noteText: txt }) });
-      if (!r.ok) return toast('Could not save note');
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return toast(d.error || 'Could not save note');
+      if (d.privateReport) {
+        document.getElementById('bp-n-txt').value = '';
+        toast('Issue report sent privately to the librarian.');
+        loadNotes();
+        return;
+      }
       window.RJC_CLOUD.noteCounts = window.RJC_CLOUD.noteCounts || {};
       window.RJC_CLOUD.noteCounts[b.id] = (window.RJC_CLOUD.noteCounts[b.id] || 0) + 1;
     } else {
@@ -3089,250 +3274,536 @@ function renderFindResults() {
 }
 
 // =========================================================================
-// 6. RENDER: LIBRARIAN DESK (ISSUE / RETURN / OVERDUE / HOLDS / NO-DUES)
+// 6. RENDER: LIBRARY DESK (4 ACTIONS, INLINE SCAN, EXACT COPIES & QUEUES)
 // =========================================================================
+let deskMode = 'lookup'; // 'lookup' | 'issue' | 'return' | 'student'
+let deskPage = 1;
+const DESK_PAGE_SIZE = 20;
+let deskCamStream = null, deskCamLoop = null, deskCamRunning = false;
+let selectedTapBookId = null;
+
+function stopDeskCam() {
+  deskCamRunning = false;
+  if (deskCamLoop) { cancelAnimationFrame(deskCamLoop); deskCamLoop = null; }
+  if (deskCamStream) { deskCamStream.getTracks().forEach(t => t.stop()); deskCamStream = null; }
+  const wrap = document.getElementById('desk-inline-cam');
+  if (wrap) wrap.classList.remove('open');
+  const btn = document.getElementById('btn-desk-cam');
+  if (btn) btn.textContent = '📷 Open Camera';
+}
+
+async function toggleDeskCam() {
+  if (deskCamRunning) { stopDeskCam(); return; }
+  if (!navigator.mediaDevices?.getUserMedia) return toast('Camera unavailable — use USB scanner or type a book number.');
+  try {
+    try { deskCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); }
+    catch { deskCamStream = await navigator.mediaDevices.getUserMedia({ video: true }); }
+    const wrap = document.getElementById('desk-inline-cam');
+    const vid = document.getElementById('desk-cam-vid');
+    const ov = document.getElementById('desk-cam-ov');
+    const octx = ov.getContext('2d');
+    const work = document.createElement('canvas');
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+    vid.srcObject = deskCamStream; await vid.play();
+    wrap.classList.add('open');
+    document.getElementById('btn-desk-cam').textContent = 'Close Camera';
+    deskCamRunning = true;
+    const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] }) : null;
+    let lastVal = '', lastAt = 0;
+    const tick = async () => {
+      if (!deskCamRunning) return;
+      if (vid.videoWidth > 0) {
+        ov.width = vid.videoWidth; ov.height = vid.videoHeight;
+        let hit = null, pts = null;
+        if (det) { try { const hs = await det.detect(vid); if (hs.length) { hit = hs[0].rawValue; pts = hs[0].cornerPoints; } } catch {} }
+        if (!hit && typeof window.jsQR === 'function') {
+          work.width = vid.videoWidth; work.height = vid.videoHeight;
+          wctx.drawImage(vid, 0, 0);
+          const img = wctx.getImageData(0, 0, work.width, work.height);
+          const qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if (qr?.data) { hit = qr.data; pts = [qr.location.topLeftCorner, qr.location.topRightCorner, qr.location.bottomRightCorner, qr.location.bottomLeftCorner]; }
+        }
+        octx.clearRect(0, 0, ov.width, ov.height);
+        if (pts?.length >= 3) {
+          octx.strokeStyle = '#34D399'; octx.lineWidth = 4; octx.beginPath();
+          pts.forEach((p, i) => i ? octx.lineTo(p.x, p.y) : octx.moveTo(p.x, p.y));
+          octx.closePath(); octx.stroke();
+        }
+        if (hit && (hit !== lastVal || Date.now() - lastAt > 2500)) {
+          lastVal = hit; lastAt = Date.now();
+          document.getElementById('desk-scan').value = hit;
+          lookupDeskQuery(hit);
+        }
+      }
+      deskCamLoop = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (err) { toast('Could not open camera: ' + err.message); }
+}
+
+function setDeskMode(mode) {
+  deskMode = mode;
+  document.querySelectorAll('[data-desk-mode]').forEach(b => b.classList.toggle('active', b.dataset.deskMode === mode));
+  const meta = {
+    lookup:  ['Scan Book · माहिती पहा', 'Lookup never changes a loan. USB scanners work automatically here.', 'Scan or type a book number, title, or QR code…'],
+    issue:   ['Issue Book · पुस्तक द्या', 'Select a verified copy and borrower, confirm handover, and receive a saved due date.', 'Scan the physical copy to issue…'],
+    return:  ['Return Book · जमा करा', 'Scan the returned copy, verify condition, and close its exact active loan.', 'Scan the returned physical copy…'],
+    student: ['Find Student · विद्यार्थी', 'Search by name or student ID to check loans, history, and whether all books are returned.', 'Type student name or ID (e.g. M-101)…'],
+  }[mode] || ['Scan Book', '', 'Scan or type…'];
+  const tEl = document.getElementById('desk-mode-title'); if (tEl) tEl.textContent = meta[0];
+  const hEl = document.getElementById('desk-mode-hint'); if (hEl) hEl.textContent = meta[1];
+  const iEl = document.getElementById('desk-scan'); if (iEl) iEl.placeholder = meta[2];
+  if (mode === 'student') {
+    deskTab = 'nodues'; deskPage = 1;
+    document.querySelectorAll('[data-desk-tab]').forEach(x => x.classList.toggle('active', x.dataset.deskTab === 'nodues'));
+    renderDeskList();
+  } else if (mode === 'return') {
+    deskTab = 'pending'; deskPage = 1;
+    document.querySelectorAll('[data-desk-tab]').forEach(x => x.classList.toggle('active', x.dataset.deskTab === 'pending'));
+    renderDeskList();
+  }
+  renderDeskHydrated();
+}
+
 function renderDeskKPIs() {
   const active = state.loans.filter(l => !l.returnedAt);
   const overdue = active.filter(isOverdue);
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const dueToday = active.filter(l => l.dueAt === todayStr);
-  const pendCnt = (state.returnRequests || []).filter(r => r.status === 'pending').length;
-  document.getElementById('desk-kpis').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">Total Catalog</div><div class="kpi-val">${books.length.toLocaleString()}</div><div class="kpi-sub">All 32 racks mapped</div></div>
-    <div class="kpi-card"><div class="kpi-label">Currently Issued</div><div class="kpi-val" style="color:var(--sage);">${active.length}</div><div class="kpi-sub">${dueToday.length} due today</div></div>
-    <div class="kpi-card" style="cursor:pointer;" id="kpi-pending-ret"><div class="kpi-label">Pending Returns</div><div class="kpi-val" style="color:${pendCnt?'var(--terra)':'var(--ink)'};">${pendCnt}</div><div class="kpi-sub">Student drop box queue</div></div>
-    <div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-val" style="color:${overdue.length?'var(--terra)':'var(--ink)'};">${overdue.length}</div><div class="kpi-sub">Ready for reminder slips</div></div>
-    <div class="kpi-card"><div class="kpi-label">Waitlist Holds</div><div class="kpi-val" style="color:var(--ochre);">${state.holds.length}</div><div class="kpi-sub">Auto-alert on return</div></div>
-  `;
-  document.getElementById('kpi-pending-ret')?.addEventListener('click', () => {
-    deskTab = 'pending';
-    document.querySelectorAll('[data-desk-tab]').forEach(x => x.classList.toggle('active', x.dataset.deskTab === 'pending'));
-    renderDeskList();
-  });
+  const pendCnt = (state.returnRequests || []).filter(r => r.status === 'pending' || r.status === 'needs_review').length;
+  const cardCnt = (state.studentRequests || []).filter(r => r.status === 'pending').length;
+  const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = `(${v})`; };
+  s('dt-cnt-issued', active.length);
+  s('dt-cnt-overdue', overdue.length);
+  s('dt-cnt-holds', state.holds.length);
+  s('dt-cnt-cards', cardCnt);
+  const pb = document.getElementById('pend-tab-badge');
+  if (pb) { pb.textContent = String(pendCnt); pb.style.display = pendCnt ? 'inline-flex' : 'none'; }
+}
+
+function isRetiredQr(code) {
+  return Boolean(window.RJC_CLOUD?.retiredQr?.includes(code));
+}
+
+function parseScannedLocation(raw) {
+  const s = String(raw || '').trim();
+  if (/^RJC-LINE\|/i.test(s)) return { type: 'line', code: s.split('|')[1] || '' };
+  if (/^RJC-RACK\|/i.test(s)) return { type: 'rack', rack: parseInt((s.split('|')[2] || '').replace(/\D/g, ''), 10) };
+  if (/^RJC-SHELF\|/i.test(s)) {
+    const p = s.split('|');
+    return { type: 'shelf', rack: parseInt((p[2] || '').replace(/\D/g, ''), 10), row: parseInt((p[3] || '').replace(/\D/g, ''), 10) };
+  }
+  try {
+    if (s.startsWith('http://') || s.startsWith('https://')) {
+      const u = new URL(s);
+      if (u.searchParams.get('book')) return { type: 'book', id: u.searchParams.get('book') };
+      if (u.searchParams.get('loc')) return { type: 'loc', loc: u.searchParams.get('loc') };
+    }
+  } catch {}
+  return null;
 }
 
 function lookupDeskQuery(raw) {
-  const q = raw.trim();
+  const q = String(raw || '').trim();
+  const choiceBox = document.getElementById('desk-copy-choices');
+  if (choiceBox) choiceBox.innerHTML = '';
   if (!q) return;
-  // Support permanent opaque QR (`RJC|<id>`) + legacy multi-field `RJC|<id>|...` + optional custom qrAlias!
+
+  if (isRetiredQr(q)) {
+    deskSelectedBookId = null; renderDeskHydrated(); beep(false);
+    return toast(`Sticker "${q}" was retired. Scan the replacement sticker or look up by title.`);
+  }
+  const locHit = parseScannedLocation(q);
+  if (locHit?.type === 'rack' || locHit?.type === 'shelf' || locHit?.type === 'line') {
+    beep(true);
+    return toast(`That is a ${locHit.type.toUpperCase()} sign (${q}), not a book sticker.`);
+  }
+  if (locHit?.type === 'book') {
+    const byUrlId = bookById.get(locHit.id);
+    if (byUrlId) { deskSelectedBookId = byUrlId.id; renderDeskHydrated(); beep(true); return; }
+  }
+  // Student ID lookup (RJC-MEM| or direct member ID in Student mode)
+  if (/^RJC-MEM\|/i.test(q)) {
+    const mid = q.split('|')[1];
+    const m = state.members.find(x => x.id.toUpperCase() === mid.toUpperCase());
+    if (m) {
+      setDeskMode('student');
+      const lq = document.getElementById('desk-list-q'); if (lq) { lq.value = m.id; deskPage = 1; renderDeskList(); }
+      beep(true); toast(`Loaded member: ${m.name}`); return;
+    }
+  }
+  if (deskMode === 'student') {
+    const lq = document.getElementById('desk-list-q'); if (lq) { lq.value = q; deskPage = 1; renderDeskList(); }
+    beep(true); return;
+  }
+  // Permanent opaque QR (`RJC|<id>`) or custom qrAlias
   if (q.startsWith('RJC|')) {
     const token = q.split('|')[1];
-    const byId = bookById.get(token) || books.find(x => (x.qrAlias || '') === q || (x.qrAlias || '') === token);
+    const byId = books.find(x => (x.qrAlias || '') === q || (x.qrAlias || '') === token) || bookById.get(token);
     if (byId) { deskSelectedBookId = byId.id; renderDeskHydrated(); beep(true); return; }
   }
+  const byAlias = books.find(x => (x.qrAlias || '') === q);
+  if (byAlias) { deskSelectedBookId = byAlias.id; renderDeskHydrated(); beep(true); return; }
   const byExactId = bookById.get(q.toUpperCase());
   if (byExactId) { deskSelectedBookId = byExactId.id; renderDeskHydrated(); beep(true); return; }
-  const matches = booksByNo.get(q.toUpperCase());
-  if (matches && matches.length) {
-    deskSelectedBookId = matches[0].id;
-    renderDeskHydrated(); beep(true);
-    if (matches.length > 1) toast(`Note: ${matches.length} books share legacy code "${q}" — pick the exact title inside Desk.`);
+
+  // Duplicate Book Number check: NEVER silently pick matches[0]!
+  const matches = booksByNo.get(q.toUpperCase()) || [];
+  if (matches.length === 1) {
+    deskSelectedBookId = matches[0].id; renderDeskHydrated(); beep(true); return;
+  }
+  if (matches.length > 1) {
+    deskSelectedBookId = null; renderDeskHydrated(); beep(true);
+    choiceBox.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--terra);">⚠ ${matches.length} copies share Book No "${esc(q)}" — choose the exact copy:</div>` +
+      matches.map(m => `<button type="button" class="loan-row" data-pick-copy="${esc(m.id)}" style="text-align:left;cursor:pointer;width:100%;"><div class="loan-meta"><h4>${esc(m.t)}</h4><p class="mono">${esc(m.id)} · ${esc(fmtPlace(m))} · ${statusOf(m).toUpperCase()}</p></div><span class="status-pill st-${statusOf(m)}">Choose</span></button>`).join('');
+    choiceBox.querySelectorAll('[data-pick-copy]').forEach(btn => btn.onclick = () => {
+      deskSelectedBookId = btn.dataset.pickCopy; choiceBox.innerHTML = ''; renderDeskHydrated(); beep(true);
+    });
     return;
   }
   const ql = q.toLowerCase();
-  const fuzzy = books.find(b => b._q.includes(ql));
-  if (fuzzy) { deskSelectedBookId = fuzzy.id; renderDeskHydrated(); beep(true); }
-  else { beep(false); toast(`No book matched "${q}"`); }
+  const fuzzy = books.filter(b => b._q.includes(ql)).slice(0, 6);
+  if (fuzzy.length === 1) { deskSelectedBookId = fuzzy[0].id; renderDeskHydrated(); beep(true); return; }
+  if (fuzzy.length > 1) {
+    deskSelectedBookId = null; renderDeskHydrated(); beep(true);
+    choiceBox.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--ink-2);">Select the exact copy (${fuzzy.length}+ matches):</div>` +
+      fuzzy.map(m => `<button type="button" class="loan-row" data-pick-copy="${esc(m.id)}" style="text-align:left;cursor:pointer;width:100%;"><div class="loan-meta"><h4>${esc(m.t)}</h4><p>${esc(m.no || m.id)} · ${esc(fmtPlace(m))} · ${statusOf(m).toUpperCase()}</p></div><span class="status-pill st-${statusOf(m)}">Select</span></button>`).join('');
+    choiceBox.querySelectorAll('[data-pick-copy]').forEach(btn => btn.onclick = () => {
+      deskSelectedBookId = btn.dataset.pickCopy; choiceBox.innerHTML = ''; renderDeskHydrated(); beep(true);
+    });
+    return;
+  }
+  // Failed lookup ALWAYS clears stale selection!
+  deskSelectedBookId = null; renderDeskHydrated(); beep(false);
+  toast(`No book matched "${q}"`);
 }
 
 function renderDeskHydrated() {
   const box = document.getElementById('desk-hydrated');
   if (!deskSelectedBookId || !bookById.has(deskSelectedBookId)) {
-    box.innerHTML = `<div class="hydrated-card" style="text-align:center;color:var(--ink-3);padding:34px 18px;">
-      Scan any book barcode or type a code like <strong class="mono">JC8585</strong> or <strong class="mono">RK969</strong> to see full details, shelf location, and issue/return actions instantaneously.
+    box.innerHTML = `<div class="hydrated-card" style="text-align:center;color:var(--ink-3);padding:30px 16px;">
+      Scan any book QR / barcode or type a Book No like <strong class="mono">JC8585</strong>. Duplicate numbers will ask you to choose the exact copy.
     </div>`;
     return;
   }
   const b = bookById.get(deskSelectedBookId);
   const cm = CATS[b.c] || CATS.other;
+  const st = statusOf(b);
   const loan = activeLoanFor(b.id);
   const mem = loan ? memberById(loan.memberId) : null;
   const holds = holdsFor(b.id);
   const sameTitle = books.filter(x => x.t === b.t && x.id !== b.id);
   const availOther = sameTitle.filter(x => statusOf(x) === 'available');
-  const memberOpts = state.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.cls)} · Roll ${esc(m.roll)})</option>`).join('');
+  const memberOpts = `<option value="">Select a student or teacher…</option>` +
+    state.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.cls)} · ${esc(m.id)})</option>`).join('');
+  const isBlockedCond = st === 'lost' || st === 'repair';
+  const defaultDays = Number(window.RJC_CLOUD?.settings?.loan_days || 14);
+  const needPhoto = Boolean(window.RJC_CLOUD?.mode === 'd1' && (window.RJC_CLOUD?.settings?.require_consent_photo ?? true));
 
   box.innerHTML = `<div class="hydrated-card">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
       <div>
-        <div style="font-size:11px;font-weight:700;color:${cm.color};text-transform:uppercase;letter-spacing:.05em;">${esc(cm.en)} · ${esc(cm.label)} · ${esc(b.no || 'No legacy code')} · ${b.id}</div>
+        <div style="font-size:11px;font-weight:700;color:${cm.color};text-transform:uppercase;letter-spacing:.05em;">${esc(cm.en)} · ${esc(cm.label)} · Book No: ${esc(b.no || '—')}</div>
         <h4 style="font-size:19px;font-weight:800;margin-top:3px;">${esc(b.t)}</h4>
         ${b._en ? `<div style="font-size:12.5px;color:var(--sage);font-weight:600;">${esc(b._en)}</div>` : ''}
-        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : 'Author not listed'} · Price: <strong>${b.pr != null ? '₹' + b.pr : '—'}</strong></div>
+        <div style="font-size:13px;color:var(--ink-2);margin-top:2px;">${b.a ? esc(b.a) + (b._aen ? ` · ${esc(b._aen)}` : '') : 'Author not listed'} · Copy ID: <span class="mono">${esc(b.id)}</span></div>
       </div>
-      <button class="btn-soft sage" id="dh-3d">3D ↗</button>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+        ${b.r >= 1 ? `<button class="btn-soft sage" id="dh-3d" type="button" style="padding:6px 10px;font-size:11.5px;">3D ↗</button>` : ''}
+        <button class="btn-soft" id="dh-print1" type="button" style="padding:6px 10px;font-size:11.5px;">🖨 1 Label</button>
+      </div>
     </div>
-    <div class="addr-strip" style="background:var(--surface);">▦ Home Shelf: <strong>Rack #${b.r} · Row ${b.rw} · Pos ${b.ps} · ${esc(b.b)}</strong></div>
-    ${sameTitle.length ? `<div style="font-size:12px;color:var(--sage);font-weight:600;">${availOther.length} of ${sameTitle.length} other copy/copies available right now ${availOther.length ? `(${availOther.slice(0,2).map(x=>`${x.no} on R${x.r}`).join(', ')})` : ''}.</div>` : ''}
-    ${holds.length ? `<div style="font-size:12px;color:var(--ochre);font-weight:700;">⏳ Waitlist: ${holds.map(h => esc(memberById(h.memberId).name)).join(', ')}</div>` : ''}
+    <div class="addr-strip" style="background:var(--surface);">▦ Home Shelf: <strong>${esc(fmtPlace(b))}</strong></div>
+    ${sameTitle.length ? `<div style="font-size:12px;color:var(--sage);font-weight:600;">${availOther.length} of ${sameTitle.length} other copy/copies available right now.</div>` : ''}
+    ${holds.length ? `<div style="font-size:12px;color:var(--ochre);font-weight:700;">⏳ Reserved by: ${holds.map(h => esc(memberById(h.memberId).name)).join(', ')}</div>` : ''}
 
-    ${loan ? `
+    ${isBlockedCond ? `
+      <div style="background:#FDE7E3;padding:12px;border-radius:12px;color:#992B1B;font-size:12.5px;font-weight:700;">
+        This copy is marked <strong>${st === 'lost' ? 'Missing / Lost' : 'Damaged / Under Repair'}</strong> and cannot be issued until cleared in Edit Details.
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-soft" id="dh-edit">Edit Details</button></div>
+    ` : loan ? `
       <div style="background:var(--terra-soft);padding:14px;border-radius:14px;">
         <div style="font-weight:800;color:var(--terra);">Issued to ${esc(mem.name)} (${esc(mem.cls)})</div>
-        <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Issued ${fmtDate(loan.issuedAt)} · Due <strong>${fmtDate(loan.dueAt)}</strong> ${isOverdue(loan) ? '· OVERDUE' : ''}</div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          <button class="btn-main" id="dh-return">✓ Return to R${b.r} · Row ${b.rw}</button>
-          <button class="btn-soft" id="dh-renew">+7d Renew</button>
-          <button class="btn-soft" id="dh-slip">Reminder Slip</button>
+        <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Issued ${fmtDate(loan.issuedAt)} · Due <strong>${fmtDate(loan.dueAt)}</strong>${isOverdue(loan) ? ' · <strong>OVERDUE</strong>' : ''} · Renews: ${loan.renewCount || 0}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+          <select id="dh-ret-cond" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(42,33,26,.16);background:#FFF;font-size:12px;font-weight:600;">
+            <option value="good">Condition: Good</option>
+            <option value="damaged">Condition: Damaged (Send to Repair)</option>
+          </select>
+          <button class="btn-main" id="dh-return" type="button">Confirm Return</button>
+          <button class="btn-soft" id="dh-renew" type="button">+7d Renew</button>
+          <button class="btn-soft" id="dh-slip" type="button">Reminder Slip</button>
         </div>
       </div>
     ` : `
       <div class="form-row">
-        <div class="field"><label>Borrower</label><select id="dh-member">${memberOpts}</select></div>
+        <div class="field"><label>Borrower *</label><select id="dh-member">${memberOpts}</select></div>
         <div class="field"><label>Loan Period</label>
-          <select id="dh-days"><option value="7">7 Days (Primary)</option><option value="14" selected>14 Days (High School)</option><option value="30">30 Days (Teacher)</option></select>
+          <select id="dh-days"><option value="7" ${defaultDays===7?'selected':''}>7 Days (Primary)</option><option value="14" ${defaultDays===14?'selected':''}>14 Days (Standard)</option><option value="30" ${defaultDays>=30?'selected':''}>30 Days (Teacher)</option></select>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-        <button class="btn-main" id="dh-issue">Issue Book Now</button>
-        <button class="btn-soft ochre" id="dh-hold">Add Waitlist Hold</button>
-        <button class="btn-soft" id="dh-edit">Edit Details</button>
+      ${needPhoto ? `<div style="font-size:11.5px;color:#785310;background:var(--ochre-soft);padding:8px 10px;border-radius:10px;">Consent photo rule is ON — use <strong>Issue with Camera Photo</strong> below or toggle in Settings → Library Rules.</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn-main" id="dh-issue" type="button">${needPhoto ? 'Issue with Camera Photo' : 'Confirm & Issue Book'}</button>
+        <button class="btn-soft ochre" id="dh-hold" type="button">Reserve</button>
+        <button class="btn-soft" id="dh-edit" type="button">Edit Details</button>
       </div>
     `}
   </div>`;
 
-  document.getElementById('dh-3d').addEventListener('click', () => locateIn3D(b));
-  if (loan) {
-    document.getElementById('dh-return').addEventListener('click', () => returnLoan(loan.id));
-    document.getElementById('dh-renew').addEventListener('click', () => {
-      snapshotUndo();
-      const d = new Date(loan.dueAt); d.setDate(d.getDate() + 7);
-      loan.dueAt = d.toISOString().slice(0, 10);
-      loan.renewCount = (loan.renewCount || 0) + 1;
-      persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList();
+  document.getElementById('dh-3d')?.addEventListener('click', () => locateIn3D(b));
+  document.getElementById('dh-print1')?.addEventListener('click', () => openSingleLabelPrint(b.id));
+  document.getElementById('dh-edit')?.addEventListener('click', () => openEditBookModal(b.id));
+  if (loan && !isBlockedCond) {
+    document.getElementById('dh-return').addEventListener('click', () => {
+      const cond = document.getElementById('dh-ret-cond').value;
+      returnLoan(loan.id, cond);
+    });
+    document.getElementById('dh-renew').addEventListener('click', async () => {
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const res = await fetch('/api/renew', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ loanId: loan.id, days: 7 }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) { beep(false); return toast(d.error || 'Renewal rejected — not synced'); }
+        loan.dueAt = d.dueAt; loan.renewCount = d.renewCount;
+      } else {
+        snapshotUndo();
+        const base = String(loan.dueAt || todayIST()).slice(0, 10);
+        const dt = new Date((base < todayIST() ? todayIST() : base) + 'T00:00:00Z');
+        dt.setUTCDate(dt.getUTCDate() + 7);
+        loan.dueAt = dt.toISOString().slice(0, 10);
+        loan.renewCount = (loan.renewCount || 0) + 1;
+      }
+      persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
       toast(`Renewed until ${fmtDate(loan.dueAt)}`);
     });
     document.getElementById('dh-slip').addEventListener('click', () => openReminderSlip(loan));
-  } else {
-    document.getElementById('dh-issue').addEventListener('click', () => {
+  } else if (!isBlockedCond) {
+    document.getElementById('dh-issue').addEventListener('click', async () => {
+      if (needPhoto) { openSelfBorrowModal(b.id); return; }
       const mId = document.getElementById('dh-member').value;
-      const days = Number(document.getElementById('dh-days').value);
+      if (!mId) { beep(false); return toast('Please choose a student or teacher first.'); }
+      const days = Number(document.getElementById('dh-days').value) || defaultDays;
       const memObj = memberById(mId);
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const r = await fetch('/api/checkout', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ bookId: b.id, memberId: mId, days, deviceLabel: 'Desk' })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { beep(false); return toast('Not issued: ' + (d.error || 'server rejected')); }
+        state.loans.unshift(d.loan);
+        state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mId));
+        rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
+        toast(`Issued "${b.t}" to ${memObj.name} (due ${fmtDate(d.loan.dueAt)})`);
+        return;
+      }
       const currentCount = state.loans.filter(l => l.memberId === mId && !l.returnedAt).length;
-      if (currentCount >= (memObj.limit || 2) && !confirm(`${memObj.name} already has ${currentCount} book(s) issued (limit ${memObj.limit||2}). Issue anyway?`)) return;
+      if (currentCount >= (memObj.limit || 2)) { beep(false); return toast(`${memObj.name} reached borrow limit (${currentCount}/${memObj.limit || 2}).`); }
       snapshotUndo();
-      state.loans.unshift({
-        id: 'LN-' + Date.now(),
-        bookId: b.id,
-        memberId: mId,
-        issuedAt: daysFromNow(0),
-        dueAt: daysFromNow(days),
-        returnedAt: null,
-        renewCount: 0,
-      });
-      // Fulfill hold if same member had reserved
+      const dueStr = daysFromNow(days);
+      state.loans.unshift({ id: 'LN-' + crypto.randomUUID().slice(0, 8), bookId: b.id, memberId: mId, issuedAt: todayIST(), dueAt: dueStr, returnedAt: null, renewCount: 0 });
       state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mId));
-      rebuildBookIndex(); persist();
-      if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.checkout(b.id, mId, '');
-      renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
-      toast(`Issued "${b.t}" to ${memObj.name} (due ${fmtDate(daysFromNow(days))})`);
+      rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
+      toast(`Issued "${b.t}" to ${memObj.name} (due ${fmtDate(dueStr)})`);
     });
     document.getElementById('dh-hold').addEventListener('click', () => openHoldModal(b.id));
-    document.getElementById('dh-edit').addEventListener('click', () => openEditBookModal(b.id));
   }
 }
 
-function returnLoan(loanId) {
+async function returnLoan(loanId, condition = 'good') {
   const loan = state.loans.find(l => l.id === loanId);
   if (!loan) return;
-  snapshotUndo();
-  loan.returnedAt = new Date().toISOString();
   const b = bookById.get(loan.bookId);
+  if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+    const r = await fetch('/api/return', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ loanId: loan.id, bookId: loan.bookId, condition })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { beep(false); return toast('Return not saved: ' + (d.error || 'server error')); }
+    loan.returnedAt = d.returnedAt;
+    if (condition === 'damaged') {
+      const ov = Object.assign({}, state.overrides[loan.bookId] || {}, { st: 'repair' }); delete ov.s;
+      state.overrides[loan.bookId] = ov;
+    }
+    (state.returnRequests || []).forEach(rq => { if (rq.loanId === loan.id && rq.status === 'pending') rq.status = 'approved'; });
+  } else {
+    snapshotUndo();
+    loan.returnedAt = new Date().toISOString();
+    if (condition === 'damaged') {
+      const ov = Object.assign({}, state.overrides[loan.bookId] || {}, { st: 'repair' }); delete ov.s;
+      state.overrides[loan.bookId] = ov;
+    }
+  }
   const holds = holdsFor(loan.bookId);
-  rebuildBookIndex(); persist();
-  if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.returnBook(loan.bookId);
-  renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
-  if (holds.length) toast(`Returned! ⏳ Alert: ${memberById(holds[0].memberId).name} has a HOLD on "${b.t}".`);
-  else toast(`Returned! Place "${b.t}" back on Rack #${b.r} · Row ${b.rw} · Pos ${b.ps}`);
+  rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
+  if (condition === 'damaged') toast(`Return confirmed — marked "${b?.t || ''}" Under Repair.`);
+  else if (holds.length) toast(`Return confirmed! Reserved for ${memberById(holds[0].memberId).name}.`);
+  else toast(`Return confirmed! Place back on ${fmtPlace(b)}.`);
 }
 
 function renderDeskList() {
   const el = document.getElementById('desk-list');
+  const pager = document.getElementById('desk-pager');
+  const q = (document.getElementById('desk-list-q')?.value || '').trim().toLowerCase();
   const active = state.loans.filter(l => !l.returnedAt);
+
+  const paginate = (arr, renderFn, emptyMsg) => {
+    if (!arr.length) {
+      el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:22px 0;text-align:center;">${emptyMsg}</p>`;
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+    const pages = Math.max(1, Math.ceil(arr.length / DESK_PAGE_SIZE));
+    deskPage = Math.max(1, Math.min(pages, deskPage));
+    const start = (deskPage - 1) * DESK_PAGE_SIZE;
+    const slice = arr.slice(start, start + DESK_PAGE_SIZE);
+    el.innerHTML = slice.map(renderFn).join('');
+    if (pager) {
+      pager.innerHTML = pages > 1
+        ? `<button class="pg-btn" id="dp-prev" ${deskPage===1?'disabled':''}>‹ Prev</button><span>Page <strong>${deskPage}</strong> of <strong>${pages}</strong> (${arr.length} items)</span><button class="pg-btn" id="dp-next" ${deskPage===pages?'disabled':''}>Next ›</button>`
+        : `<span>${arr.length} item(s)</span>`;
+      document.getElementById('dp-prev')?.addEventListener('click', () => { deskPage--; renderDeskList(); });
+      document.getElementById('dp-next')?.addEventListener('click', () => { deskPage++; renderDeskList(); });
+    }
+  };
+
   if (deskTab === 'issued' || deskTab === 'overdue') {
-    const arr = deskTab === 'overdue' ? active.filter(isOverdue) : active;
-    if (!arr.length) { el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:18px 0;">${deskTab==='overdue'?'No overdue books right now — nice work!':'No books currently issued. Scan a book on the left to issue.'}</p>`; return; }
-    el.innerHTML = arr.map(l => {
-      const b = bookById.get(l.bookId) || { t: 'Removed book', no: '', r: 1, rw: 1 };
+    const arr = (deskTab === 'overdue' ? active.filter(isOverdue) : active).filter(l => {
+      if (!q) return true;
+      const b = bookById.get(l.bookId) || {}; const m = memberById(l.memberId);
+      return `${b.t || ''} ${b.no || ''} ${m.name || ''} ${m.cls || ''} ${m.id || ''}`.toLowerCase().includes(q);
+    });
+    paginate(arr, l => {
+      const b = bookById.get(l.bookId) || { t: 'Removed copy', no: '', r: 0, rw: 0 };
       const m = memberById(l.memberId);
       const od = isOverdue(l);
       return `<div class="loan-row ${od?'overdue':''}">
-        <div style="display:flex;align-items:center;gap:11px;">
-          ${l.photo ? `<img src="${l.photo}" alt="${esc(m.name)}" style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;" />` : `<div style="width:42px;height:42px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-weight:800;display:grid;place-items:center;flex-shrink:0;">${esc((m.name||'?')[0].toUpperCase())}</div>`}
-          <div class="loan-meta">
-            <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no)}</span></h4>
-            <p>${esc(m.name)} (${esc(m.cls)}) · Due <strong>${fmtDate(l.dueAt)}</strong> · Home: R${b.r}/Row ${b.rw}${l.photo?' · 📸':''}</p>
-          </div>
+        <div class="loan-meta">
+          <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no || b.id || '')}</span></h4>
+          <p>${esc(m.name)} (${esc(m.cls)}) · Due <strong>${fmtDate(l.dueAt)}</strong> · ${esc(fmtPlace(b))}</p>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-soft sage" data-ret="${l.id}">Return</button>
-          <button class="btn-soft" data-slp="${l.id}">Slip</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-soft sage" data-ret="${esc(l.id)}">Return</button>
+          <button class="btn-soft" data-slp="${esc(l.id)}">Slip</button>
         </div>
       </div>`;
-    }).join('');
+    }, deskTab === 'overdue' ? 'No overdue books right now.' : 'No books currently issued.');
     el.querySelectorAll('[data-ret]').forEach(x => x.addEventListener('click', () => returnLoan(x.dataset.ret)));
     el.querySelectorAll('[data-slp]').forEach(x => x.addEventListener('click', () => openReminderSlip(state.loans.find(l => l.id === x.dataset.slp))));
   } else if (deskTab === 'pending') {
-    const reqs = (state.returnRequests || []).filter(r => r.status === 'pending');
-    if (!reqs.length) { el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:18px 0;">No pending student return requests right now.</p>`; return; }
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="font-size:12px;color:var(--ink-2);">Verify each physical book in the Return Box, then approve:</span>
-      <button class="btn-soft sage" id="btn-approve-all-ret" style="padding:5px 11px;font-size:11.5px;">Approve All (${reqs.length})</button>
-    </div>` + reqs.map(rq => {
+    const reqs = (state.returnRequests || []).filter(r => (r.status === 'pending' || r.status === 'needs_review') && (!q || `${r.bookNo} ${r.studentName} ${r.studentCls} ${r.studentId}`.toLowerCase().includes(q)));
+    paginate(reqs, rq => {
       const b = bookById.get(rq.bookId) || { t: rq.bookNo || rq.bookId, no: rq.bookNo || '', r: 0, rw: 0 };
       const dmg = rq.condition === 'damaged';
-      return `<div class="loan-row ${dmg ? 'overdue' : ''}">
+      const boundOk = Boolean(rq.loanId && rq.activeLoanId === rq.loanId);
+      const reviewTag = rq.status === 'needs_review' ? ' · Needs Review' : (window.RJC_CLOUD?.mode === 'd1' && !boundOk ? ' · Unmatched Loan' : '');
+      return `<div class="loan-row ${dmg || rq.status === 'needs_review' ? 'overdue' : ''}">
         <div class="loan-meta">
           <h4>${esc(b.t)} <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(b.no || rq.bookNo)}</span></h4>
-          <p>Drop by <strong>${esc(rq.studentName)}</strong> (${esc(rq.studentCls || '—')})${rq.studentId ? ` · ID ${esc(rq.studentId)}` : ''} · <strong>${dmg ? '⚠ Damaged' : 'Good'}</strong>${rq.noteText ? ` · "${esc(rq.noteText)}"` : ''} · Home: R${b.r}/Row ${b.rw}</p>
+          <p><strong>${esc(rq.studentName)}</strong> (${esc(rq.studentCls || '—')})${rq.studentId ? ` · ${esc(rq.studentId)}` : ''} · <strong>${dmg ? 'Damaged' : 'Good'}</strong>${esc(reviewTag)}${rq.noteText ? ` · "${esc(rq.noteText)}"` : ''}</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-soft sage" data-rr-ok="${esc(rq.id)}">✓ Approve</button>
+          <button class="btn-soft sage" data-rr-ok="${esc(rq.id)}" data-rr-cond="${esc(rq.condition)}">Verify &amp; Approve</button>
           <button class="btn-soft terra" data-rr-no="${esc(rq.id)}">Dismiss</button>
         </div>
       </div>`;
-    }).join('');
-    const settleReq = async (id, action) => {
+    }, 'No pending student return requests right now.');
+    const settleReq = async (id, action, cond = 'good') => {
       const rq = (state.returnRequests || []).find(x => x.id === id);
       if (!rq) return;
-      snapshotUndo();
-      rq.status = action === 'approve' ? 'approved' : 'dismissed';
-      rq.reviewedAt = new Date().toISOString();
-      if (action === 'approve') {
-        const loan = activeLoanFor(rq.bookId);
-        if (loan) loan.returnedAt = rq.reviewedAt;
-        if (rq.condition === 'damaged') state.overrides[rq.bookId] = Object.assign({}, state.overrides[rq.bookId] || {}, { s: 'repair' });
-      }
-      rebuildBookIndex(); persist();
+      if (action === 'approve' && !confirm(`Confirm the physical book (${rq.bookNo || rq.bookId}) is in hand and inspected?`)) return;
       if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
-        try { await fetch(`/api/return-requests/${encodeURIComponent(id)}/${action}`, { method: 'POST' }); } catch (_) {}
+        const res = await fetch(`/api/return-requests/${encodeURIComponent(id)}/${action}`, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ physicalCheck: true, condition: cond })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (d.status === 'needs_review') rq.status = 'needs_review';
+          beep(false); renderDeskKPIs(); renderDeskList();
+          return toast(d.error || 'Could not settle request');
+        }
+        rq.status = d.status;
+        if (action === 'approve' && d.loanId) {
+          const loan = state.loans.find(l => l.id === d.loanId);
+          if (loan) loan.returnedAt = new Date().toISOString();
+          if (d.condition === 'damaged') {
+            const ov = Object.assign({}, state.overrides[rq.bookId] || {}, { st: 'repair' }); delete ov.s;
+            state.overrides[rq.bookId] = ov;
+          }
+        }
+      } else {
+        snapshotUndo();
+        rq.status = action === 'approve' ? 'approved' : 'dismissed';
+        rq.reviewedAt = new Date().toISOString();
+        if (action === 'approve') {
+          const loan = rq.loanId ? state.loans.find(l => l.id === rq.loanId && !l.returnedAt) : activeLoanFor(rq.bookId);
+          if (loan) loan.returnedAt = rq.reviewedAt;
+          if (cond === 'damaged' || rq.condition === 'damaged') {
+            const ov = Object.assign({}, state.overrides[rq.bookId] || {}, { st: 'repair' }); delete ov.s;
+            state.overrides[rq.bookId] = ov;
+          }
+        }
       }
-      renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
-      toast(action === 'approve' ? `Approved return for ${rq.bookNo || rq.bookId}!` : 'Request dismissed.');
+      rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
+      toast(action === 'approve' ? `Return confirmed for ${rq.bookNo || rq.bookId}.` : 'Request dismissed.');
     };
-    el.querySelectorAll('[data-rr-ok]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrOk, 'approve')));
+    el.querySelectorAll('[data-rr-ok]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrOk, 'approve', x.dataset.rrCond)));
     el.querySelectorAll('[data-rr-no]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrNo, 'dismiss')));
-    document.getElementById('btn-approve-all-ret')?.addEventListener('click', async () => {
-      if (!confirm(`Confirm all ${reqs.length} physical books are present in the Return Box?`)) return;
-      for (const rq of reqs) await settleReq(rq.id, 'approve');
-    });
   } else if (deskTab === 'holds') {
-    if (!state.holds.length) { el.innerHTML = `<p style="color:var(--ink-3);font-size:13px;padding:18px 0;">No active reservations / waitlist holds.</p>`; return; }
-    el.innerHTML = state.holds.map(h => {
+    const arr = state.holds.filter(h => {
+      if (!q) return true;
+      const b = bookById.get(h.bookId) || {}; const m = memberById(h.memberId);
+      return `${b.t || ''} ${b.no || ''} ${m.name || ''}`.toLowerCase().includes(q);
+    });
+    paginate(arr, h => {
       const b = bookById.get(h.bookId) || { t: '—', no: '' };
       const m = memberById(h.memberId);
-      return `<div class="loan-row"><div class="loan-meta"><h4>${esc(b.t)}</h4><p>Waiting: <strong>${esc(m.name)}</strong> (${esc(m.cls)}) · Status: ${statusOf(b)}</p></div>
-        <button class="btn-soft terra" data-rmhold="${h.id}">Clear</button></div>`;
-    }).join('');
-    el.querySelectorAll('[data-rmhold]').forEach(x => x.addEventListener('click', () => {
-      snapshotUndo(); state.holds = state.holds.filter(h => h.id !== x.dataset.rmhold); persist(); renderDeskKPIs(); renderDeskList();
+      return `<div class="loan-row"><div class="loan-meta"><h4>${esc(b.t)}</h4><p>Reserved for: <strong>${esc(m.name)}</strong> (${esc(m.cls)}) · ${statusOf(b).toUpperCase()}</p></div>
+        <button class="btn-soft terra" data-rmhold="${esc(h.id)}">Clear</button></div>`;
+    }, 'No active reservations right now.');
+    el.querySelectorAll('[data-rmhold]').forEach(x => x.addEventListener('click', async () => {
+      const hid = x.dataset.rmhold;
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const r = await fetch(`/api/holds/${encodeURIComponent(hid)}`, { method: 'DELETE' });
+        if (!r.ok) { beep(false); return toast('Could not clear reservation'); }
+      } else snapshotUndo();
+      state.holds = state.holds.filter(h => h.id !== hid);
+      rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskList();
     }));
+  } else if (deskTab === 'cards') {
+    const reqs = (state.studentRequests || []).filter(r => r.status === 'pending' && (!q || `${r.name} ${r.cls} ${r.roll}`.toLowerCase().includes(q)));
+    paginate(reqs, sr => `<div class="loan-row"><div class="loan-meta"><h4>${esc(sr.name)} (${esc(sr.cls)})</h4><p>Roll ${esc(sr.roll || '—')}${sr.phone ? ` · ${esc(sr.phone)}` : ''}</p></div>
+      <div style="display:flex;gap:6px;"><button class="btn-soft sage" data-sr-ok="${esc(sr.id)}">Approve Card</button><button class="btn-soft terra" data-sr-no="${esc(sr.id)}">Dismiss</button></div></div>`,
+      'No pending student card requests.');
+    const handleCardReq = async (id, act) => {
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const r = await fetch(`/api/student-requests/${encodeURIComponent(id)}/${act}`, { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { beep(false); return toast(d.error || 'Action failed'); }
+        const rec = state.studentRequests.find(x => x.id === id);
+        if (rec) rec.status = d.status;
+        if (act === 'approve' && d.memberId && rec) {
+          state.members.push({ id: d.memberId, name: rec.name, role: 'student', cls: rec.cls, roll: rec.roll, phone: rec.phone, limit: 2 });
+        }
+      } else {
+        const rec = (state.studentRequests || []).find(x => x.id === id);
+        if (!rec) return;
+        rec.status = act === 'approve' ? 'approved' : 'dismissed';
+        if (act === 'approve') state.members.push({ id: 'M-' + crypto.randomUUID().slice(0, 6).toUpperCase(), name: rec.name, role: 'student', cls: rec.cls, roll: rec.roll, phone: rec.phone, limit: 2 });
+      }
+      persist(); renderDeskKPIs(); renderDeskList(); beep(true);
+      toast(act === 'approve' ? 'Student library card approved!' : 'Card request dismissed.');
+    };
+    el.querySelectorAll('[data-sr-ok]').forEach(x => x.onclick = () => handleCardReq(x.dataset.srOk, 'approve'));
+    el.querySelectorAll('[data-sr-no]').forEach(x => x.onclick = () => handleCardReq(x.dataset.srNo, 'dismiss'));
   } else {
-    el.innerHTML = state.members.map(m => {
+    const arr = state.members.filter(m => !q || `${m.name} ${m.id} ${m.cls} ${m.roll}`.toLowerCase().includes(q));
+    paginate(arr, m => {
       const pending = state.loans.filter(l => l.memberId === m.id && !l.returnedAt);
-      return `<div class="loan-row"><div class="loan-meta"><h4>${esc(m.name)} (${esc(m.cls)})</h4><p>Roll ${esc(m.roll)} · ${pending.length ? `${pending.length} book(s) pending` : '✓ Cleared — Zero Dues'}</p></div>
-        <span class="status-pill ${pending.length?'st-issued':'st-available'}">${pending.length?'Due':'No Dues'}</span></div>`;
-    }).join('');
+      return `<div class="loan-row"><div class="loan-meta"><h4>${esc(m.name)} (${esc(m.cls)}) <span class="mono" style="font-size:11px;color:var(--ink-3);">${esc(m.id)}</span></h4><p>Roll ${esc(m.roll || '—')} · ${pending.length ? `${pending.length} book(s) out: ${pending.slice(0,2).map(l=>esc((bookById.get(l.bookId)||{}).no||l.bookId)).join(', ')}` : 'All books returned'}</p></div>
+        <span class="status-pill ${pending.length?'st-issued':'st-available'}">${pending.length?`${pending.length} out`:'All returned'}</span></div>`;
+    }, 'No matching students or teachers.');
   }
 }
 
@@ -3520,7 +3991,7 @@ function renderStudio() {
     }).join('');
     const bookChips = rowItems.slice(0, 60).map(b => {
       const cm = CATS[b.c] || CATS.other;
-      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''}" draggable="true" data-drag="BOOK:${b.id}" data-edit="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — ${esc(b.no)}">
+      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''} ${selectedTapBookId===b.id?'tap-selected':''}" draggable="true" data-drag="BOOK:${b.id}" data-tap="${b.id}" data-edit="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — ${esc(b.no || b.id)} (Click to select & move, double-click to edit)">
         <span class="mb-dot" style="background:${cm.color};"></span>
         <span class="mb-txt">${esc(b.t)}${b._en ? ` · ${esc(b._en)}` : ''}</span>
         <span class="mb-b mono">${esc(b.b)}</span>
@@ -3550,7 +4021,22 @@ function renderStudio() {
     node.addEventListener('dragend', () => { node.style.opacity = ''; });
   });
   el.querySelectorAll('.mini-book[data-edit]').forEach(node => {
-    node.addEventListener('click', () => openEditBookModal(node.dataset.edit));
+    node.addEventListener('dblclick', () => openEditBookModal(node.dataset.edit));
+    node.addEventListener('click', () => {
+      const bid = node.dataset.edit;
+      const b = bookById.get(bid); if (!b) return;
+      selectedTapBookId = bid;
+      el.querySelectorAll('.mini-book').forEach(x => x.classList.toggle('tap-selected', x.dataset.edit === bid));
+      const bar = document.getElementById('tap-move-bar');
+      const lbl = document.getElementById('tap-move-label');
+      const rk = document.getElementById('tap-move-rack');
+      const rw = document.getElementById('tap-move-row');
+      if (lbl) lbl.innerHTML = `<strong>Selected:</strong> ${esc(b.t.slice(0, 32))} <span class="mono" style="color:var(--sage);">(${esc(b.no || b.id)})</span> · <button type="button" id="tm-edit-lnk" style="color:var(--sage);text-decoration:underline;font-weight:700;background:none;cursor:pointer;">Edit details</button>`;
+      if (rk) rk.value = String(b.r || 0);
+      if (rw) rw.value = String(b.rw || 1);
+      bar?.classList.add('show');
+      document.getElementById('tm-edit-lnk')?.addEventListener('click', () => openEditBookModal(bid));
+    });
   });
   el.querySelectorAll('.shelf-row').forEach(rowEl => {
     const rw = Number(rowEl.dataset.dropRow);
@@ -3567,6 +4053,8 @@ function populateRackSelects() {
   const opts = RACKS.map(r => `<option value="${r.n}">Rack #${r.n} — ${esc(r.en)}</option>`).join('');
   document.getElementById('audit-rack').innerHTML = opts;
   document.getElementById('qr-rack-pick').innerHTML = opts;
+  const tmRack = document.getElementById('tap-move-rack');
+  if (tmRack) tmRack.innerHTML = `<option value="0">Unassigned (Staging Box)</option>` + opts;
   document.getElementById('qr-rack-pick').value = String(selectedRack);
   document.getElementById('audit-rack').value = String(selectedRack);
 }
@@ -3588,25 +4076,56 @@ function renderInsights() {
   </div>`;
 }
 
-let qrKind = 'books'; // 'books' | 'shelves' | 'racks'
-function makeQrSvg(payload) {
+let qrKind = 'books'; // 'books' | 'shelves' | 'racks' | 'members'
+let qrBatch = 1;
+const QR_BATCH_SIZE = 60;
+function makeQrSvg(payload, margin = 4) {
   if (typeof window.qrcode === 'function') {
     try {
       const qr = window.qrcode(0, 'M'); qr.addData(payload); qr.make();
-      return qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
+      return qr.createSvgTag({ cellSize: 2, margin, scalable: true });
     } catch (_) {}
   }
   return `<div class="mono" style="font-size:8px;text-align:center;color:#231F1B;line-height:1.15;">QR<br>${esc(payload.slice(0,12))}</div>`;
 }
+function openSingleLabelPrint(bookId) {
+  if (role !== 'librarian') return openPinModal();
+  const b = bookById.get(bookId);
+  if (!b) return;
+  switchView('scan');
+  setScanTab('print');
+  qrKind = 'books'; qrBatch = 1;
+  document.querySelectorAll('[data-qr-kind]').forEach(x => x.classList.toggle('active', x.dataset.qrKind === 'books'));
+  const singleIn = document.getElementById('qr-single-id');
+  if (singleIn) singleIn.value = b.id;
+  renderQRSheet();
+  toast(`Ready to print 1 clean label for ${b.no || b.id}`);
+}
+function setScanTab(tab) {
+  if (tab !== 'camera') stopCamera();
+  document.querySelectorAll('[data-scan-tab]').forEach(b => b.classList.toggle('active', b.dataset.scanTab === tab));
+  document.querySelectorAll('.scan-pane').forEach(p => p.classList.toggle('active', p.id === 'scan-pane-' + tab));
+  if (tab === 'reports') renderInsights();
+  if (tab === 'print') renderQRSheet();
+}
 
 function renderQRSheet() {
-  const rn = Number(document.getElementById('qr-rack-pick').value || selectedRack);
-  const rw = Number(document.getElementById('qr-row-pick').value || 1);
+  const rn = Number(document.getElementById('qr-rack-pick')?.value || selectedRack);
+  const rw = Number(document.getElementById('qr-row-pick')?.value ?? 1);
+  const size = document.getElementById('qr-size-pick')?.value || 'md';
+  const singleRaw = (document.getElementById('qr-single-id')?.value || '').trim();
   const sheet = document.getElementById('qr-sheet');
+  const sumEl = document.getElementById('qr-batch-summary');
+  const ctrlEl = document.getElementById('qr-batch-controls');
+  const sizeWrap = document.getElementById('qr-size-wrap');
+  const singleWrap = document.getElementById('qr-single-wrap');
+  if (sizeWrap) sizeWrap.style.display = qrKind === 'books' ? '' : 'none';
+  if (singleWrap) singleWrap.style.display = qrKind === 'books' ? '' : 'none';
+  const pubBase = location.origin && location.origin !== 'null' ? `${location.origin}${location.pathname}` : 'https://rjc-library-3d.colossas895.workers.dev/';
 
   if (qrKind === 'shelves') {
     sheet.className = 'shelf-strip-grid';
-    const targetRacks = rw === -1 ? RACKS : [RACK_BY_NUM[rn]].filter(Boolean);
+    const targetRacks = rw === -1 ? RACKS : (rw === -2 ? [] : [RACK_BY_NUM[rn]].filter(Boolean));
     const cards = [];
     for (const r of targetRacks) {
       const lc = lineOf(r.n);
@@ -3616,18 +4135,20 @@ function renderQRSheet() {
         const letters = [...new Set(rwi.map(x => x.b))].join(' → ') || 'Empty';
         const firstNo = rwi.length ? (rwi[0].no || rwi[0].id) : '—';
         const lastNo = rwi.length ? (rwi[rwi.length - 1].no || rwi[rwi.length - 1].id) : '—';
-        const payload = `RJC-SHELF|${lc}|R${String(r.n).padStart(2,'0')}|S${s}`;
+        const payload = `${pubBase}?loc=${lc}-R${String(r.n).padStart(2,'0')}-S${s}`;
         cards.push(`<div class="shelf-strip">
-          <div class="qr-box">${makeQrSvg(payload)}</div>
+          <div class="qr-box">${makeQrSvg(payload, 4)}</div>
           <div class="st-main">
-            <div class="st-code mono">${lc} · R${String(r.n).padStart(2,'0')} · S${s} <span style="font-size:11px;font-weight:600;color:var(--ink-3);">(${esc(r.en)})</span></div>
+            <div class="st-code mono">Rack ${r.n} · Shelf S0${s} <span style="font-size:11px;font-weight:600;color:var(--ink-3);">(${esc(r.en)})</span></div>
             <div class="st-range">Letters: ${esc(letters)}</div>
-            <div class="st-sub">${rwi.length} books · ${esc(firstNo)} → ${esc(lastNo)} · Scan to lock Shelf Audit</div>
+            <div class="st-sub">${rwi.length} books · ${esc(firstNo)} → ${esc(lastNo)} · Opens public phone view</div>
           </div>
         </div>`);
       }
     }
-    sheet.innerHTML = cards.join('');
+    if (sumEl) sumEl.textContent = `${cards.length} shelf strip(s)`;
+    if (ctrlEl) ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Exact selection ready — S01 (top) to S05 (bottom).</span>`;
+    sheet.innerHTML = cards.join('') || '<p style="color:var(--ink-3);font-size:13px;">Select a rack (1–32) or All 32 Racks.</p>';
     return;
   }
 
@@ -3636,7 +4157,7 @@ function renderQRSheet() {
     sheet.innerHTML = state.members.map(m => {
       const payload = `RJC-MEM|${m.id}`;
       return `<div class="shelf-strip">
-        <div class="qr-box">${makeQrSvg(payload)}</div>
+        <div class="qr-box">${makeQrSvg(payload, 4)}</div>
         <div class="st-main">
           <div class="st-code mono">${esc(m.id)} · ${esc(m.role.toUpperCase())}</div>
           <div class="st-range">${esc(m.name)}</div>
@@ -3644,141 +4165,225 @@ function renderQRSheet() {
         </div>
       </div>`;
     }).join('') || '<p style="font-size:13px;color:var(--ink-3);">No members added yet.</p>';
+    if (sumEl) sumEl.textContent = `${state.members.length} member card(s)`;
+    if (ctrlEl) ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Staff-only ID cards — keep separate from public book stickers.</span>`;
     return;
   }
 
   if (qrKind === 'racks') {
     sheet.className = 'rack-plate-grid';
-    const lineCards = LINES.map(ln => `<div class="rack-plate line-plate">
-      <div class="qr-box">${makeQrSvg(`RJC-LINE|${ln.code}|R${ln.racks[0]}-${ln.racks[ln.racks.length-1]}`)}</div>
+    // Strict exact selection (#18): single rack prints ONLY that rack sign (no unrelated aisle/line signs!)
+    const targetRacks = rw === -1 ? RACKS : [RACK_BY_NUM[rn]].filter(Boolean);
+    const lineCards = rw === -1 ? LINES.map(ln => `<div class="rack-plate line-plate">
+      <div class="qr-box">${makeQrSvg(`${pubBase}?loc=${ln.code}`, 4)}</div>
       <div>
         <div class="rp-code mono">${ln.code}</div>
         <div class="rp-title" style="color:var(--terra);">${esc(ln.name)}</div>
         <div class="rp-sub">Racks #${ln.racks[0]}–#${ln.racks[ln.racks.length-1]} · ${esc(ln.desc)}</div>
       </div>
-    </div>`);
-    const rackCards = (rw === -1 ? RACKS : RACKS.filter(r => LINE_BY_RACK[r.n].code === LINE_BY_RACK[rn].code)).map(r => {
+    </div>`) : [];
+    const rackCards = targetRacks.map(r => {
       const lc = lineOf(r.n);
       const cnt = books.filter(b => b.r === r.n).length;
       return `<div class="rack-plate">
-        <div class="qr-box">${makeQrSvg(`RJC-RACK|${lc}|R${String(r.n).padStart(2,'0')}`)}</div>
+        <div class="qr-box">${makeQrSvg(`${pubBase}?loc=R${String(r.n).padStart(2,'0')}`, 4)}</div>
         <div>
           <div class="rp-code mono">${lc} · R${String(r.n).padStart(2,'0')}</div>
           <div class="rp-title">${esc(r.en)}</div>
-          <div class="rp-sub">${esc(r.mr)} · ${cnt} books · S1–S8</div>
+          <div class="rp-sub">${esc(r.mr)} · ${cnt} books · S01–S05 (5 shelves)</div>
         </div>
       </div>`;
     });
+    const total = lineCards.length + rackCards.length;
+    if (sumEl) sumEl.textContent = `${total} sign(s)`;
+    if (ctrlEl) ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Prints exactly ${rackCards.length} rack sign(s)${lineCards.length ? ` + ${lineCards.length} aisle sign(s)` : ''}. All racks show 5 shelves (S01–S05).</span>`;
     sheet.innerHTML = lineCards.concat(rackCards).join('');
     return;
   }
 
+  // BOOK QR STICKERS — Explicit batches (ZERO silent truncation!), clean white design (#12)!
+  let fullList;
+  if (singleRaw) {
+    const qUp = singleRaw.toUpperCase();
+    fullList = books.filter(b => b.id.toUpperCase() === qUp || (b.no || '').toUpperCase() === qUp);
+  } else if (rw === -1) {
+    fullList = books.slice();
+  } else if (rw === -2) {
+    fullList = books.filter(b => !b.r || b.r === 0);
+  } else {
+    fullList = books.filter(b => b.r === rn && (rw === 0 || b.rw === rw));
+  }
+  const totalCount = fullList.length;
+  const totalBatches = Math.max(1, Math.ceil(totalCount / QR_BATCH_SIZE));
+  qrBatch = Math.max(1, Math.min(totalBatches, qrBatch));
+  const bStart = (qrBatch - 1) * QR_BATCH_SIZE;
+  const pageList = fullList.slice(bStart, bStart + QR_BATCH_SIZE);
+  const cols = size === 'lg' ? 2 : size === 'sm' ? 4 : 3;
   sheet.className = 'label-sheet';
-  const list = rw === -1 ? books.slice(0, 60) : books.filter(b => b.r === rn && (rw === 0 || b.rw === rw)).slice(0, 120);
-  if (!list.length) { sheet.innerHTML = `<p style="color:var(--ink-3);font-size:13px;">No books placed on Rack #${rn}, Row ${rw}.</p>`; return; }
-  sheet.innerHTML = list.map(b => {
-    const lc = lineOf(b.r);
-    // Permanent opaque QR ID — NEVER breaks when title, author, Book No or shelf changes!
+  sheet.style.gridTemplateColumns = `repeat(auto-fill, minmax(${size==='lg'?300:size==='sm'?200:240}px, 1fr))`;
+
+  if (sumEl) sumEl.textContent = totalCount ? `${pageList.length} shown · ${totalCount.toLocaleString()} selected` : '0 selected';
+  if (ctrlEl) {
+    ctrlEl.innerHTML = totalCount ? `
+      <span style="font-size:12px;color:var(--ink-2);">Batch <strong>${qrBatch}</strong> of <strong>${totalBatches}</strong> (${bStart + 1}–${bStart + pageList.length} of ${totalCount.toLocaleString()} copies · ${cols}/row A4)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        ${totalBatches > 1 ? `<button class="pg-btn" id="qrb-prev" ${qrBatch===1?'disabled':''}>‹ Prev Batch</button><button class="pg-btn" id="qrb-next" ${qrBatch===totalBatches?'disabled':''}>Next Batch ›</button>` : ''}
+        <button class="btn-main" id="qrb-print" type="button" style="min-height:38px;padding:7px 14px;font-size:12.5px;">Print ${pageList.length} label${pageList.length===1?'':'s'}</button>
+      </div>` : `<span style="font-size:12px;color:var(--ink-3);">No matching copies for this selection.</span>`;
+    document.getElementById('qrb-prev')?.addEventListener('click', () => { qrBatch--; renderQRSheet(); });
+    document.getElementById('qrb-next')?.addEventListener('click', () => { qrBatch++; renderQRSheet(); });
+    document.getElementById('qrb-print')?.addEventListener('click', () => window.print());
+  }
+
+  if (!pageList.length) {
+    sheet.innerHTML = `<p style="color:var(--ink-3);font-size:13px;">No books found in this selection.</p>`;
+    return;
+  }
+  sheet.innerHTML = pageList.map(b => {
     const payload = b.qrAlias || `RJC|${b.id}`;
-    return `<div class="qr-card">
-      <div class="qr-box">${makeQrSvg(payload)}</div>
-      <div class="qr-meta">
-        <div class="q-no mono">${esc(b.no || b.id)} <span style="opacity:.6;font-size:9.5px;">· ${esc(b.id)}</span></div>
-        <div class="q-ti" title="${esc(b.t)}">${esc(b.t)}</div>
-        ${b._en ? `<div class="q-ad" style="font-size:10px;color:var(--sage);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b._en)}</div>` : ''}
-        <div class="q-ad">${esc(b.a || '—')}${b._aen ? ` · ${esc(b._aen)}` : ''}</div>
-        <div class="q-ad mono" style="color:var(--sage);">${lc} · R${String(b.r).padStart(2,'0')} · S${b.rw} · P${String(b.ps).padStart(2,'0')} · ${esc(b.b)}</div>
+    return `<div class="qr-card qr-clean">
+      <div class="qr-clean-left">
+        <div class="qr-clean-box ${size}">${makeQrSvg(payload, 4)}</div>
+        <div class="qr-scan-cap">Scan book<br>पुस्तक स्कॅन करा</div>
+      </div>
+      <div class="qr-clean-right">
+        <div>
+          <div class="qr-field-lbl">Book number / पुस्तक क्रमांक</div>
+          <div class="qr-field-no">${esc(b.no || b.id)}</div>
+        </div>
+        <div>
+          <div class="qr-field-lbl">Book title / पुस्तकाचे नाव</div>
+          <div class="qr-field-title">${esc(b.t)}</div>
+        </div>
       </div>
     </div>`;
   }).join('');
 }
 
-function openRelinkQRModal(qrCode) {
+function openRelinkQRModal(bookOrCode) {
+  const preBook = bookById.get(bookOrCode);
+  const preCode = preBook ? (preBook.qrAlias || `RJC|${preBook.id}`) : String(bookOrCode || '');
+  const isD1 = Boolean(window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated);
   openModal(`
-    <h3>Re-link Mismatched QR Sticker</h3>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Sticker code <strong class="mono">${esc(qrCode)}</strong> can be permanently re-assigned to a different book in the database — zero re-printing or peeling stickers needed!</p>
-    <div class="field" style="margin-top:14px;"><label>Target Book No or Title</label><input id="rl-q" placeholder="Type Book No (e.g. JC8585) or Title…" autofocus /></div>
-    <div id="rl-res" class="list-stack" style="max-height:200px;overflow-y:auto;"></div>
-    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>
+    <h3>Protected QR Replacement / Reassign</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">For ordinary torn stickers, use <strong>Print 1 Label</strong> instead. Use this protected tool only to replace or reassign a code.</p>
+    <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);font-size:12px;">
+      <strong>Current:</strong> ${preBook ? `${esc(preBook.t)} (${esc(preBook.no || preBook.id)}) · <span class="mono">${esc(preCode)}</span>` : `<span class="mono">${esc(preCode)}</span>`}
+    </div>
+    <div class="field" style="margin-top:10px;"><label>Target Copy ID / Book No</label><input id="rl-q" placeholder="Type Book No or title…" value="${preBook ? esc(preBook.id) : ''}" /></div>
+    <div id="rl-res" class="list-stack" style="max-height:140px;overflow-y:auto;"></div>
+    <div class="field" style="margin-top:10px;"><label>New Sticker Code (cannot be student/rack/shelf/aisle)</label><input id="rl-new" class="mono" placeholder="e.g. RJC|RJC-0001 or legacy sticker code" value="${esc(preCode)}" /></div>
+    <div class="field" style="margin-top:10px;"><label>Reason (required, min 4 chars)</label><input id="rl-reason" placeholder="Why is this code being replaced?" /></div>
+    ${isD1 ? `<div class="field" style="margin-top:10px;"><label>Supervisor Admin Password (required)</label><input id="rl-pw" type="password" autocomplete="current-password" placeholder="Re-enter your admin password" /></div>` : `<div style="margin-top:8px;font-size:11.5px;color:var(--terra);">Sign in as Cloud Admin in Settings to run server-verified QR reassignment.</div>`}
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="rl-save" ${!isD1?'disabled':''}>Confirm Reassignment</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
-  const run = () => {
+  let pickedId = preBook ? preBook.id : '';
+  const searchTarget = () => {
     const q = document.getElementById('rl-q').value.trim().toLowerCase();
-    const hits = q ? books.filter(x => x._q.includes(q)).slice(0, 8) : [];
-    document.getElementById('rl-res').innerHTML = hits.map(x => `<div class="loan-row"><div class="loan-meta"><h4>${esc(x.t)}</h4><p class="mono">${esc(x.no||x.id)} · ${fmtAddr(x)}</p></div><button class="btn-soft sage" data-rl-pick="${x.id}">Link Here</button></div>`).join('') || (q ? '<p style="font-size:12px;color:var(--ink-3);">No matching book.</p>' : '');
-    document.querySelectorAll('[data-rl-pick]').forEach(btn => btn.addEventListener('click', () => {
-      const targetId = btn.dataset.rlPick;
-      snapshotUndo();
-      // Remove alias from any previous owner
-      for (const id of Object.keys(state.overrides)) {
-        if (state.overrides[id].qrAlias === qrCode) delete state.overrides[id].qrAlias;
-      }
-      state.overrides[targetId] = Object.assign({}, state.overrides[targetId] || {}, { qrAlias: qrCode });
-      rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
-      toast(`Permanent QR ${qrCode} re-linked to "${bookById.get(targetId).t}"!`);
-    }));
+    const hits = q ? books.filter(x => x.id.toLowerCase() === q || x._q.includes(q)).slice(0, 6) : [];
+    document.getElementById('rl-res').innerHTML = hits.map(x => `<div class="loan-row"><div class="loan-meta"><h4>${esc(x.t)}</h4><p class="mono">${esc(x.id)} · ${esc(x.no || '—')} · ${esc(fmtPlace(x))}</p></div><button type="button" class="btn-soft sage" data-rl-pick="${esc(x.id)}">${pickedId===x.id?'Selected':'Select'}</button></div>`).join('');
+    document.querySelectorAll('[data-rl-pick]').forEach(btn => btn.onclick = () => { pickedId = btn.dataset.rlPick; document.getElementById('rl-q').value = pickedId; searchTarget(); });
   };
-  document.getElementById('rl-q').addEventListener('input', run);
+  document.getElementById('rl-q').addEventListener('input', searchTarget);
+  if (pickedId) searchTarget();
+  document.getElementById('rl-save')?.addEventListener('click', async () => {
+    if (!pickedId) return toast('Select the target copy first.');
+    const newCode = document.getElementById('rl-new').value.trim();
+    const reason = document.getElementById('rl-reason').value.trim();
+    const pw = document.getElementById('rl-pw')?.value || '';
+    const r = await fetch('/api/qr/reassign', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ bookId: pickedId, newCode, reason, currentPassword: pw })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { beep(false); return toast(d.error || 'Reassignment denied'); }
+    const ov = Object.assign({}, state.overrides[pickedId] || {}, { qrAlias: d.newCode });
+    state.overrides[pickedId] = ov;
+    if (d.oldCode && d.oldCode !== d.newCode) {
+      window.RJC_CLOUD.retiredQr = window.RJC_CLOUD.retiredQr || [];
+      window.RJC_CLOUD.retiredQr.push(d.oldCode);
+    }
+    rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
+    toast(`QR reassigned safely with audit log!`);
+  });
 }
 
 function handleAuditScan(raw) {
-  const code = raw.trim();
+  const code = String(raw || '').trim();
   if (!code) return;
   const log = document.getElementById('audit-log');
-  // Recognize Student ID QR Card scan (RJC-MEM|<id>)
+  if (isRetiredQr(code)) {
+    beep(false);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Retired Sticker: ${esc(code)}</h4><p>This sticker was replaced and cannot identify a book.</p></div><span class="status-pill st-lost">Retired</span></div>`);
+    return;
+  }
+  // Route location signs & HTTPS public URLs to info — NEVER treat as an unknown book!
+  const locHit = parseScannedLocation(code);
+  if (locHit?.type === 'line') {
+    beep(true);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Aisle Sign Scanned: ${esc(locHit.code)}</h4><p>This is an aisle location marker (not a book).</p></div><span class="status-pill st-available">Aisle</span></div>`);
+    return;
+  }
+  if (locHit?.type === 'rack') {
+    beep(true);
+    const cnt = books.filter(x => x.r === locHit.rack).length;
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Rack Sign Scanned: Rack #${locHit.rack}</h4><p>${cnt} assigned books across 5 shelves (S01–S05).</p></div><span class="status-pill st-available">Rack</span></div>`);
+    return;
+  }
+  if (locHit?.type === 'shelf' && locHit.rack >= 1 && locHit.rack <= 32) {
+    document.getElementById('cam-mode').value = 'audit';
+    document.getElementById('audit-target-row').style.display = 'grid';
+    document.getElementById('audit-rack').value = String(locHit.rack);
+    document.getElementById('audit-row').value = String(locHit.row >= 1 && locHit.row <= 5 ? locHit.row : 0);
+    beep(true);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Locked Shelf Audit: Rack ${locHit.rack} · Shelf S0${locHit.row}</h4><p>Scan books on this shelf to detect misplaced copies.</p></div><span class="status-pill st-available">Shelf</span></div>`);
+    return;
+  }
   if (code.startsWith('RJC-MEM|')) {
     const mid = code.split('|')[1];
-    const mem = memberById(mid);
+    const mem = state.members.find(x => x.id.toUpperCase() === mid.toUpperCase());
     beep(Boolean(mem));
-    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Student ID Scanned: ${esc(mem ? mem.name : mid)}</h4><p>${mem ? `${esc(mem.cls)} · Limit ${mem.limit||2} books · Ready to scan book QR` : 'ID not found in student register'}</p></div><span class="status-pill ${mem?'st-available':'st-overdue'}">${mem?'Verified':'Unknown'}</span></div>`);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Student ID: ${esc(mem ? mem.name : mid)}</h4><p>${mem ? `${esc(mem.cls)} · Limit ${mem.limit||2} books` : 'ID not found in student register'}</p></div><span class="status-pill ${mem?'st-available':'st-overdue'}">${mem?'Verified':'Unknown'}</span></div>`);
     if (mem) window._lastScannedMember = mem;
     return;
   }
-  // Auto-lock webcam Shelf Audit when scanning a Shelf Edge Strip QR!
-  if (code.startsWith('RJC-SHELF|')) {
-    const parts = code.split('|'); // RJC-SHELF|L4|R03|S2
-    const rn = parseInt((parts[2] || '').replace(/\D/g, ''), 10);
-    const sn = parseInt((parts[3] || '').replace(/\D/g, ''), 10);
-    if (rn >= 1 && rn <= 32) {
-      document.getElementById('cam-mode').value = 'audit';
-      document.getElementById('audit-target-row').style.display = 'grid';
-      document.getElementById('audit-rack').value = String(rn);
-      document.getElementById('audit-row').value = String(sn >= 1 && sn <= 5 ? sn : 0);
-      beep(true);
-      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Locked Shelf: ${esc(parts[1])} · Rack #${rn} · Row ${sn}</h4><p>Now scan books on this shelf to detect misplaced items!</p></div><span class="status-pill st-available">Shelf</span></div>`);
-      return;
-    }
-  }
   let b = null;
-  if (code.startsWith('RJC|')) {
+  if (locHit?.type === 'book') b = bookById.get(locHit.id) || null;
+  if (!b && code.startsWith('RJC|')) {
     const tok = code.split('|')[1];
     b = books.find(x => (x.qrAlias || '') === code || (x.qrAlias || '') === tok) || bookById.get(tok);
   }
-  if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase()) || (booksByNo.get(code.toUpperCase()) || [])[0];
+  if (!b) b = books.find(x => (x.qrAlias || '') === code) || bookById.get(code.toUpperCase());
+  if (!b) {
+    const dups = booksByNo.get(code.toUpperCase()) || [];
+    if (dups.length === 1) b = dups[0];
+    else if (dups.length > 1) {
+      beep(false);
+      log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Duplicate Book No: ${esc(code)} (${dups.length} copies)</h4><p>Open Library Desk to choose the exact copy by title &amp; copy ID.</p></div><span class="status-pill st-reserved">Pick Copy</span></div>`);
+      return;
+    }
+  }
   if (!b) {
     beep(false);
-    log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Unknown / Mismatched QR: ${esc(code)}</h4><p>Not linked yet — link this permanent sticker to any book in 1 click.</p></div><button class="btn-soft sage" data-relink="${esc(code)}">Re-link</button></div>`);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Unknown QR / Code: ${esc(code)}</h4><p>Not linked to any copy. Check sticker or open protected reassignment.</p></div><button class="btn-soft" data-relink="${esc(code)}">Manage</button></div>`);
     log.querySelector('[data-relink]')?.addEventListener('click', ev => openRelinkQRModal(ev.currentTarget.dataset.relink));
     return;
   }
   const mode = document.getElementById('cam-mode').value;
-  if (mode === 'checkout') {
+  if (mode === 'lookup') {
+    beep(true);
+    if (b.r >= 1) locateIn3D(b, false);
+    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>${esc(b.t)}</h4><p>${esc(fmtPlace(b))} · ${statusOf(b).toUpperCase()} (lookup only)</p></div></div>`);
+  } else if (mode === 'issue') {
     beep(true);
     const loan = activeLoanFor(b.id);
-    if (loan) {
-      returnLoan(loan.id);
-      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>✓ Returned: ${esc(b.t)}</h4><p>Put back on Rack #${b.r}, Row ${b.rw}, Pos ${b.ps}</p></div></div>`);
-    } else {
-      log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Checkout Ready: ${esc(b.t)}</h4><p>Enter student name &amp; snap verification photo.</p></div></div>`);
-      openSelfBorrowModal(b.id);
-    }
-  } else if (mode === 'lookup') {
-    beep(true); locateIn3D(b, false);
-    log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>${esc(b.t)}</h4><p>Sent to 3D Map → Rack #${b.r}, Row ${b.rw}</p></div></div>`);
+    if (loan) log.insertAdjacentHTML('afterbegin', `<div class="loan-row overdue"><div class="loan-meta"><h4>Already Issued: ${esc(b.t)}</h4><p>Switch to Return mode if accepting a physical return.</p></div></div>`);
+    else { log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Issue Ready: ${esc(b.t)}</h4><p>Confirm borrower &amp; handover in dialog.</p></div></div>`); openSelfBorrowModal(b.id); }
   } else if (mode === 'return') {
     const loan = activeLoanFor(b.id);
-    if (loan) { returnLoan(loan.id); log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>✓ Returned: ${esc(b.t)}</h4><p>Place back on Rack #${b.r}, Row ${b.rw}</p></div></div>`); }
-    else { beep(false); log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Already Available: ${esc(b.t)}</h4><p>Belongs on Rack #${b.r}, Row ${b.rw}</p></div></div>`); }
+    if (loan) { returnLoan(loan.id); log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>Return Checked: ${esc(b.t)}</h4><p>Place back on ${esc(fmtPlace(b))}</p></div></div>`); }
+    else { beep(false); log.insertAdjacentHTML('afterbegin', `<div class="loan-row"><div class="loan-meta"><h4>No Open Loan: ${esc(b.t)}</h4><p>Belongs on ${esc(fmtPlace(b))}</p></div></div>`); }
   } else {
     const tr = Number(document.getElementById('audit-rack').value);
     const trw = Number(document.getElementById('audit-row').value);
@@ -3786,7 +4391,7 @@ function handleAuditScan(raw) {
     beep(ok);
     log.insertAdjacentHTML('afterbegin', `<div class="loan-row ${ok?'':'overdue'}">
       <div class="loan-meta"><h4>${ok?'✓ Correct':'⚠ Misplaced'}: ${esc(b.t)}</h4>
-      <p>${esc(b.no)} · Home: <strong>Rack #${b.r}, Row ${b.rw}, Pos ${b.ps}</strong></p></div>
+      <p>${esc(b.no || b.id)} · Home: <strong>${esc(fmtPlace(b))}</strong></p></div>
       <span class="status-pill ${ok?'st-available':'st-issued'}">${ok?'OK':'Move'}</span>
     </div>`);
   }
@@ -3997,7 +4602,7 @@ function openSelfBorrowModal(bookId) {
   };
   // Automatically start live mirrored preview so user sees their face clearly (never a black box!)
   startLivePreview();
-  document.getElementById('m-ok').onclick = () => {
+  document.getElementById('m-ok').onclick = async () => {
     const nm = document.getElementById('sb-name').value.trim();
     const cls = document.getElementById('sb-cls').value.trim();
     if (!nm) return toast('Please enter student name');
@@ -4005,23 +4610,45 @@ function openSelfBorrowModal(bookId) {
     const ph = document.getElementById('sb-ph').value.trim();
     const days = Number(document.getElementById('sb-days').value);
     if (!capturedPhoto && modalCam) capturedPhoto = captureSnapshotFromVideo(document.getElementById('sb-vid'));
-    if (requirePhoto && !capturedPhoto) { beep(false); return toast('Consent photo required — click Start Webcam & Snap Photo.'); }
+    if (requirePhoto && !capturedPhoto) { beep(false); return toast('Consent photo required — snap photo before issuing.'); }
     stopModalCam();
-    snapshotUndo();
     let mem = state.members.find(m => m.name.toLowerCase() === nm.toLowerCase() && m.cls.toLowerCase() === cls.toLowerCase());
     if (!mem) {
-      mem = { id: 'M-' + Date.now().toString().slice(-5), name: nm, role: days >= 30 ? 'teacher' : 'student', cls, roll: '—', phone: ph, limit: days >= 30 ? 6 : 2 };
+      mem = { id: 'M-' + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 6).toUpperCase() : Date.now().toString().slice(-5)), name: nm, role: days >= 30 ? 'teacher' : 'student', cls, roll: '—', phone: ph, limit: days >= 30 ? 6 : 2 };
       state.members.push(mem);
     }
+    if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+      try {
+        await window.RJC_CLOUD.pushSync();
+        const photoSha256 = await window.RJC_CLOUD.sha256Hex(capturedPhoto || '');
+        const r = await fetch('/api/checkout', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ bookId: b.id, memberId: mem.id, days, deviceLabel: 'Modal', photoSha256 })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { beep(false); return toast('Not issued: ' + (d.error || 'server rejected')); }
+        const serverLoan = Object.assign({}, d.loan, { photo: capturedPhoto }); // Photo stays local-only in browser IndexedDB!
+        state.loans.unshift(serverLoan);
+        state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mem.id));
+        rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
+        if (activeView === 'map') locateIn3D(b, false);
+        toast(`Issued "${b.t}" to ${nm} (due ${fmtDate(d.loan.dueAt)})`);
+        return;
+      } catch (_) {
+        beep(false);
+        return toast('Not synced — check your connection and try again.');
+      }
+    }
+    snapshotUndo();
+    const dueStr = daysFromNow(days);
     state.loans.unshift({
-      id: 'LN-' + Date.now(), bookId: b.id, memberId: mem.id,
-      issuedAt: daysFromNow(0), dueAt: daysFromNow(days), returnedAt: null, renewCount: 0, photo: capturedPhoto
+      id: 'LN-' + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now()), bookId: b.id, memberId: mem.id,
+      issuedAt: todayIST(), dueAt: dueStr, returnedAt: null, renewCount: 0, photo: capturedPhoto
     });
     state.holds = state.holds.filter(h => !(h.bookId === b.id && h.memberId === mem.id));
     rebuildBookIndex(); persist(); closeModal(); renderCurrent(); beep(true);
-    if (window.RJC_CLOUD?.authenticated) window.RJC_CLOUD.checkout(b.id, mem.id, capturedPhoto);
     if (activeView === 'map') locateIn3D(b, false);
-    toast(`Checked out "${b.t}" to ${nm}${capturedPhoto?' (📸 verified)':''}!`);
+    toast(`Checked out "${b.t}" to ${nm}${capturedPhoto?' (photo verified locally)':''}!`);
   };
 }
 function openStudentReturnModal(bookId, prefillMem = null) {
@@ -4057,23 +4684,36 @@ function openStudentReturnModal(bookId, prefillMem = null) {
     const condition = document.getElementById('sr-cond').value;
     const noteText = document.getElementById('sr-note').value.trim();
     const reqObj = {
-      id: 'RR-' + Date.now(), bookId: b.id, bookNo: b.no || b.id,
+      id: 'RR-' + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 10) : Date.now()), bookId: b.id, bookNo: b.no || b.id,
       studentName, studentCls, studentId, condition, noteText,
       status: 'pending', createdAt: new Date().toISOString()
     };
-    state.returnRequests = state.returnRequests || [];
-    state.returnRequests.unshift(reqObj);
-    persist();
     if (window.RJC_CLOUD?.mode === 'd1') {
       try {
-        await fetch('/api/return-requests', {
+        const res = await fetch('/api/return-requests', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ bookId: b.id, bookNo: b.no || b.id, studentName, studentCls, studentId, condition, noteText })
         });
-      } catch (_) {}
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          beep(false);
+          return toast(d.error || 'Request not sent. Check your connection and try again.');
+        }
+        reqObj.id = d.id || reqObj.id;
+        state.returnRequests = state.returnRequests || [];
+        state.returnRequests.unshift(reqObj);
+        persist(); rebuildBookIndex(); closeModal(); renderCurrent(); beep(true);
+        toast(d.message || 'Return request sent. Please put the book in the return box.');
+        return;
+      } catch (_) {
+        beep(false);
+        return toast('Request not sent. Check your connection and try again.');
+      }
     }
-    rebuildBookIndex(); closeModal(); renderCurrent(); beep(true);
-    toast('Return request saved! Please place the book in the Return Box.');
+    state.returnRequests = state.returnRequests || [];
+    state.returnRequests.unshift(reqObj);
+    persist(); rebuildBookIndex(); closeModal(); renderCurrent(); beep(true);
+    toast('Return request saved offline. Please put the book in the return box.');
   };
 }
 
@@ -4439,34 +5079,71 @@ function stopCamera() {
 // =========================================================================
 // 10. MODALS (PIN, EDIT BOOK, HOLD, ADD MEMBER, REMINDER SLIP, BACKUP)
 // =========================================================================
-function openModal(html) {
+function openModal(html, opts = {}) {
   disposeStudentScan?.();
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal-bg').classList.add('show');
+  const bg = document.getElementById('modal-bg');
+  const box = document.getElementById('modal-body');
+  bg.classList.toggle('pin-blur', Boolean(opts.pinMinimal));
+  box.classList.toggle('pin-minimal', Boolean(opts.pinMinimal));
+  box.innerHTML = html;
+  bg.classList.add('show');
 }
-function closeModal() { disposeStudentScan?.(); document.getElementById('modal-bg').classList.remove('show'); }
+function closeModal() {
+  disposeStudentScan?.();
+  const bg = document.getElementById('modal-bg');
+  bg.classList.remove('show', 'pin-blur');
+  document.getElementById('modal-body').classList.remove('pin-minimal');
+}
 document.getElementById('modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('modal-bg').classList.contains('show')) closeModal();
+});
 
+let pinFailCount = 0, pinLockUntil = 0;
 function openPinModal() {
-  // Always use the dedicated, simple Librarian Studio Lock Password (completely separate from Cloud Admin password!).
+  // Minimal blurred single masked-dot unlock (item #4 — zero big dialog, 1 dot per char, no 4-dot cap!)
   openModal(`
-    <h3>Unlock Librarian Studio</h3>
-    <p style="font-size:13px;color:var(--ink-2);margin-top:6px;">Enter your dedicated <strong>Studio Lock Password</strong> to open Desk, Catalog, Shelf Studio, Scan &amp; Print, and Settings. <em>(Default: <strong class="mono">1234</strong> — change anytime in ⚙ Settings → Security.)</em></p>
-    <div class="field" style="margin-top:14px;"><label>Studio Lock Password</label><input id="pin-in" type="password" placeholder="••••" autofocus autocomplete="off" /></div>
-    <div class="modal-actions">
-      <button class="btn-soft" id="m-cancel">Cancel</button>
-      <button class="btn-main" id="m-ok">Unlock Studio</button>
+    <h3 style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">Librarian Studio</h3>
+    <div class="pin-dots-wrap" id="pin-wrap">
+      <input id="pin-in" class="pin-dots-input" type="password" autocomplete="off" aria-label="Studio Lock Password" autofocus />
+      <div class="pin-dots-visual" id="pin-dots"><span class="pin-placeholder">Enter password…</span></div>
     </div>
-  `);
-  document.getElementById('m-cancel').onclick = closeModal;
-  const check = () => {
-    const expected = state.pin || '1234';
-    if (document.getElementById('pin-in').value === expected) {
-      closeModal(); setRole('librarian'); toast('Librarian Studio unlocked');
-    } else { beep(false); toast('Incorrect Studio Lock Password'); }
+    <div class="pin-err" id="pin-err" role="alert"></div>
+  `, { pinMinimal: true });
+  const inp = document.getElementById('pin-in');
+  const dots = document.getElementById('pin-dots');
+  const wrap = document.getElementById('pin-wrap');
+  const errEl = document.getElementById('pin-err');
+  const renderDots = () => {
+    const n = inp.value.length;
+    dots.innerHTML = n ? '<span class="pin-dot"></span>'.repeat(Math.min(n, 24)) : '<span class="pin-placeholder">Enter password…</span>';
   };
-  document.getElementById('m-ok').onclick = check;
-  document.getElementById('pin-in').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  const submit = () => {
+    if (Date.now() < pinLockUntil) {
+      errEl.textContent = `Wait ${Math.ceil((pinLockUntil - Date.now()) / 1000)}s and try again.`;
+      return;
+    }
+    const expected = state.pin || '1234';
+    if (inp.value === expected) {
+      pinFailCount = 0; pinLockUntil = 0;
+      closeModal(); setRole('librarian');
+      try {
+        const prefs = JSON.parse(localStorage.getItem('rjc_prefs_v1') || '{}');
+        if (prefs.defaultView && ['find','map','desk','catalog','studio','scan'].includes(prefs.defaultView)) switchView(prefs.defaultView);
+      } catch {}
+      toast('Librarian Studio unlocked');
+    } else {
+      pinFailCount++;
+      if (pinFailCount >= 5) pinLockUntil = Date.now() + 15000;
+      wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+      errEl.textContent = pinFailCount >= 5 ? 'Too many tries — wait 15 seconds.' : 'Incorrect password. Try again.';
+      inp.value = ''; renderDots(); beep(false);
+    }
+  };
+  wrap.addEventListener('click', () => inp.focus());
+  inp.addEventListener('input', () => { errEl.textContent = ''; renderDots(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  setTimeout(() => inp.focus(), 40);
 }
 
 function openCloudAdminLoginModal() {
@@ -4544,54 +5221,75 @@ function openHoldModal(bookId) {
     <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">Save Hold</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
-  document.getElementById('m-ok').onclick = () => {
-    snapshotUndo();
-    state.holds.push({ id: 'HD-' + Date.now(), bookId, memberId: document.getElementById('hm-mem').value, createdAt: new Date().toISOString() });
-    persist(); closeModal(); renderCurrent();
+  document.getElementById('m-ok').onclick = async () => {
+    const memberId = document.getElementById('hm-mem').value;
+    if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+      const r = await fetch('/api/holds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId, memberId }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { beep(false); return toast(d.error || 'Could not save reservation'); }
+      if (d.hold) state.holds.push(d.hold);
+    } else {
+      snapshotUndo();
+      state.holds.push({ id: 'HD-' + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 10) : Date.now()), bookId, memberId, createdAt: new Date().toISOString() });
+    }
+    rebuildBookIndex(); persist(); closeModal(); renderCurrent();
     toast(`Reservation saved for "${b.t}"`);
   };
 }
 
 function openEditBookModal(bookId = null) {
   const isNew = !bookId;
-  const b = isNew ? { id: 'RJC-N' + Date.now().toString().slice(-5), no: '', t: '', a: '', c: 'stories', pr: '', r: selectedRack, rw: 1, ps: 1, st: 'available' } : bookById.get(bookId);
+  const genId = () => 'RJC-N' + (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase() : Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase());
+  const b = isNew ? { id: genId(), no: '', t: '', a: '', c: 'stories', pr: '', r: 0, rw: 0, ps: 0, st: 'available' } : bookById.get(bookId);
   const catOpts = Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${b.c===k?'selected':''}>${esc(v.label)} (${esc(v.en)})</option>`).join('');
   openModal(`
-    <h3>${isNew ? 'Add New Book' : 'Edit Book · ' + esc(b.id)}</h3>
-    <div class="form-row" style="margin-top:14px;">
-      <div class="field"><label>Book No (1D Barcode)</label><input id="eb-no" value="${esc(b.no)}" /></div>
+    <h3>${isNew ? 'Add New Copy' : 'Edit Book · ' + esc(b.no || b.id)}</h3>
+    <p style="font-size:12px;color:var(--ink-3);margin-top:3px;">${isNew ? 'New copies start as Unassigned (Staging Box) until placed in Shelf Studio.' : `Copy ID: <span class="mono">${esc(b.id)}</span> · Move shelves in Shelf Studio.`}</p>
+    <div class="form-row" style="margin-top:12px;">
+      <div class="field"><label>Book Number (Barcode)</label><input id="eb-no" value="${esc(b.no)}" placeholder="e.g. JC9001" /></div>
       <div class="field"><label>Price (₹)</label><input id="eb-pr" type="number" step="0.01" value="${b.pr ?? ''}" /></div>
     </div>
     <div class="form-row" style="margin-top:10px;">
-      <div class="field"><label>Book Title (Marathi / Original)</label><input id="eb-t" value="${esc(b.t)}" /></div>
-      <div class="field"><label>English Title (Optional override)</label><input id="eb-ten" placeholder="${esc(b._en || 'Auto transliterated')}" value="${esc(b.titleEn || '')}" /></div>
+      <div class="field"><label>Book Title (Original / Marathi) *</label><input id="eb-t" value="${esc(b.t)}" /></div>
+      <div class="field"><label>English Title (Optional)</label><input id="eb-ten" placeholder="${esc(b._en || 'Auto transliterated')}" value="${esc(b.titleEn || '')}" /></div>
     </div>
     <div class="form-row" style="margin-top:10px;">
-      <div class="field"><label>Author (Marathi / Original)</label><input id="eb-a" value="${esc(b.a)}" /></div>
-      <div class="field"><label>English Author (Optional override)</label><input id="eb-aen" placeholder="${esc(b._aen || 'Auto transliterated')}" value="${esc(b.authorEn || '')}" /></div>
+      <div class="field"><label>Author (Original)</label><input id="eb-a" value="${esc(b.a)}" /></div>
+      <div class="field"><label>English Author (Optional)</label><input id="eb-aen" placeholder="${esc(b._aen || 'Auto transliterated')}" value="${esc(b.authorEn || '')}" /></div>
     </div>
     <div class="form-row" style="margin-top:10px;">
       <div class="field"><label>Category</label><select id="eb-c">${catOpts}</select></div>
-      <div class="field"><label>Condition / Status</label>
+      <div class="field"><label>Condition</label>
         <select id="eb-st">
-          <option value="available" ${(b.st||'available')==='available'?'selected':''}>Normal (Available/Issued)</option>
-          <option value="repair" ${b.st==='repair'?'selected':''}>In Repair</option>
-          <option value="lost" ${b.st==='lost'?'selected':''}>Lost / Write-Off</option>
+          <option value="available" ${(b.st||b.s||'available')==='available'?'selected':''}>Normal (Available / Issued)</option>
+          <option value="repair" ${(b.st||b.s)==='repair'?'selected':''}>Damaged / Under Repair</option>
+          <option value="lost" ${(b.st||b.s)==='lost'?'selected':''}>Lost / Missing</option>
         </select>
       </div>
     </div>
     <div class="form-row" style="margin-top:10px;">
-      <div class="field"><label>Rack (1–32)</label><input id="eb-r" type="number" min="1" max="32" value="${b.r}" /></div>
-      <div class="field"><label>Row (1–8)</label><input id="eb-rw" type="number" min="1" max="8" value="${b.rw}" /></div>
+      <div class="field"><label>Rack (0 = Unassigned, 1–32)</label><input id="eb-r" type="number" min="0" max="32" value="${b.r ?? 0}" /></div>
+      <div class="field"><label>Shelf Row (0 = Unassigned, S01–S05)</label><input id="eb-rw" type="number" min="0" max="5" value="${b.rw ?? 0}" /></div>
     </div>
-    <div class="field" style="margin-top:10px;"><label>Permanent QR Tag (never needs re-printing when edited)</label><input id="eb-qr" class="mono" value="${esc(b.qrAlias || 'RJC|' + b.id)}" /></div>
-    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">Save Book</button></div>
+    ${!isNew ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="font-size:11.5px;color:var(--ink-2);"><strong>QR Label (Read-only):</strong> <span class="mono">${esc(b.qrAlias || 'RJC|' + b.id)}</span></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-soft" id="eb-print1" style="padding:5px 10px;font-size:11px;">🖨 Print 1 Label</button>
+        <button type="button" class="btn-soft terra" id="eb-manage-qr" style="padding:5px 10px;font-size:11px;">Manage Label</button>
+      </div>
+    </div>` : ''}
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="m-ok">${isNew ? 'Save New Copy' : 'Save Changes'}</button></div>
   `);
   document.getElementById('m-cancel').onclick = closeModal;
-  document.getElementById('m-ok').onclick = () => {
+  document.getElementById('eb-print1')?.addEventListener('click', () => { closeModal(); openSingleLabelPrint(b.id); });
+  document.getElementById('eb-manage-qr')?.addEventListener('click', () => { closeModal(); openRelinkQRModal(b.id); });
+  document.getElementById('m-ok').onclick = async () => {
     const title = document.getElementById('eb-t').value.trim();
     if (!title) return toast('Title is required');
-    snapshotUndo();
+    const rawR = Number(document.getElementById('eb-r').value);
+    const rVal = Number.isFinite(rawR) && rawR >= 1 && rawR <= 32 ? Math.round(rawR) : 0;
+    const rawRw = Number(document.getElementById('eb-rw').value);
+    const rwVal = rVal === 0 ? 0 : Math.max(1, Math.min(5, Math.round(rawRw) || 1));
     const fields = {
       no: document.getElementById('eb-no').value.trim(),
       t: title,
@@ -4600,19 +5298,32 @@ function openEditBookModal(bookId = null) {
       authorEn: document.getElementById('eb-aen').value.trim(),
       c: document.getElementById('eb-c').value,
       pr: document.getElementById('eb-pr').value ? Number(document.getElementById('eb-pr').value) : null,
-      r: Math.max(1, Math.min(32, Number(document.getElementById('eb-r').value) || 1)),
-      rw: Math.max(1, Math.min(8, Number(document.getElementById('eb-rw').value) || 1)),
+      r: rVal,
+      rw: rwVal,
       st: document.getElementById('eb-st').value,
-      qrAlias: document.getElementById('eb-qr').value.trim(),
       b: bucketOf(title),
     };
     if (isNew) {
-      state.addedBooks.push(Object.assign({ id: b.id, ps: 1, rt: CATS[fields.c].label, f: [] }, fields));
+      const payload = Object.assign({ id: b.id, ps: rVal === 0 ? 0 : 1, rt: CATS[fields.c].label, f: [] }, fields);
+      if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const res = await fetch('/api/books', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) { beep(false); return toast(d.error || 'Could not save new copy'); }
+        state.addedBooks.push(d.book);
+      } else {
+        snapshotUndo();
+        state.addedBooks.push(payload);
+      }
+      rebuildBookIndex(); persist(); closeModal(); renderCurrent();
+      toast(`Added "${title}" (${rVal === 0 ? 'Unassigned' : 'Rack ' + rVal})`);
     } else {
-      state.overrides[b.id] = Object.assign({}, state.overrides[b.id] || {}, fields);
+      snapshotUndo();
+      const ov = Object.assign({}, state.overrides[b.id] || {}, fields);
+      delete ov.s;
+      state.overrides[b.id] = ov;
+      rebuildBookIndex(); persist(); closeModal(); renderCurrent();
+      toast(`Saved changes to "${title}"`);
     }
-    rebuildBookIndex(); persist(); closeModal(); renderCurrent();
-    toast(isNew ? `Added "${title}" to Rack #${fields.r}` : `Saved changes to "${title}"`);
   };
 }
 
@@ -4651,7 +5362,7 @@ function openAddMemberModal() {
 function openReminderSlip(loan) {
   const b = bookById.get(loan.bookId);
   const m = memberById(loan.memberId);
-  const text = `R. J. Chavre School Library Reminder\nविद्यार्थी: ${m.name} (${m.cls})\nपुस्तक: ${b.t} [${b.no || b.id}]\nपरत तारीख (Due): ${fmtDate(loan.dueAt)}\nकृपया पुस्तक वेळेत ग्रंथालयात जमा करावे.`;
+  const text = `R. J. Chaware School & Convent Library Reminder\nविद्यार्थी: ${m.name} (${m.cls})\nपुस्तक: ${b.t} [${b.no || b.id}]\nपरत तारीख (Due): ${fmtDate(loan.dueAt)}\nकृपया पुस्तक वेळेत ग्रंथालयात जमा करावे.`;
   openModal(`
     <h3>Overdue / Return Reminder Slip</h3>
     <textarea readonly style="width:100%;height:140px;border:none;background:var(--bg-warm);padding:14px;border-radius:14px;margin-top:12px;font-size:13.5px;line-height:1.55;">${esc(text)}</textarea>
@@ -4765,14 +5476,22 @@ function openSettingsModal(startTab = 'security') {
       body = `
         <div class="set-card">
           <h4>Display &amp; Kiosk Preferences</h4>
-          <div class="field"><label>Default Startup View</label><select class="set-in" id="st-def-view"><option value="find" ${prefs.defaultView!=='map'?'selected':''}>Student Find Books</option><option value="map" ${prefs.defaultView==='map'?'selected':''}>3D Library Map</option></select></div>
+          <div class="field"><label>Default Startup View (on Librarian Unlock)</label><select class="set-in" id="st-def-view">
+            <option value="find" ${!prefs.defaultView||prefs.defaultView==='find'?'selected':''}>Find Books</option>
+            <option value="map" ${prefs.defaultView==='map'?'selected':''}>3D Map</option>
+            <option value="desk" ${prefs.defaultView==='desk'?'selected':''}>Library Desk</option>
+            <option value="catalog" ${prefs.defaultView==='catalog'?'selected':''}>Catalog</option>
+            <option value="studio" ${prefs.defaultView==='studio'?'selected':''}>Shelf Studio</option>
+            <option value="scan" ${prefs.defaultView==='scan'?'selected':''}>Scan &amp; Print</option>
+          </select>
+          <small style="font-size:11px;color:var(--ink-3);">Student Mode always opens cleanly on Find Books.</small></div>
           <label class="set-row" style="cursor:pointer;"><span>Play confirmation beep on QR scan &amp; checkout</span><input type="checkbox" id="st-beep" ${prefs.beep!==false?'checked':''} /></label>
           <button class="btn-main" id="st-pref-save" style="justify-content:center;">Save Preferences</button>
         </div>
         <div class="set-card">
-          <h4>Quick Maintenance</h4>
-          <button class="btn-soft" id="st-clear-cache" style="justify-content:center;color:var(--terra);">Clear Browser Cache &amp; Hard Reload</button>
-          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Safe: does <strong>not</strong> delete anything stored in Cloudflare D1.</p>
+          <h4>Troubleshooting</h4>
+          <button class="btn-soft" id="st-clear-cache" style="justify-content:center;color:var(--terra);">Clear Cached App Files &amp; Reload</button>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Safe: does <strong>not</strong> delete anything saved in Cloudflare D1 or your browser records.</p>
         </div>
       `;
     }
@@ -4785,7 +5504,7 @@ function openSettingsModal(startTab = 'security') {
         <button class="set-tab ${tab==='data'?'active':''}" data-st="data">Data &amp; Audit</button>
         <button class="set-tab ${tab==='display'?'active':''}" data-st="display">Display</button>
       </div>
-      ${body}
+      <div class="set-body-fixed">${body}</div>
       <div class="modal-actions"><button class="btn-soft" id="m-cancel">Close</button></div>
     `);
     document.getElementById('m-cancel').onclick = closeModal;
@@ -5055,7 +5774,7 @@ function exportExcelWorkbook() {
       'Board (English)': r.en,
       'Board (Marathi)': r.mr,
       'Total Books': rb.length,
-      'Shelves': 'S1–S8',
+      'Shelves': 'S01–S05',
       'Sample Letters': letters,
     };
   });
@@ -5072,32 +5791,32 @@ function exportPDFReport() {
   if (!w) { toast('Popup blocked — allow popups to open printable PDF report.'); return; }
   const rackRowsHtml = RACKS.map(r => {
     const rb = books.filter(b => b.r === r.n);
-    const sSummary = [1,2,3,4,5,6,7,8].map(s => {
+    const sSummary = [1,2,3,4,5].map(s => {
       const cnt = rb.filter(x => x.rw === s).length;
-      return cnt ? `S${s}:${cnt}` : '';
+      return cnt ? `S0${s}:${cnt}` : '';
     }).filter(Boolean).join(' · ');
     return `<tr><td><b>${lineOf(r.n)} · R${String(r.n).padStart(2,'0')}</b></td><td>${esc(r.en)}<br><small style="color:#666">${esc(r.mr)}</small></td><td style="text-align:right"><b>${rb.length}</b></td><td><small>${sSummary || 'Empty'}</small></td></tr>`;
   }).join('');
   const loanHtml = active.length ? active.map(l => {
     const b = bookById.get(l.bookId) || {};
     const m = memberById(l.memberId);
-    return `<tr><td>${esc(b.no||b.id)}</td><td>${esc(b.t)}</td><td>${b.r?fmtAddr(b):'—'}</td><td>${esc(m.name)} (${esc(m.cls)})</td><td>${fmtDate(l.dueAt)}${isOverdue(l)?' <b style="color:#b91c1c">OVERDUE</b>':''}</td></tr>`;
+    return `<tr><td>${esc(b.no||b.id)}</td><td>${esc(b.t)}</td><td>${b.r?fmtPlace(b):'Unassigned'}</td><td>${esc(m.name)} (${esc(m.cls)})</td><td>${fmtDate(l.dueAt)}${isOverdue(l)?' <b style="color:#b91c1c">OVERDUE</b>':''}</td></tr>`;
   }).join('') : `<tr><td colspan="5" style="text-align:center;color:#777">No active issued books right now.</td></tr>`;
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>RJC Library Report ${daysFromNow(0)}</title>
-    <style>body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;padding:28px;color:#231F1B}h1{margin:0 0 4px;color:#2D5A4C}h2{margin:22px 0 8px;font-size:15px;border-bottom:2px solid #2D5A4C;padding-bottom:4px}.kpis{display:flex;gap:14px;margin:14px 0}.kpi{flex:1;background:#FAF6F0;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #DDD;padding:6px 8px;text-align:left;vertical-align:top}th{background:#F3EDE3}@media print{.nopr{display:none}}</style>
+    <style>body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;padding:28px;color:#2A211A}h1{margin:0 0 4px;color:#2B5B53}h2{margin:22px 0 8px;font-size:15px;border-bottom:2px solid #2B5B53;padding-bottom:4px}.kpis{display:flex;gap:14px;margin:14px 0}.kpi{flex:1;background:#F6F0E4;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #DDD;padding:6px 8px;text-align:left;vertical-align:top}th{background:#EFE6D5}@media print{.nopr{display:none}}</style>
     </head><body>
-    <div class="nopr" style="text-align:right;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 16px;background:#2D5A4C;color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer">Print / Save as PDF</button></div>
-    <h1>R. J. Chavre School Library — Official Report</h1>
-    <div style="color:#666;font-size:12px">Generated ${daysFromNow(0)} · Permanent QR Schema: RJC|ID · Location Schema: L# · R## · S# · P##</div>
+    <div class="nopr" style="text-align:right;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 16px;background:#2B5B53;color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer">Print / Save as PDF</button></div>
+    <h1>R. J. Chaware School &amp; Convent Library — Official Report</h1>
+    <div style="color:#666;font-size:12px">Generated ${daysFromNow(0)} · Permanent QR Schema: RJC|ID · 5 physical shelves per rack (S01–S05)</div>
     <div class="kpis">
       <div class="kpi"><small>Total Books</small><div style="font-size:22px;font-weight:800">${books.length.toLocaleString()}</div></div>
       <div class="kpi"><small>Active Loans</small><div style="font-size:22px;font-weight:800">${active.length}</div></div>
-      <div class="kpi"><small>Overdue</small><div style="font-size:22px;font-weight:800;color:#C46543">${active.filter(isOverdue).length}</div></div>
+      <div class="kpi"><small>Overdue</small><div style="font-size:22px;font-weight:800;color:#DE6E3F">${active.filter(isOverdue).length}</div></div>
       <div class="kpi"><small>Physical Layout</small><div style="font-size:22px;font-weight:800">6 Lines · 32 Racks</div></div>
     </div>
     <h2>Active Loans Register</h2>
     <table><thead><tr><th>Book No</th><th>Title</th><th>Home Shelf</th><th>Borrower</th><th>Due</th></tr></thead><tbody>${loanHtml}</tbody></table>
-    <h2>Master 6-Line / 32-Rack Distribution (S1 Top → S8 Bottom)</h2>
+    <h2>Master 6-Line / 32-Rack Distribution (S01 Top → S05 Bottom)</h2>
     <table><thead><tr><th>Line · Rack</th><th>Section Board</th><th style="text-align:right">Books</th><th>Shelf Breakdown</th></tr></thead><tbody>${rackRowsHtml}</tbody></table>
     </body></html>`);
   w.document.close();
@@ -5136,8 +5855,14 @@ function setRole(newRole) {
   document.querySelectorAll('.dock-btn[data-view="desk"], .dock-btn[data-view="catalog"], .dock-btn[data-view="studio"], .dock-btn[data-view="scan"]').forEach(b => {
     b.classList.toggle('locked', role !== 'librarian');
   });
-  if (role === 'student' && !['find', 'map'].includes(activeView)) switchView('find');
-  else renderCurrent();
+  if (role !== 'librarian') {
+    stopCamera(); stopDeskCam();
+    deskSelectedBookId = null; window._lastScannedMember = null; selectedTapBookId = null;
+    if (!['find', 'map'].includes(activeView)) switchView('find');
+    else renderCurrent();
+  } else {
+    renderCurrent();
+  }
 }
 function switchView(v) {
   const protectedViews = ['desk', 'catalog', 'studio', 'scan'];
@@ -5145,6 +5870,8 @@ function switchView(v) {
     openPinModal();
     return;
   }
+  if (v !== 'scan') stopCamera();
+  if (v !== 'desk') stopDeskCam();
   activeView = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
@@ -5290,14 +6017,46 @@ document.querySelectorAll('#find-lang-pills [data-lang]').forEach(btn => btn.add
 
 document.getElementById('desk-lookup-btn').onclick = () => lookupDeskQuery(document.getElementById('desk-scan').value);
 document.getElementById('desk-scan').addEventListener('keydown', e => { if (e.key === 'Enter') lookupDeskQuery(e.target.value); });
-document.getElementById('btn-desk-cam').onclick = () => { switchView('scan'); startCamera(); };
+document.getElementById('btn-desk-cam').onclick = toggleDeskCam;
+document.getElementById('desk-cam-close')?.addEventListener('click', stopDeskCam);
+document.querySelectorAll('[data-desk-mode]').forEach(btn => btn.addEventListener('click', () => setDeskMode(btn.dataset.deskMode)));
+document.getElementById('desk-list-q')?.addEventListener('input', () => { deskPage = 1; renderDeskList(); });
 document.getElementById('btn-add-member').onclick = openAddMemberModal;
 document.getElementById('btn-export-loans').onclick = exportLoansCSV;
 document.querySelectorAll('[data-desk-tab]').forEach(btn => btn.addEventListener('click', () => {
-  deskTab = btn.dataset.deskTab;
+  deskTab = btn.dataset.deskTab; deskPage = 1;
   document.querySelectorAll('[data-desk-tab]').forEach(x => x.classList.toggle('active', x === btn));
   renderDeskList();
 }));
+document.querySelectorAll('[data-scan-tab]').forEach(btn => btn.addEventListener('click', () => setScanTab(btn.dataset.scanTab)));
+document.getElementById('qr-size-pick')?.addEventListener('change', renderQRSheet);
+let qrsT;
+document.getElementById('qr-single-id')?.addEventListener('input', () => { clearTimeout(qrsT); qrsT = setTimeout(() => { qrBatch = 1; renderQRSheet(); }, 180); });
+document.getElementById('rep-xlsx')?.addEventListener('click', exportExcelWorkbook);
+document.getElementById('rep-pdf')?.addEventListener('click', exportPDFReport);
+document.getElementById('rep-csv')?.addEventListener('click', exportCatalogCSV);
+document.getElementById('rep-loans-csv')?.addEventListener('click', exportLoansCSV);
+document.getElementById('tap-move-cancel')?.addEventListener('click', () => {
+  selectedTapBookId = null;
+  document.getElementById('tap-move-bar')?.classList.remove('show');
+  renderStudio();
+});
+document.getElementById('tap-move-confirm')?.addEventListener('click', () => {
+  if (!selectedTapBookId) return;
+  const b = bookById.get(selectedTapBookId); if (!b) return;
+  const tR = Number(document.getElementById('tap-move-rack').value);
+  const tRw = tR === 0 ? 0 : Number(document.getElementById('tap-move-row').value);
+  const oldR = b.r, oldRw = b.rw;
+  snapshotUndo();
+  setBookLocation(b.id, tR, tRw);
+  rebuildBookIndex();
+  if (tR >= 1 && tRw >= 1) renumberRowPositions(tR, tRw);
+  if (oldR >= 1 && oldRw >= 1) renumberRowPositions(oldR, oldRw);
+  selectedTapBookId = null;
+  document.getElementById('tap-move-bar')?.classList.remove('show');
+  rebuildBookIndex(); persist(); renderStudio(); beep(true);
+  toast(`Moved "${b.t}" → ${tR === 0 ? 'Unassigned (Staging)' : `Rack ${tR}, Shelf S0${tRw}`}`);
+});
 
 let cqT;
 document.getElementById('cat-q').addEventListener('input', () => { clearTimeout(cqT); cqT = setTimeout(() => { catLimit = 80; renderCatalogTable(); }, 90); });
@@ -5338,10 +6097,10 @@ document.getElementById('cam-mode').addEventListener('change', e => {
 document.getElementById('audit-manual').addEventListener('keydown', e => {
   if (e.key === 'Enter') { handleAuditScan(e.target.value); e.target.value = ''; }
 });
-document.getElementById('qr-rack-pick').addEventListener('change', renderQRSheet);
-document.getElementById('qr-row-pick').addEventListener('change', renderQRSheet);
+document.getElementById('qr-rack-pick').addEventListener('change', () => { qrBatch = 1; renderQRSheet(); });
+document.getElementById('qr-row-pick').addEventListener('change', () => { qrBatch = 1; renderQRSheet(); });
 document.querySelectorAll('[data-qr-kind]').forEach(btn => btn.addEventListener('click', () => {
-  qrKind = btn.dataset.qrKind;
+  qrKind = btn.dataset.qrKind; qrBatch = 1;
   document.querySelectorAll('[data-qr-kind]').forEach(x => x.classList.toggle('active', x === btn));
   renderQRSheet();
 }));
@@ -5425,10 +6184,12 @@ window.RJC_CLOUD = {
         d.addedBooks.forEach(x => byId.set(x.id, x));
         state.addedBooks = [...byId.values()];
       }
-      if (Array.isArray(d.customRacks) && d.customRacks.length) {
+      if (d.customRacks && Array.isArray(d.customRacks) && d.customRacks.length) {
         try { localStorage.setItem('rjc_custom_layout_v1', JSON.stringify(d.customRacks)); } catch {}
       }
       if (d.settings) this.settings = d.settings;
+      this.retiredQr = Array.isArray(d.retiredQr) ? d.retiredQr : [];
+      this.holdCounts = d.holdCounts || {};
       try {
         const nr = await fetch('/api/notes', { cache: 'no-store' });
         if (nr.ok) this.noteCounts = (await nr.json()).counts || {};
@@ -5437,6 +6198,7 @@ window.RJC_CLOUD = {
         if (Array.isArray(d.members) && d.members.length) state.members = d.members;
         if (Array.isArray(d.loans)) state.loans = d.loans;
         if (Array.isArray(d.holds)) state.holds = d.holds;
+        if (Array.isArray(d.studentRequests)) state.studentRequests = d.studentRequests;
         try {
           const rr = await fetch('/api/return-requests', { cache: 'no-store' });
           if (rr.ok) state.returnRequests = (await rr.json()).requests || [];
@@ -5511,7 +6273,29 @@ window.addEventListener('online', () => {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-  window.RJC_CLOUD.checkHealth();
+  window.RJC_CLOUD.checkHealth().then(() => {
+    // Public shareable HTTPS links (?book=RJC-0001 or ?loc=R03 / L4-R03-S1) — zero login required!
+    try {
+      const sp = new URLSearchParams(location.search);
+      const bk = sp.get('book');
+      const loc = sp.get('loc');
+      if (bk && bookById.has(bk)) {
+        openBookPreviewModal(bk);
+      } else if (loc) {
+        const m = loc.match(/R(\d{1,2})/i);
+        const s = loc.match(/S(\d)/i);
+        if (m) {
+          const rn = Number(m[1]);
+          if (rn >= 1 && rn <= 32) {
+            findCat = 'all'; findPdfCat = ''; findLetter = 'all';
+            document.getElementById('find-q').value = `r${rn}`;
+            findPage = 1; renderFindResults();
+            toast(`Showing public shelf view: Rack ${rn}${s ? ` · Shelf S0${s[1]}` : ''}`);
+          }
+        }
+      }
+    } catch {}
+  });
 })();
 })();
 </script>

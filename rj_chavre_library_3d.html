@@ -2251,7 +2251,7 @@ function buildVRHeroBook(payload) {
     ? (payload.isLibrarian ? 'Return This Book' : 'Return Request')
     : (payload.isLibrarian ? 'Issue This Book' : 'QR Desk Pass');
   const pw = document.getElementById('detail-photo-wrap');
-  if (payload.borrowerPhoto) {
+  if (payload.isLibrarian && payload.borrowerPhoto) {
     pw.style.display = 'flex';
     document.getElementById('detail-photo').src = payload.borrowerPhoto;
     document.getElementById('detail-photo-meta').textContent = `Out to ${payload.borrowerName || 'Student'} (${payload.borrowerCls || ''})\nDue ${payload.dueAt || ''}`;
@@ -2279,8 +2279,8 @@ function highlightBookFromKiosk(payload) {
   const rack = RACK_DATA.find(r => r.num === rackNum);
   if (!rack) return;
   selectRack(rackNum, false);
-  // Add glowing golden shelf-row bar at the exact row height (Row 1 top -> Row 8 bottom)
-  const row = Math.max(1, Math.min(8, Number(payload.row) || 1));
+  // Add glowing golden shelf-row bar at the exact row height (Shelf S01 top -> Shelf S05 bottom)
+  const row = Math.max(1, Math.min(5, Number(payload.row) || 1));
   const ry = SHELF_YS[row - 1] + 0.015;
   const bar = new THREE.Mesh(
     new THREE.BoxGeometry(rack.d + 0.12, 0.032, rack.w - 0.02),
@@ -2328,7 +2328,8 @@ document.getElementById('vr-btn-putback').addEventListener('click', () => {
 document.getElementById('vr-btn-borrow').addEventListener('click', () => {
   if (!vrState) return;
   const msg = { type: 'kiosk_action_book', action: vrState.book.status === 'issued' ? 'return' : 'borrow', bookId: vrState.book.bookId || vrState.book.id };
-  window.parent?.postMessage(msg, '*');
+  const tgt = location.origin && location.origin !== 'null' ? location.origin : '*';
+  window.parent?.postMessage(msg, tgt);
   if ('BroadcastChannel' in window) new BroadcastChannel('rjc_library_sync').postMessage(msg);
 });
 
@@ -2345,6 +2346,7 @@ if (urlParams.get('embed') === '1') {
   document.body.classList.add('embed');
 }
 window.addEventListener('message', (e) => {
+  if (location.origin && location.origin !== 'null' && e.origin !== location.origin) return;
   if (!e.data) return;
   if (e.data.type === 'locate_book') {
     highlightBookFromKiosk(e.data);

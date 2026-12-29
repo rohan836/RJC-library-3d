@@ -1,18 +1,22 @@
-# R. J. Chavre School Library — Live Kiosk & 3D Digital Twin
+# R. J. Chaware School & Convent Library — Live Kiosk & 3D Digital Twin
 
-A zero-build, single-page **WebGL/Three.js Digital Twin + Live Library Kiosk** for **R. J. Chavre Primary School & High School / Convent Library (Karanja (Lad))**, built from the school's 207-page catalog PDF (**7,031 books**) and 2 walkthrough videos.
+A zero-build, single-page **WebGL/Three.js Digital Twin + Live Library Kiosk** for **R. J. Chaware School & Convent Library (Karanja (Lad), Washim)**, built from the school's 207-page catalog PDF (**7,031 books**) and 2 walkthrough videos, deployed live on **Cloudflare Workers + D1**: `https://rjc-library-3d.colossas895.workers.dev`.
 
-For the full chronological build log, librarian requirements, and permanent vs. dynamic data contract, read [`PROJECT_LOG.md`](./PROJECT_LOG.md). For coding-agent rules, read [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md).
+- **Roadmap & Live Checklist:** [`NEXT_UPDATES.md`](./NEXT_UPDATES.md)
+- **Design System:** [`DESIGN.md`](./DESIGN.md) · **Agent Skill:** [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md)
+- **Build Log & Data Contract:** [`PROJECT_LOG.md`](./PROJECT_LOG.md) · **Agent Rules:** [`AGENTS.md`](./AGENTS.md) / [`CLAUDE.md`](./CLAUDE.md)
 
 ## Quick Start
 
-Serve the folder locally (no `npm install`, no build step):
+Serve locally (no `npm install`, no build step) or run the one-command verifier:
 
 ```bash
+python scripts/verify.py
 python -m http.server 8765
 ```
 
-- **Unified Single-Page App:** `http://localhost:8765/` *(opens `library_kiosk.html` via `index.html`; **Student Find** and **◈ 3D Map** work immediately in one tab; **Librarian Studio** with default demo PIN `1234` unlocks Desk, Catalog, Shelf Studio & Scan/Print)*
+- **Live Web App:** `https://rjc-library-3d.colossas895.workers.dev`
+- **Local App:** `http://localhost:8765/` *(opens `library_kiosk.html` via `index.html`; **Find Books** and **3D Map** work immediately in one tab; **Librarian Studio** with default lock password `1234` unlocks Desk, Catalog, Shelf Studio & Scan/Print)*
 - **Standalone 3D Viewer:** `http://localhost:8765/rj_chavre_library_3d.html`
 
 ## What's New & Built

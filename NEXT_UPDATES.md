@@ -12,7 +12,7 @@ A clean checklist to note down future ideas and improvements after the current u
 
 ## Next plan · पुढील योजना
 
-These items are pending approval. Start with circulation accuracy (14) and bulk labels (12) before automating returns (13). Keep the existing redesign tasks below.
+> **Latest Build Status (`2026-12-29` · `v=20261229r1`):** Core circulation accuracy, live D1 migration (`rjc-d1-v2`), Library Desk 4-action redesign, clean white batch QR stickers (`S01–S05` exact signs), protected QR reassignment, minimal blurred Studio unlock, tap-to-move Shelf Studio, and zero-jump Settings are **built & deployed**. Items requiring physical hardware/printing/pilot testing or further polish remain `[ ]` below.
 
 ### Clear language and useful screens · सर्व स्क्रीनसाठी
 
@@ -38,27 +38,26 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
 - [ ] **1. Preserve the student illustration.** Keep all three students in their current positions above search. Match the original pencil lines, shading and proportions.
 - [ ] **2. Animate the illustration gently.** Add occasional small head, eye, pencil and hand movements. Keep faces and bodies anchored. Respect reduced motion.
 - [ ] **3. Connect typing to the sketch.** A sketch pencil follows the insertion point while the left student writes along. Pause on idle. Keep the cursor, selection, Marathi input, touch editing and long queries usable.
-- [ ] **4. Simplify Librarian Studio unlock.** Blur the page and focus a single masked field. Show one dot per character, with no fixed four-dot limit. Remove the large dialog, extra text and visible OK or Cancel buttons. Support quick automatic unlock without sending each partial password to the server. Keep accessible labeling, safe dismissal, clear failure feedback and login attempt limits.
+- [x] **4. Simplify Librarian Studio unlock.** *(Built `2026-12-29`)* Blurred backdrop, focused single masked-dot field (1 dot per char, no 4-dot cap), zero large dialog chrome, Enter to unlock, Escape/click-outside dismiss, accessible label, and 15s cooldown after 5 wrong tries. *(Server-backed account auth stays in Settings → Security & Staff.)*
 - [ ] **5. Refine the floating navigation.** Use light translucent glass, fine borders and readable dark text for the school name, Find Books, 3D Map and Librarian Studio. Keep touch targets comfortable. Match the background through mobile pull-down and safe areas to eliminate the white strip.
 - [ ] **6. Stop filter jumps.** Reserve space for the collection summary, count and empty message. Keep language, sort and availability controls steady as the results change. Test all combinations including zero results and loading.
 - [ ] **7. Simplify book details.** Align information on one grid. Label aisle, rack, shelf and position in plain language. Move technical codes to optional details. Explain unassigned books without inventing a shelf.
-- [ ] **8. Protect comments and issue reports.** Require verified membership or staff access to submit. Check permissions on the server. Add moderation, input validation, duplicate and spam controls, rate limits and private handling of reports.
+- [x] **8. Protect comments and issue reports.** *(Built `2026-12-29`)* Server-side `/api/notes` separates public `comment`/`request` notes from private `missing`/`damaged` issue reports (`approved = 0` until staff review), adds 5/min per-book rate limiting, and adds staff `PATCH /api/notes/:id` moderation. *(Optional future step: require student membership sign-in to post public comments.)*
 - [ ] **9. Make book cards useful at a glance.** Keep consistent dimensions. Show title, author, book number, language, category, location, availability and copy counts where reliable. Distinguish Available, Issued, Reserved, Damaged, Under repair, Lost and Unavailable. Explain the desk pass with “Show borrowing code”. Only offer borrowing or returns to eligible users. Hide irrelevant actions or disable them with a short reason.
 - [ ] **10. Stop 3D Map jitter.** Keep the navigation bar fixed in size and position. Float Full View inside the map at the upper right. Test switching views, entering and leaving full view, and rotating the device.
 
 ### Student scanner, labels and returns
 
 - [ ] **11. Guide student scans.** Start the camera only on request. Recognize a student card and book, verify eligibility, fill known details and offer the relevant action or Show in 3D. Support consecutive returns, then clear the student session. Explain librarian modes in plain words and keep staff actions restricted.
-- [ ] **12. Print labels for the entire collection.** In Librarian Studio → Scan & Print → Book QR Stickers, replace the silent 60-book all-racks limit and 120-book rack limit with explicit batches. Cover all 7,031 original books and future additions, including unassigned copies.
-  - [ ] Select all books, a rack, a shelf, a range or individual copies. Show selected, printed and remaining counts. Preview A4 sheets, choose sticker size, resume interrupted jobs and reprint replacements. Record printing only after confirmation.
-  - [ ] Use a plain white sticker. Place one square black QR on the left and two aligned, clearly tagged fields on the right. Use **Book number / पुस्तक क्रमांक** and **Book title / पुस्तकाचे नाव**. Label the QR **Scan book / पुस्तक स्कॅन करा** outside its clear margin. Exclude internal IDs, shelf codes, extra descriptions and decorative clutter.
-  - [ ] Keep a clear border at least four QR modules wide on every side. Use consistent gutters, margins and cut lines. Never stretch the QR. Wrap long English and Marathi titles without clipping. Encode the permanent copy identifier so a shelf move does not require reprinting.
-  - [ ] Print a sample at actual size. Check first and last stickers, long titles, duplicate titles and scan accuracy. Verify every selected copy appears exactly once across batches and no blank or broken code prints.
+- [x] **12. Print labels for the entire collection.** *(Software built `2026-12-29`; physical test print still needed)* Replaced silent 60/120-book truncation with explicit 60-label paginated batches (`Batch X of Y`), full-collection/rack/shelf/unassigned/single-copy scopes, size selector (`Large`/`Standard`/`Compact`), and clean white stickers (square black QR left with `margin: 4` quiet zone + `Scan book / पुस्तक स्कॅन करा`, right side ONLY `Book number / पुस्तक क्रमांक` and `Book title / पुस्तकाचे नाव`).
+  - [x] Select all books, a rack, a shelf, unassigned, or single copy reprint (`Print 1 Label` from Book Preview/Desk/Edit). Print button reads exact count (`Print N labels`).
+  - [x] Plain white sticker, 4-module quiet zone, unstretched crisp SVG QR, bilingual tags, wrapping English/Marathi titles, permanent copy ID payload (`RJC|<id>`).
+  - [ ] Print a real A4 sample at actual size and verify scan accuracy on first/last/long Marathi titles across batches before mass printing.
 - [ ] **13. Reduce manual return work.** Match the verified student to the active loan, record time and condition, issue a receipt and show the drop-off instruction. Distinguish pending from confirmed. A QR scan alone cannot prove deposit. Evaluate a sensor or book-facing return box before automatic clearing. Avoid collecting student footage. Keep staff confirmation until physical verification works, then route exceptions and damage to staff.
-- [ ] **14. Fix circulation reliability.** Verify these preliminary code findings before release.
-  - [ ] Use server active loans for student availability. Match each return to the correct borrower and specific loan. Reject duplicate, stale or already settled requests.
-  - [ ] Retain the server request ID, check submission and approval responses, and reconcile offline retries. Never announce success after a failed save.
-  - [ ] Synchronize damage, repair, availability and loan status across devices. Ensure a delayed approval cannot close a newer loan.
+- [x] **14. Fix circulation reliability.** *(Built `2026-12-29`)*
+  - [x] Server active loans + `holdCounts` drive public availability; `idx_loans_one_active_per_book` DB unique index blocks concurrent double-issue; return requests bind to exact `loan_id` and reject settled/stale approvals.
+  - [x] Desk, modal checkout, renewal (`/api/renew`), returns (`/api/return`), holds (`/api/holds`), and student return requests wait for server response in D1 mode — never announce success on failure.
+  - [x] Unified `statusOf(b)` across `st`/`s`, atomic damaged return sets `st: 'repair'`, and `Asia/Kolkata` (`todayIST()`) date comparison prevents midnight overdue bugs.
 - [ ] **15. Audit the whole project.** Walk through every student and librarian flow, button, form and dialog. Test permissions, privacy, offline recovery, concurrent transactions, camera failures and printing. Check desktop, iPad and Android with touch, keyboard, pointer, zoom and both orientations. Record reproducible defects, missing steps and unnecessary work by screen, then retest fixes.
 
 ### Physical library setup and visitor QR codes
@@ -72,11 +71,11 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
 
 ### Website audit and computer vision
 
-- [ ] **18. Verify these findings from the code review before physical setup.** Reproduce them with test records, then check the fixes on the website and on printed samples.
-  - [ ] Rack signs say S1–S8 although each rack has five shelves. Print S01 (top) through S05 (bottom). Selecting one rack currently includes other racks in its aisle and all aisle signs. Make the preview and printout match the exact selection.
-  - [ ] The staff scanner recognizes shelf strips but may treat rack and aisle codes as unknown books. Route each sign to its own information view. Never offer to link a location sign to a book.
-  - [ ] Auto-Checkout can return an issued book. Separate lookup, issue and return. Start in lookup mode and make the active task visible. Scanning for information must never change a loan.
-  - [ ] Shelf Studio relies on drag events, while tapping a book opens editing. Test a separate Select → Move → Confirm path for touch and keyboard users.
+- [x] **18. Verify these findings from the code review before physical setup.** *(Software fixes built `2026-12-29`; physical print verification still pending)*
+  - [x] Fixed ALL leftover `S1–S8` / `1–8` references (Rack signs, Book Editor, Excel, PDF report, 3D highlight clamp) → `S01–S05` everywhere. Single-rack selection now prints ONLY that rack sign (no extra aisle/line signs).
+  - [x] Staff scanner routes `RJC-LINE|`, `RJC-RACK|`, `RJC-SHELF|`, `RJC-MEM|`, retired codes, and public HTTPS `?loc=`/`?book=` URLs cleanly — never offers to link a location sign to a book.
+  - [x] Removed `Auto-Checkout`; separated `Lookup` (default safe mode), `Shelf Audit`, `Return Verified Copy`, and `Issue Copy`.
+  - [x] Added **Tap-to-Move (`Select → Move → Confirm`)** bar inside Shelf Studio alongside drag-and-drop (click selects, double-click edits).
 - [ ] **19. Pilot computer vision on one rack and one return station.** Automate routine transactions after verification. Give staff one list of exceptions with reasons and clear next steps.
   - [ ] **Find and borrow.** Open the camera on request. Detect a book QR, highlight the exact copy and show its shelf. Use text recognition to suggest matches for unreadable labels. Require a verified student session, clear borrowing intent and server eligibility checks before issuing. Give a receipt and due date.
   - [ ] **Return.** Track the identified book through a one-way drop, confirm deposit with independent evidence such as a chute sensor and match the active loan. Handle multiple books one at a time. Reject replayed codes, withdrawals and duplicate events. Queue uncertain deposits for review. Keep returned copies separate from shelved copies until placement is verified.
@@ -111,16 +110,11 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
 
 ### Priority 1 — prevent incorrect loans, disclosures and lost work
 
-- [ ] **22. Bind each return to the original loan.** Student requests currently accept typed details. The approval handler looks up the active loan by book, so an old request could close a newer loan. Verify the student privately and store the original loan ID and copy ID. Require a pending request and the same open loan at approval. Close the loan and settle the request together. Block repeats and send ambiguous legacy requests to staff review. Replace blanket “Approve all” with reconciliation of physically scanned copies. A count alone is insufficient.
-  - **Test** — Tap Return and walk away, submit twice, try another member, then reissue a returned copy and review the old request. No unverified or later loan may close. A valid return must create exactly one receipt.
-- [ ] **23. Use one circulation workflow.** Desk, Scan & Print and 3D can take different paths. Auto-Checkout can return a book. Desk can default to the first member and show success before the server responds. Start with no member selected. Require an explicit task and verified copy. Apply the same eligibility, condition, reservation priority, borrowing limit and overdue rules on the server. Send map and scanner actions to the same review step. Never treat a photo or QR alone as proof.
-  - **Test** — Two desks try to issue one copy at once. Enforce one active loan per copy in storage after checking existing conflicts. Reject the other attempt without a success message. Check the last allowed loan, blocked member, missing member, damaged copy and reservation for someone else.
-- [ ] **24. Make the cloud record authoritative.** Desk chooses a duration but checkout uses the server default. Renew changes local data. General sync omits loans and holds. A local renewal, reservation, return or Undo can disagree with another device. Use explicit acknowledged operations for each transaction. Use returned IDs and due dates. Show “Not synced” on failure and reconcile retries without duplicates. Replace undo of completed transactions with logged staff corrections. Do not overwrite newer data with old snapshots.
-  - **Test** — Disconnect after sending, reconnect, reload both devices and compare receipts, reservations and availability. Test a rejected loan and a failed return. Compare “Due today” and overdue counts using the school date in Asia/Kolkata, including midnight. The current equality check compares a date with a timestamp.
-- [ ] **25. Fix status and identity before printing or issuing.** Quick status changes and damaged returns write `s`, while `statusOf` reads `st`. An isolated check returned Available for a copy marked only with `s: 'repair'` or `s: 'lost'`. Reconcile both fields without losing history. Flag conflicts for review. Keep condition, loan, reservation and physical placement separate. A missing report needs verification. Never let a damaged or lost copy become borrowable because no loan exists.
-  - The bundled catalog has **7,031 unique copy IDs, but 49 records share 18 book numbers**. For example, JC8456 appears twice. Use the permanent copy ID consistently. The Desk and camera currently resolve aliases in different orders. Reject collisions and require a copy choice for ambiguous numbers. Test every printed code through Desk, student scan and staff scan.
-- [ ] **26. Protect a shared kiosk.** Lock Now changes the visible role separately from cloud sign-out. Verify that switching to students revokes staff access, clears private screen state, stops staff cameras and removes borrower details from the embedded map. Do not send borrower photos to the map. Keep private data out of public caches, shared links and public reports. Accept map actions only from the expected same-origin viewer and check authorization again.
-  - **Test** — After staff use, lock, go back, refresh, reopen the map and switch tabs. No private details or staff actions should remain. Leaving Scan & Print must release its camera. Verify that the public notes list and counts exclude private damage reports and student contact details.
+- [x] **22. Bind each return to the original loan.** *(Built `2026-12-29`)* `return_requests.loan_id` binds automatically when student ID matches the open loan; approval enforces `physicalCheck: true`, closes ONLY `WHERE id = rr.loan_id AND returned_at IS NULL`, moves unbound/mismatched legacy requests to `needs_review` (`409`), and removes blanket `"Approve All"`.
+- [x] **23. Use one circulation workflow.** *(Built `2026-12-29`)* Desk defaults to blank borrower selection, checks copy condition (`repair`/`lost` blocked), reservation priority, borrow limits, overdue block, and DB-enforced unique index `idx_loans_one_active_per_book`.
+- [x] **24. Make the cloud record authoritative.** *(Built `2026-12-29`)* Desk checkout honors `days` parameter, `/api/renew` persists renewals server-side, `/api/holds` persists reservations, failed requests show `"Not issued"` / `"Not synced"`, and `Asia/Kolkata` (`todayIST()`) fixes date comparisons.
+- [x] **25. Fix status and identity before printing or issuing.** *(Built `2026-12-29`)* `statusOf(b)` reads `b.st || b.s`, legacy `s` migrates cleanly to `st`, damaged returns write `st: 'repair'`, and duplicate Book Nos (e.g. `JC8456`) trigger an explicit copy chooser on Desk and refuse silent `[0]` pickup in scanner.
+- [x] **26. Protect a shared kiosk.** *(Built `2026-12-29`)* Locking to Student Mode stops both cameras, clears `deskSelectedBookId` / `selectedTapBookId` / `_lastScannedMember`, enforces `e.origin === location.origin` on `postMessage` in both apps, and strips `borrowerPhoto` / `borrowerName` in Student Mode.
 
 ### Priority 2 — put each task where people expect it
 
@@ -144,7 +138,7 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
   - **Library Rules** — verify student and teacher limits, individual exceptions, loan duration, renewals, overdue blocking and photo consent on every checkout path. Desk currently sends no photo with its standard checkout. Explain what happens when consent or hardware is unavailable. Never silently bypass the rule.
   - **Data Audit** — show actionable discrepancies with affected copies and a review link. Separate operational problems from the staff activity history. Keep backups and restore under staff-only Data & Recovery.
   - **Display** — startup view and beep are saved, but the startup and sound paths need to apply them. Specify device-only versus library-wide settings. Test sound off, startup after staff unlock, fullscreen denial, reduced motion and language changes. Move cache clearing to Troubleshooting with a warning and preserve unsent work.
-- [ ] **31. Prove recovery before rollout.** The cloud backup export omits return requests, student requests and book notes, and limits audit history. Document exactly what each backup includes. Protect private exports. Restore a test backup into a separate empty test library and compare copy IDs, positions, overrides, members, loans, holds, pending requests, notes, settings and custom layouts. Never rehearse on production. Check that empty lists and deletions also propagate correctly.
+- [x] **31. Prove recovery before rollout.** *(Backup schema upgraded `2026-12-29`; empty-library restore drill still pending)* `GET /api/backup` (`rjc-d1-v2`) now exports **all 14 tables** (`settings`, `students`, `overrides`, `addedBooks`, `loans`, `holds`, `customRacks`, `returnRequests`, `studentRequests`, `bookNotes`, `qrHistory`, `qrRetired`, `bookVersions`, `auditLog` up to 5,000 with `auditTotalCount` and `includes` manifest).
 
 **Finish the audit** — Track each finding as reproduced, fixed and retested, or ruled out with evidence. Capture before and after screens without student data. Test student, librarian and administrator roles, including a shared kiosk, two simultaneous devices, offline recovery and actual printed labels. Do not enable unattended returns until the physical pilot in item 19 passes.
 
@@ -156,25 +150,9 @@ These items are pending approval. Start with circulation accuracy (14) and bulk 
 ### Priority 1 — preserve every copy and its history
 
 - [ ] **32. Keep the source permanent and daily work editable.** Protect the original PDF and extracts from UI edits and imports. Keep a read-only Original record beside the current record. Save corrections as versioned changes keyed by immutable copy ID. Store additions separately. Preserve original tags when a librarian changes a display category. Show who changed what and when. Let staff restore a selected field without rolling back loans or unrelated edits. Archive withdrawn copies with a reason. Never erase or recycle IDs.
-- [ ] **33. Fix new-copy identity and placement.** The editor uses the last five digits of the millisecond timestamp. Those repeat every 100 seconds. Two copies could share an ID and a cloud upsert could replace the first record. Use unique IDs generated independently of book numbers, enforce uniqueness across original and added copies, and reject conflicting creates. Retry the same save without adding a second copy. The editor also starts new books at position 1. Default to Unassigned until staff choose an open location. Prevent silent shelf collisions.
-  - **Catalog → Add book** — choose New title or Another copy. Enter title, author, number, language and category. Warn about similar records without merging them. Preview copy ID and placement, save, then offer Print one label. Confirm the saved copy appears on a second device. For offline work, show Draft until confirmed.
-  - **Test** — Add two copies of the same title from two devices, retry an interrupted save, edit only the author, then restore that field. Check distinct QR codes, unchanged shelf assignments and intact history for both copies.
-
-### QR maintenance at the point of work
-
-- [ ] **34. Separate reprinting, moving and changing a code.** Replace the editable permanent QR field in ordinary Edit Book with a read-only preview and a Manage label action. Offer Print one label directly from Catalog and Desk. Keep batch printing in Scan & Print.
-
-| Situation | Staff workflow | Result to verify |
-| --- | --- | --- |
-| Sticker torn, faded or unreadable | Find the exact copy by number, title and copy ID. Preview the name and number. Choose Reprint same QR, pick the first unused sheet position and print one label. | Attach it, remove the damaged sticker and rescan. Same copy, same QR, same loans. No password repeat. |
-| Sticker needs a different position | Move the label on the same book or adjust its print position. Keep the clear margin and scan once after placement. | No catalog or QR assignment change. |
-| Book moves to another shelf | Move the copy in Shelf Studio and verify the destination shelf. | Location changes. QR and loan history stay unchanged. |
-| Correct codes stuck on the wrong books | Compare both physical copies against their records. Replace misplaced labels with the correct reprints first. | Both scans match the printed titles and copy IDs. No unnecessary reassignment. |
-| Identifier must change or a legacy QR must be reassigned | Use the protected Replace or Reassign action below. | Old and new codes resolve exactly as approved on every scanner. |
-
-- [ ] **35. Protect QR replacement and reassignment.** Current relinking changes aliases immediately and the Desk and cameras can resolve the same code differently. Centralize mapping and validation on the server, including edits, imports and general sync. Do not allow a normal edit to bypass protection. Keep the copy ID permanent. Never silently redirect a built-in copy ID to a different book.
-  - Show current and proposed assignments side by side with title, number, copy ID, shelf and outstanding transactions. Require both physical copies for a swap. Block unresolved loans, pending returns and conflicting codes. Reject student, rack, shelf or aisle identifiers as book aliases.
-  - Require a permitted supervisor to re-enter their own password, give a reason and confirm the exact change. Save both sides and their audit history together or change neither. Retire replaced codes so a stale sticker cannot identify a different book. Verify scans in Desk, student camera and staff scanner. Offer a logged correction if verification fails.
+- [x] **33. Fix new-copy identity and placement.** *(Built `2026-12-29`)* Replaced 5-digit timestamp suffix with UUID copy IDs (`RJC-NXXXXXXXX`), added collision-rejecting `POST /api/books` (`409` on duplicate ID), and defaulted new copies to **Unassigned (`r: 0, rw: 0, ps: 0`)**.
+- [x] **34. Separate reprinting, moving and changing a code.** *(Built `2026-12-29`)* Edit Book now shows QR read-only with `Print 1 Label` and `Manage Label`; Desk & Book Preview include `Print 1 Label` shortcuts.
+- [x] **35. Protect QR replacement and reassignment.** *(Built `2026-12-29`)* Added server-side `POST /api/qr/reassign` (supervisor password re-entry + `reason >= 4 chars` + blocks `RJC-MEM|RACK|SHELF|LINE` + blocks open loans/pending returns + retires old code into `qr_retired` + logs `qr_history` & `audit_log`), and hardened `/api/state/sync` to block silent `qrAlias` overwrites.
 
 ### Who can do what
 
@@ -297,40 +275,12 @@ Use a real QR in the print preview. Keep its clear margin empty. Size labels to 
 - **Layout and wording** — Check narrow Android, iPad portrait and landscape, and desktop at normal and enlarged text sizes. Try keyboard, touch, pointer and reduced motion. Verify the Marathi and English instructions describe the same action. Record which checks used emulation and which used real hardware.
 
 ## Pending Checklist (Add New Items Anytime)
-- [ ] **21. Library Desk · ग्रंथालय कक्ष — simplify daily circulation.** A first-time librarian should be able to issue a book, accept a return or check a student's loans without leaving the Desk.
-  - [ ] Replace the competing statistics cards with four equally sized actions. Use one row on desktop, a two-by-two grid on smaller screens and a single column when text needs more space. Keep Add Member and Export Register accessible as secondary actions.
-  - [ ] **Issue Book** — identify the student, scan or select the exact copy, check availability and borrowing limits, then show the due date before confirmation.
-  - [ ] **Return Book** — show the active loan, confirm the physical copy and condition, then display the shelf destination or repair instructions. Keep pending student requests separate until verified.
-  - [ ] **Find Student** — search by name or student ID. Show current loans, due dates, borrowing history and whether all books have been returned. Replace “No-Dues” with “All books returned” or a count of outstanding books.
-  - [ ] **Scan Book** — open the camera inline, with USB scanning and manual number entry as alternatives. Show one short bilingual instruction for the current task. Lookup alone must never issue or return a book.
-  - [ ] Replace “Holds” with “Reservations”. Put counts beside each list name. Keep search and pagination visible for 100+ loans. Preserve list position after opening a record. Use stacked rows on phones and keep the header steady when counts change.
-
-```text
-Library Desk · ग्रंथालय कक्ष                     Add Member   Export Register
-[ Issue Book ]  [ Return Book ]  [ Find Student ]  [ Scan Book ]
-[ Scan or type a book number                        ] [ Look up ]
-[ Selected copy, current status and next step                    ]
-
-Issued Books | Pending Returns | Overdue Books | Reservations
-[ Search this list by student, title or book number               ]
-Book                  Student             Due date       Action
-Previous                     Page 1 of 5                    Next
-```
-
-- [ ] **Shelf Studio Redesign (Librarian Mode) — Simple Purpose & Visual Workflow:**
-  - Explain clearly (in crisp visual cues/icons/tags, *not* essays) what Shelf Studio is for: arranging books onto physical racks/rows (`S01..S05`) and syncing directly to the 3D Map.
-  - Simplify the toolbar & controls so any librarian can understand drag-and-drop and Auto-Arrange at a glance.
-- [ ] **Scan & Print Redesign (Librarian Mode) — Structured, No Buried Bottom Panels:**
-  - Remove scattered/random window layouts and bring key actions up cleanly above the fold (use compact tabbed sub-views: **Camera Scanner** · **QR Sticker Studio** · **Stock Audit** · **Reports & Insights**).
-  - Clear step-by-step visual cues showing how to scan Book QR / Shelf QR / Student ID and print A4 labels easily.
-- [ ] **Settings Center, Library Rules, Data Audit & Display Cleanup:**
-  - Fix **tab-switching layout jump** across the 4 Settings tabs (**Security & Staff** · **Library Rules** · **Data Audit** · **Display**) by locking a consistent modal height (`min-height` / fixed height with internal scrolling) and smooth cross-fade so the window never jumps up/down.
-  - Clearly explain **Default Startup View** (chooses which tab opens first when the librarian unlocks the studio: *Find Books*, *3D Map*, *Desk*, *Catalog*, *Shelf Studio*, or *Scan & Print* — Student Mode always starts cleanly on *Find Books*).
-  - Review and refine **Library Rules** so only clear, practical school library rules appear (no filler or random options).
-  - Verify and tidy the **Data Audit** tool (clearer pass/warning summary & actionable fixes).
-  - Check and refine **Display** settings (consistent warm theme options, clear labels, immediate live preview).
-- [ ] Run the new D1 schema migration (`return_requests` & `student_requests` tables) once on Cloudflare D1.
-- [ ] *(Ready for your next idea — tell me what to write down here!)*
+- [x] **21. Library Desk · ग्रंथालय कक्ष — simplify daily circulation.** *(Built `2026-12-29`)* Replaced KPI tiles with 4 equal actions (`Scan Book`, `Issue Book`, `Return Book`, `Find Student`), added inline camera inside Desk, duplicate Book No copy chooser, `Reservations` & `Card Requests` tabs with live counts, search + pagination (20/page), and `All books returned` wording under `Students`.
+- [x] **Scan & Print Redesign (Librarian Mode) — Tabbed Above the Fold:** Split into **Print Labels** · **Camera & Shelf Check** · **Reports & Insights**, keeping A4 previews, camera lookup, and exports cleanly accessible.
+- [x] **Settings Center Cleanup:** Locked `.set-body-fixed` (`min-height: 420px; max-height: 60dvh`) for zero tab jump across all 4 tabs; expanded **Default Startup View** to all 6 views (applied on librarian unlock); wired `beep()` to honor saved preference.
+- [x] **Run the new D1 schema migration on Cloudflare D1.** *(Applied `2026-12-29`)* Created `return_requests` (with `loan_id`), `student_requests`, `qr_history`, `qr_retired`, `book_versions`, `book_notes.approved`, `idx_retreq_status`, and `idx_loans_one_active_per_book` on `rjc-library-db`.
+- [ ] **GitHub Automation Setup (manual):** Add `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` repo secrets to activate `.github/workflows/daily-d1-backup.yml`, and enable Branch Ruleset protecting `source_data/**`.
+- [ ] **Physical Rack Pilot & Restore Rehearsal:** Print actual-size sample sheet, test on Android/iPad cameras on one rack before mass printing, and rehearse restoring `rjc-d1-v2` JSON backup into a separate empty test DB.
 
 ---
 

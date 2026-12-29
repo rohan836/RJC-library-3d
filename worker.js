@@ -1,11 +1,11 @@
 /**
- * R. J. Chavre School Library — Cloudflare Worker API + Static Asset Entrypoint
+ * R. J. Chaware School & Convent Library — Cloudflare Worker API + Static Asset Entrypoint
  *
- * - Static files are served directly from Cloudflare's edge (run_worker_first: ["/api/*"]).
+ * - Static files are served directly from Cloudflare's edge (run_worker_first: ["/", "/api/*"]).
  * - When env.DB (Cloudflare D1) is not bound yet, /api/health cleanly reports mode: "unconfigured"
- *   so the kiosk continues working 100% locally via IndexedDB with zero errors.
+ *   so the kiosk continues working locally via IndexedDB with zero errors.
  * - Never stores secrets in code. Set SESSION_SECRET and (one-time) SETUP_TOKEN as Worker Secrets.
- * - Enforces atomic server-side checkout rules (no skipped steps, no overdue/over-limit bypass).
+ * - Enforces atomic server-side checkout/return/QR/permission rules with Asia/Kolkata dates.
  * - Never stores or runs biometric face matching.
  */
 
@@ -127,6 +127,40 @@ async function readJson(request) {
   } catch {
     return null;
   }
+}
+
+function todayIST() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+function addDaysIST(days) {
+  const base = new Date(todayIST() + 'T00:00:00Z');
+  base.setUTCDate(base.getUTCDate() + Math.max(0, Number(days) || 0));
+  return base.toISOString().slice(0, 10);
+}
+
+function parseOverrideStatus(patchJson) {
+  try {
+    const p = typeof patchJson === 'string' ? JSON.parse(patchJson) : (patchJson || {});
+    return p.st || p.s || '';
+  } catch {
+    return '';
+  }
+}
+
+function isReservedPrefix(code) {
+  return /^(RJC-MEM|RJC-RACK|RJC-SHELF|RJC-LINE)\|/i.test(String(code || '').trim());
+}
+
+async function verifySupervisorPassword(env, sess, password) {
+  if (!sess || sess.role !== 'admin') return { ok: false, status: 403, error: 'Supervisor (admin) account required.' };
+  const pw = String(password || '');
+  if (!pw) return { ok: false, status: 400, error: 'Re-enter your admin password to confirm this change.' };
+  const user = await env.DB.prepare('SELECT id, username, password_hash, active FROM users WHERE id = ?').bind(sess.uid).first();
+  if (!user || !user.active || !(await verifyPassword(pw, user.password_hash))) {
+    return { ok: false, status: 403, error: 'Supervisor password verification failed.' };
+  }
+  return { ok: true, user };
 }
 
 async function handleApi(request, env) {
@@ -360,18 +394,23 @@ async function handleApi(request, env) {
     return json({ events: (results || []).map(e => ({ ...e, detail: JSON.parse(e.detail || '{}') })) });
   }
 
-  // Book notes / comments / missing & damaged issue reports
+  // Book notes / comments / missing & damaged issue reports (moderated & privacy-safe)
   if (path === '/api/notes' && method === 'GET') {
+    const sess = await getSession(request, env);
     const bookId = (url.searchParams.get('bookId') || '').trim();
     if (bookId) {
-      const { results } = await env.DB.prepare(
-        'SELECT id, book_id AS bookId, author_name AS authorName, author_role AS authorRole, note_type AS noteType, note_text AS noteText, created_at AS createdAt FROM book_notes WHERE book_id = ? ORDER BY created_at DESC LIMIT 50'
-      ).bind(bookId).all();
+      const { results } = sess
+        ? await env.DB.prepare(
+            'SELECT id, book_id AS bookId, author_name AS authorName, author_role AS authorRole, note_type AS noteType, note_text AS noteText, approved, created_at AS createdAt FROM book_notes WHERE book_id = ? ORDER BY created_at DESC LIMIT 50'
+          ).bind(bookId).all()
+        : await env.DB.prepare(
+            "SELECT id, book_id AS bookId, author_name AS authorName, author_role AS authorRole, note_type AS noteType, note_text AS noteText, approved, created_at AS createdAt FROM book_notes WHERE book_id = ? AND approved = 1 AND note_type IN ('comment','request') ORDER BY created_at DESC LIMIT 50"
+          ).bind(bookId).all();
       return json({ notes: results || [] });
     }
-    const { results } = await env.DB.prepare(
-      'SELECT book_id AS bookId, COUNT(*) AS cnt FROM book_notes GROUP BY book_id'
-    ).all();
+    const { results } = sess
+      ? await env.DB.prepare('SELECT book_id AS bookId, COUNT(*) AS cnt FROM book_notes GROUP BY book_id').all()
+      : await env.DB.prepare("SELECT book_id AS bookId, COUNT(*) AS cnt FROM book_notes WHERE approved = 1 AND note_type IN ('comment','request') GROUP BY book_id").all();
     const counts = {};
     for (const r of results || []) counts[r.bookId] = r.cnt;
     return json({ counts });
@@ -380,24 +419,53 @@ async function handleApi(request, env) {
   if (path === '/api/notes' && method === 'POST') {
     const sess = await getSession(request, env);
     const body = await readJson(request);
-    const bookId = String(body?.bookId || '').trim();
+    const bookId = String(body?.bookId || '').trim().slice(0, 48);
     const noteText = String(body?.noteText || '').trim().slice(0, 320);
     const allowedTypes = ['comment', 'missing', 'damaged', 'request'];
     const noteType = allowedTypes.includes(body?.noteType) ? body.noteType : 'comment';
-    const authorName = sess ? (sess.name || 'Librarian') : String(body?.authorName || 'Student').trim().slice(0, 48);
+    const rawName = String(body?.authorName || '').trim().slice(0, 48);
+    const authorName = sess ? (sess.name || 'Librarian') : (rawName || 'Student');
     if (!bookId || noteText.length < 2) return json({ error: 'Book ID and note text (min 2 chars) required.' }, 400);
+    // Light spam protection: cap repeated submissions for the same copy per minute
+    const oneMinAgo = new Date(Date.now() - 60000).toISOString();
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM book_notes WHERE book_id = ? AND created_at > ?').bind(bookId, oneMinAgo).first();
+    if (recent && recent.cnt >= 5 && !sess) {
+      return json({ error: 'Please wait a moment before posting another note on this book.' }, 429);
+    }
+    // Private issue reports (missing/damaged) stay hidden from public until staff review
+    const isPrivateReport = !sess && (noteType === 'missing' || noteType === 'damaged');
+    const approved = isPrivateReport ? 0 : 1;
     const id = 'N-' + crypto.randomUUID().slice(0, 10);
     const role = sess ? sess.role : 'student';
     const createdAt = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare(
-        'INSERT INTO book_notes (id, book_id, author_name, author_role, note_type, note_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).bind(id, bookId, authorName || 'Student', role, noteType, noteText, createdAt),
+        'INSERT INTO book_notes (id, book_id, author_name, author_role, note_type, note_text, approved, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, bookId, authorName, role, noteType, noteText, approved, createdAt),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        authorName || 'Student', `note_${noteType}`, 'book', bookId, JSON.stringify({ id, preview: noteText.slice(0, 60) })
+        authorName, `note_${noteType}`, 'book', bookId, JSON.stringify({ id, approved, preview: noteText.slice(0, 60) })
       ),
     ]);
-    return json({ ok: true, note: { id, bookId, authorName: authorName || 'Student', authorRole: role, noteType, noteText, createdAt } }, 201);
+    return json({
+      ok: true,
+      privateReport: isPrivateReport,
+      note: { id, bookId, authorName, authorRole: role, noteType, noteText, approved, createdAt },
+    }, 201);
+  }
+
+  if (path.startsWith('/api/notes/') && method === 'PATCH') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const noteId = path.slice('/api/notes/'.length).trim();
+    const body = await readJson(request);
+    const approved = body?.approved ? 1 : 0;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE book_notes SET approved = ? WHERE id = ?').bind(approved, noteId),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, approved ? 'approve_note' : 'hide_note', 'note', noteId, '{}'
+      ),
+    ]);
+    return json({ ok: true, id: noteId, approved });
   }
 
   if (path.startsWith('/api/notes/') && method === 'DELETE') {
@@ -417,44 +485,57 @@ async function handleApi(request, env) {
   // Read state: public gets non-sensitive catalog availability & custom racks; librarians get full records
   if (path === '/api/state' && method === 'GET') {
     const sess = await getSession(request, env);
-    const [ovRes, addRes, rackRes, loanRes] = await Promise.all([
+    const [ovRes, addRes, rackRes, loanRes, retQrRes, holdPubRes] = await Promise.all([
       env.DB.prepare('SELECT book_id, patch_json FROM book_overrides').all(),
       env.DB.prepare('SELECT book_id, data_json FROM added_books').all(),
       env.DB.prepare('SELECT layout_json FROM custom_racks WHERE layout_key = ?').bind('default').first(),
       sess
         ? env.DB.prepare('SELECT * FROM loans ORDER BY issued_at DESC LIMIT 2000').all()
         : env.DB.prepare('SELECT book_id, due_at FROM loans WHERE returned_at IS NULL').all(),
+      env.DB.prepare('SELECT code, former_book_id, retired_at FROM qr_retired').all(),
+      sess
+        ? Promise.resolve({ results: [] })
+        : env.DB.prepare('SELECT book_id, COUNT(*) AS cnt FROM holds WHERE fulfilled_at IS NULL GROUP BY book_id').all(),
     ]);
     const overrides = {};
     for (const r of ovRes.results || []) overrides[r.book_id] = JSON.parse(r.patch_json);
     const addedBooks = (addRes.results || []).map((r) => JSON.parse(r.data_json));
     const customRacks = rackRes ? JSON.parse(rackRes.layout_json || '[]') : [];
+    const retiredQr = (retQrRes.results || []).map((r) => r.code);
     const settings = await getSettings(env.DB);
 
     if (!sess) {
+      const holdCounts = {};
+      for (const h of holdPubRes.results || []) holdCounts[h.book_id] = h.cnt;
       return json({
         authenticated: false,
         settings,
+        serverTodayIST: todayIST(),
         overrides,
         addedBooks,
         customRacks,
+        retiredQr,
         activeLoans: (loanRes.results || []).map((r) => ({ bookId: r.book_id, dueAt: r.due_at })),
+        holdCounts,
       });
     }
 
-    const [memRes, holdRes, evtRes] = await Promise.all([
+    const [memRes, holdRes, evtRes, srRes] = await Promise.all([
       env.DB.prepare('SELECT id, name, role, cls, roll, phone, book_limit AS "limit", blocked FROM students ORDER BY name').all(),
       env.DB.prepare('SELECT id, book_id AS bookId, member_id AS memberId, created_at AS createdAt FROM holds WHERE fulfilled_at IS NULL').all(),
       env.DB.prepare('SELECT ts, actor, action, entity_type AS entityType, entity_id AS entityId, detail_json AS detail FROM audit_log ORDER BY id DESC LIMIT 100').all(),
+      env.DB.prepare("SELECT id, name, cls, roll, phone, status, created_at AS createdAt FROM student_requests WHERE status = 'pending' ORDER BY created_at DESC LIMIT 100").all(),
     ]);
 
     return json({
       authenticated: true,
       user: sess,
       settings,
+      serverTodayIST: todayIST(),
       overrides,
       addedBooks,
       customRacks,
+      retiredQr,
       members: memRes.results || [],
       loans: (loanRes.results || []).map((l) => ({
         id: l.id,
@@ -469,6 +550,7 @@ async function handleApi(request, env) {
         issuedBy: l.issued_by,
       })),
       holds: holdRes.results || [],
+      studentRequests: srRes.results || [],
       events: (evtRes.results || []).map((e) => ({ ...e, detail: JSON.parse(e.detail || '{}') })),
     });
   }
@@ -486,15 +568,26 @@ async function handleApi(request, env) {
 
     const settings = await getSettings(env.DB);
     if (settings.require_consent_photo && !photoSha256) {
-      return json({ error: 'Consent photo proof is required before checkout.' }, 400);
+      return json({ error: 'Consent photo proof is required by Library Rules (capture photo or adjust rule in Settings).' }, 400);
     }
 
     const member = await env.DB.prepare('SELECT id, name, role, book_limit, blocked FROM students WHERE id = ?').bind(memberId).first();
     if (!member) return json({ error: 'Student/member ID not found.' }, 404);
     if (member.blocked) return json({ error: 'Member account is blocked. Please see the librarian.' }, 403);
 
+    const ovRow = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(bookId).first();
+    const cond = ovRow ? parseOverrideStatus(ovRow.patch_json) : '';
+    if (cond === 'lost' || cond === 'repair' || cond === 'damaged') {
+      return json({ error: `This copy is marked "${cond}" and cannot be issued until cleared.` }, 409);
+    }
+
     const existingLoan = await env.DB.prepare('SELECT id FROM loans WHERE book_id = ? AND returned_at IS NULL').bind(bookId).first();
-    if (existingLoan) return json({ error: 'This book is already issued.' }, 409);
+    if (existingLoan) return json({ error: 'This copy is already issued.' }, 409);
+
+    const otherHold = await env.DB.prepare('SELECT member_id FROM holds WHERE book_id = ? AND fulfilled_at IS NULL AND member_id != ? LIMIT 1').bind(bookId, memberId).first();
+    if (otherHold && !body?.overrideHold) {
+      return json({ error: 'This copy is currently reserved for another student.' }, 409);
+    }
 
     const active = await env.DB.prepare('SELECT due_at FROM loans WHERE member_id = ? AND returned_at IS NULL').bind(memberId).all();
     const activeRows = active.results || [];
@@ -502,60 +595,151 @@ async function handleApi(request, env) {
     if (activeRows.length >= maxAllowed) {
       return json({ error: `Borrow limit reached (${activeRows.length}/${maxAllowed} books).` }, 409);
     }
-    const nowIso = new Date().toISOString();
-    if (settings.block_on_overdue && activeRows.some((r) => r.due_at < nowIso)) {
+    const today = todayIST();
+    if (settings.block_on_overdue && activeRows.some((r) => String(r.due_at || '').slice(0, 10) < today)) {
       return json({ error: 'Overdue book must be returned before issuing another book.' }, 409);
     }
 
+    const requestedDays = Number(body?.days);
+    const maxDays = member.role === 'teacher' ? 60 : 30;
+    const loanDays = Number.isFinite(requestedDays) && requestedDays >= 1
+      ? Math.min(maxDays, Math.round(requestedDays))
+      : settings.loan_days;
+
     const loanId = 'L-' + crypto.randomUUID().slice(0, 10);
-    const dueIso = new Date(Date.now() + settings.loan_days * 86400000).toISOString();
-    await env.DB.batch([
-      env.DB.prepare(
-        'INSERT INTO loans (id, book_id, member_id, issued_at, due_at, device_label, photo_sha256, issued_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(loanId, bookId, memberId, nowIso, dueIso, deviceLabel, photoSha256, sess.name || sess.uid),
-      env.DB.prepare('UPDATE holds SET fulfilled_at = ? WHERE book_id = ? AND member_id = ? AND fulfilled_at IS NULL').bind(
-        nowIso,
-        bookId,
-        memberId
-      ),
-      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        sess.name || sess.uid,
-        'checkout',
-        'loan',
-        loanId,
-        JSON.stringify({ bookId, memberId, deviceLabel, hasPhotoProof: Boolean(photoSha256) })
-      ),
-    ]);
-    return json({ ok: true, loan: { id: loanId, bookId, memberId, issuedAt: nowIso, dueAt: dueIso } }, 201);
+    const nowIso = new Date().toISOString();
+    const dueDate = addDaysIST(loanDays);
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          'INSERT INTO loans (id, book_id, member_id, issued_at, due_at, device_label, photo_sha256, issued_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(loanId, bookId, memberId, nowIso, dueDate, deviceLabel, photoSha256, sess.name || sess.uid),
+        env.DB.prepare('UPDATE holds SET fulfilled_at = ? WHERE book_id = ? AND member_id = ? AND fulfilled_at IS NULL').bind(
+          nowIso, bookId, memberId
+        ),
+        env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+          sess.name || sess.uid, 'checkout', 'loan', loanId,
+          JSON.stringify({ bookId, memberId, loanDays, dueDate, deviceLabel, hasPhotoProof: Boolean(photoSha256) })
+        ),
+      ]);
+    } catch (err) {
+      if (String(err?.message || err).includes('UNIQUE')) {
+        return json({ error: 'This copy was just issued on another desk. Refresh to verify.' }, 409);
+      }
+      throw err;
+    }
+    return json({ ok: true, loan: { id: loanId, bookId, memberId, issuedAt: nowIso, dueAt: dueDate, returnedAt: null, renewCount: 0 } }, 201);
   }
 
-  // Atomic book return
+  // Server-authoritative loan renewal
+  if (path === '/api/renew' && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const body = await readJson(request);
+    const loanId = String(body?.loanId || '').trim();
+    const extraDays = Math.max(1, Math.min(30, Math.round(Number(body?.days) || 7)));
+    if (!loanId) return json({ error: 'loanId required.' }, 400);
+    const loan = await env.DB.prepare('SELECT id, book_id, member_id, due_at, renew_count, returned_at FROM loans WHERE id = ?').bind(loanId).first();
+    if (!loan || loan.returned_at) return json({ error: 'Active loan not found.' }, 404);
+    const otherHold = await env.DB.prepare('SELECT id FROM holds WHERE book_id = ? AND fulfilled_at IS NULL AND member_id != ? LIMIT 1').bind(loan.book_id, loan.member_id).first();
+    if (otherHold) return json({ error: 'Cannot renew — another student has reserved this copy.' }, 409);
+    if ((loan.renew_count || 0) >= 3 && sess.role !== 'admin') return json({ error: 'Maximum 3 renewals reached. Admin approval required.' }, 409);
+    const curDue = String(loan.due_at || todayIST()).slice(0, 10);
+    const base = curDue < todayIST() ? todayIST() : curDue;
+    const d = new Date(base + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + extraDays);
+    const newDue = d.toISOString().slice(0, 10);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE loans SET due_at = ?, renew_count = renew_count + 1 WHERE id = ? AND returned_at IS NULL').bind(newDue, loan.id),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'renew', 'loan', loan.id, JSON.stringify({ bookId: loan.book_id, oldDue: curDue, newDue })
+      ),
+    ]);
+    return json({ ok: true, loanId: loan.id, dueAt: newDue, renewCount: (loan.renew_count || 0) + 1 });
+  }
+
+  // Server-backed holds / reservations
+  if (path === '/api/holds' && method === 'POST') {
+    const body = await readJson(request);
+    const bookId = String(body?.bookId || '').trim().slice(0, 48);
+    const memberId = String(body?.memberId || '').trim().slice(0, 48);
+    if (!bookId || !memberId) return json({ error: 'bookId and memberId are required.' }, 400);
+    const sess = await getSession(request, env);
+    const mem = await env.DB.prepare('SELECT id, name, blocked FROM students WHERE id = ?').bind(memberId).first();
+    if (!mem) return json({ error: 'Member ID not found. Ask the librarian to register your card first.' }, 404);
+    if (mem.blocked) return json({ error: 'Member account is blocked.' }, 403);
+    const dup = await env.DB.prepare('SELECT id FROM holds WHERE book_id = ? AND member_id = ? AND fulfilled_at IS NULL').bind(bookId, memberId).first();
+    if (dup) return json({ ok: true, id: dup.id, alreadyExists: true });
+    const id = 'HD-' + crypto.randomUUID().slice(0, 10);
+    const nowIso = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO holds (id, book_id, member_id, created_at) VALUES (?, ?, ?, ?)').bind(id, bookId, memberId, nowIso),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess ? (sess.name || sess.uid) : mem.name, 'create_hold', 'book', bookId, JSON.stringify({ id, memberId })
+      ),
+    ]);
+    return json({ ok: true, hold: { id, bookId, memberId, createdAt: nowIso } }, 201);
+  }
+
+  if (path.startsWith('/api/holds/') && method === 'DELETE') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const holdId = path.slice('/api/holds/'.length).trim();
+    if (!holdId) return json({ error: 'Hold ID required.' }, 400);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM holds WHERE id = ?').bind(holdId),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'delete_hold', 'hold', holdId, '{}'
+      ),
+    ]);
+    return json({ ok: true });
+  }
+
+  // Atomic book return (binds to exact loanId when provided + records damaged condition!)
   if (path === '/api/return' && method === 'POST') {
     const sess = await getSession(request, env);
     if (!sess) return json({ error: 'Librarian login required.' }, 401);
     const body = await readJson(request);
     const bookId = String(body?.bookId || '').trim();
-    if (!bookId) return json({ error: 'bookId required.' }, 400);
-    const loan = await env.DB.prepare('SELECT id, member_id FROM loans WHERE book_id = ? AND returned_at IS NULL').bind(bookId).first();
-    if (!loan) return json({ error: 'No active loan found for this book.' }, 404);
+    const loanId = String(body?.loanId || '').trim();
+    const condition = body?.condition === 'damaged' ? 'repair' : '';
+    if (!bookId && !loanId) return json({ error: 'bookId or loanId required.' }, 400);
+    const loan = loanId
+      ? await env.DB.prepare('SELECT id, book_id, member_id FROM loans WHERE id = ? AND returned_at IS NULL').bind(loanId).first()
+      : await env.DB.prepare('SELECT id, book_id, member_id FROM loans WHERE book_id = ? AND returned_at IS NULL').bind(bookId).first();
+    if (!loan) return json({ error: 'No matching active loan found.' }, 404);
     const nowIso = new Date().toISOString();
-    await env.DB.batch([
-      env.DB.prepare('UPDATE loans SET returned_at = ? WHERE id = ?').bind(nowIso, loan.id),
-      env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE book_id = ? AND status = ?').bind(
-        'approved', sess.name || sess.uid, nowIso, bookId, 'pending'
+    const stmts = [
+      env.DB.prepare('UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL').bind(nowIso, loan.id),
+      // Only settle pending return requests tied to THIS exact loan_id
+      env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE loan_id = ? AND status = ?').bind(
+        'approved', sess.name || sess.uid, nowIso, loan.id, 'pending'
       ),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        sess.name || sess.uid,
-        'return',
-        'loan',
-        loan.id,
-        JSON.stringify({ bookId, memberId: loan.member_id })
+        sess.name || sess.uid, 'return', 'loan', loan.id,
+        JSON.stringify({ bookId: loan.book_id, memberId: loan.member_id, condition: condition || 'good' })
       ),
-    ]);
-    return json({ ok: true, loanId: loan.id, returnedAt: nowIso });
+    ];
+    if (condition === 'repair') {
+      const ov = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(loan.book_id).first();
+      const parsed = ov ? JSON.parse(ov.patch_json || '{}') : {};
+      const oldSt = parsed.st || parsed.s || 'available';
+      parsed.st = 'repair';
+      delete parsed.s;
+      stmts.push(
+        env.DB.prepare('INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at').bind(
+          loan.book_id, JSON.stringify(parsed), nowIso
+        ),
+        env.DB.prepare('INSERT INTO book_versions (actor, book_id, field_name, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(
+          sess.name || sess.uid, loan.book_id, 'st', oldSt, 'repair', 'Marked damaged on return'
+        )
+      );
+    }
+    await env.DB.batch(stmts);
+    return json({ ok: true, loanId: loan.id, bookId: loan.book_id, returnedAt: nowIso, condition: condition || 'good' });
   }
 
-  // Public student self-service Return Drop Request (NEVER clears the loan directly!)
+  // Public student self-service Return Drop Request (NEVER clears the loan directly; bound to loan_id when matched!)
   if (path === '/api/return-requests' && method === 'POST') {
     const body = await readJson(request);
     const bookId = String(body?.bookId || '').trim().slice(0, 48);
@@ -569,31 +753,46 @@ async function handleApi(request, env) {
     if (!bookId || studentName.length < 2) {
       return json({ error: 'Book ID and student name are required.' }, 400);
     }
+    // Bind request to the exact open loan ONLY if student ID matches the active borrower
+    let boundLoanId = null;
+    if (studentId) {
+      const matchLoan = await env.DB.prepare('SELECT id, member_id FROM loans WHERE book_id = ? AND returned_at IS NULL').bind(bookId).first();
+      if (matchLoan && matchLoan.member_id.toUpperCase() === studentId.toUpperCase()) {
+        boundLoanId = matchLoan.id;
+      }
+    }
+    // Prevent duplicate pending requests for the same bound loan
+    if (boundLoanId) {
+      const dup = await env.DB.prepare("SELECT id FROM return_requests WHERE loan_id = ? AND status = 'pending'").bind(boundLoanId).first();
+      if (dup) {
+        return json({ ok: true, id: dup.id, loanBound: true, duplicate: true, status: 'pending', message: 'Return request already waiting in the Drop Box queue.' }, 200);
+      }
+    }
     const id = 'RR-' + crypto.randomUUID().slice(0, 10);
     const createdAt = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare(
-        'INSERT INTO return_requests (id, book_id, book_no, student_name, student_cls, student_id, condition, note_text, photo_sha256, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(id, bookId, bookNo, studentName, studentCls, studentId, condition, noteText, photoSha256, 'pending', createdAt),
+        'INSERT INTO return_requests (id, book_id, book_no, loan_id, student_name, student_cls, student_id, condition, note_text, photo_sha256, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, bookId, bookNo, boundLoanId, studentName, studentCls, studentId, condition, noteText, photoSha256, 'pending', createdAt),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        studentName, 'return_drop_request', 'book', bookId, JSON.stringify({ id, condition, cls: studentCls })
+        studentName, 'return_drop_request', 'book', bookId, JSON.stringify({ id, condition, cls: studentCls, loanBound: Boolean(boundLoanId) })
       ),
     ]);
     // Privacy-safe confirmation: never reveals borrower identity or loan details
-    return json({ ok: true, id, status: 'pending', message: 'Return drop recorded. Please place the book in the Return Box.' }, 201);
+    return json({ ok: true, id, status: 'pending', message: 'Return request sent. Please put the book in the return box.' }, 201);
   }
 
-  // Librarian-only: list pending return drop requests
+  // Librarian-only: list pending & needs_review return drop requests (showing live loan match!)
   if (path === '/api/return-requests' && method === 'GET') {
     const sess = await getSession(request, env);
     if (!sess) return json({ error: 'Librarian login required.' }, 401);
     const { results } = await env.DB.prepare(
-      'SELECT id, book_id AS bookId, book_no AS bookNo, student_name AS studentName, student_cls AS studentCls, student_id AS studentId, condition, note_text AS noteText, status, created_at AS createdAt FROM return_requests WHERE status = ? ORDER BY created_at DESC LIMIT 200'
-    ).bind('pending').all();
+      "SELECT r.id, r.book_id AS bookId, r.book_no AS bookNo, r.loan_id AS loanId, r.student_name AS studentName, r.student_cls AS studentCls, r.student_id AS studentId, r.condition, r.note_text AS noteText, r.status, r.created_at AS createdAt, l.id AS activeLoanId, l.member_id AS activeMemberId FROM return_requests r LEFT JOIN loans l ON l.book_id = r.book_id AND l.returned_at IS NULL WHERE r.status IN ('pending', 'needs_review') ORDER BY r.created_at DESC LIMIT 200"
+    ).all();
     return json({ requests: results || [] });
   }
 
-  // Librarian-only: approve or dismiss a student return drop request
+  // Librarian-only: approve or dismiss ONE verified physical return drop request
   if (path.startsWith('/api/return-requests/') && method === 'POST') {
     const sess = await getSession(request, env);
     if (!sess) return json({ error: 'Librarian login required.' }, 401);
@@ -601,24 +800,58 @@ async function handleApi(request, env) {
     const reqId = (segs[0] || '').trim();
     const action = (segs[1] || '').trim();
     if (!reqId || !['approve', 'dismiss'].includes(action)) return json({ error: 'Invalid request action.' }, 400);
-    const rr = await env.DB.prepare('SELECT id, book_id FROM return_requests WHERE id = ?').bind(reqId).first();
+    const body = (await readJson(request)) || {};
+    const rr = await env.DB.prepare('SELECT id, book_id, loan_id, condition, status FROM return_requests WHERE id = ?').bind(reqId).first();
     if (!rr) return json({ error: 'Return request not found.' }, 404);
+    if (rr.status !== 'pending' && rr.status !== 'needs_review') {
+      return json({ error: `Request already ${rr.status}.` }, 409);
+    }
     const nowIso = new Date().toISOString();
+    if (action === 'dismiss') {
+      await env.DB.batch([
+        env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?').bind('dismissed', sess.name || sess.uid, nowIso, reqId),
+        env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+          sess.name || sess.uid, 'return_request_dismiss', 'return_request', reqId, JSON.stringify({ bookId: rr.book_id })
+        ),
+      ]);
+      return json({ ok: true, id: reqId, status: 'dismissed' });
+    }
+    // Physical check strictly bound to original loan_id so an old request can NEVER close a newer loan!
+    if (!body.physicalCheck) {
+      return json({ error: 'Confirm physical book inspection before approving return.' }, 400);
+    }
+    const finalCondition = body.condition === 'damaged' || rr.condition === 'damaged' ? 'damaged' : 'good';
+    const openLoan = rr.loan_id
+      ? await env.DB.prepare('SELECT id, member_id FROM loans WHERE id = ? AND returned_at IS NULL').bind(rr.loan_id).first()
+      : null;
+    if (!openLoan) {
+      // Legacy unbound request or loan already closed/re-issued: move to needs_review instead of closing a wrong loan!
+      await env.DB.batch([
+        env.DB.prepare("UPDATE return_requests SET status = 'needs_review', reviewed_by = ?, reviewed_at = ? WHERE id = ?").bind(sess.name || sess.uid, nowIso, reqId),
+        env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+          sess.name || sess.uid, 'return_request_needs_review', 'return_request', reqId, JSON.stringify({ bookId: rr.book_id, loanId: rr.loan_id })
+        ),
+      ]);
+      return json({ error: 'Original loan not matched (already closed, re-issued, or unbound). Moved to Needs Review.', status: 'needs_review' }, 409);
+    }
     const stmts = [
-      env.DB.prepare('UPDATE return_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?').bind(
-        action === 'approve' ? 'approved' : 'dismissed', sess.name || sess.uid, nowIso, reqId
-      ),
+      env.DB.prepare("UPDATE return_requests SET status = 'approved', condition = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?").bind(finalCondition, sess.name || sess.uid, nowIso, reqId),
+      env.DB.prepare('UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL').bind(nowIso, openLoan.id),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        sess.name || sess.uid, `return_request_${action}`, 'return_request', reqId, JSON.stringify({ bookId: rr.book_id })
+        sess.name || sess.uid, 'return_request_approve', 'return_request', reqId, JSON.stringify({ bookId: rr.book_id, loanId: openLoan.id, condition: finalCondition })
       ),
     ];
-    if (action === 'approve') {
+    if (finalCondition === 'damaged') {
+      const ov = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(rr.book_id).first();
+      const parsed = ov ? JSON.parse(ov.patch_json || '{}') : {};
+      parsed.st = 'repair'; delete parsed.s;
       stmts.push(
-        env.DB.prepare('UPDATE loans SET returned_at = ? WHERE book_id = ? AND returned_at IS NULL').bind(nowIso, rr.book_id)
+        env.DB.prepare('INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at').bind(rr.book_id, JSON.stringify(parsed), nowIso),
+        env.DB.prepare('INSERT INTO book_versions (actor, book_id, field_name, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(sess.name || sess.uid, rr.book_id, 'st', 'available', 'repair', 'Damaged return verified')
       );
     }
     await env.DB.batch(stmts);
-    return json({ ok: true, id: reqId, status: action === 'approve' ? 'approved' : 'dismissed' });
+    return json({ ok: true, id: reqId, loanId: openLoan.id, condition: finalCondition, status: 'approved' });
   }
 
   // Public student registration request (queued for librarian approval — never grants instant borrowing)
@@ -641,20 +874,163 @@ async function handleApi(request, env) {
     return json({ ok: true, id, status: 'pending' }, 201);
   }
 
-  // Librarian bulk state sync (for Shelf Studio edits, custom racks, members, migration from IndexedDB)
+  if (path === '/api/student-requests' && method === 'GET') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const { results } = await env.DB.prepare("SELECT id, name, cls, roll, phone, status, created_at AS createdAt FROM student_requests WHERE status = 'pending' ORDER BY created_at DESC LIMIT 100").all();
+    return json({ requests: results || [] });
+  }
+
+  if (path.startsWith('/api/student-requests/') && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const segs = path.slice('/api/student-requests/'.length).split('/');
+    const reqId = (segs[0] || '').trim();
+    const action = (segs[1] || '').trim();
+    if (!reqId || !['approve', 'dismiss'].includes(action)) return json({ error: 'Invalid action.' }, 400);
+    const sr = await env.DB.prepare('SELECT * FROM student_requests WHERE id = ?').bind(reqId).first();
+    if (!sr || sr.status !== 'pending') return json({ error: 'Pending registration request not found.' }, 404);
+    const nowIso = new Date().toISOString();
+    const stmts = [
+      env.DB.prepare('UPDATE student_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?').bind(
+        action === 'approve' ? 'approved' : 'dismissed', sess.name || sess.uid, nowIso, reqId
+      ),
+    ];
+    let memberId = null;
+    if (action === 'approve') {
+      memberId = 'M-' + crypto.randomUUID().slice(0, 6).toUpperCase();
+      stmts.push(
+        env.DB.prepare('INSERT INTO students (id, name, role, cls, roll, phone, book_limit) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(
+          memberId, sr.name, 'student', sr.cls, sr.roll, sr.phone, 2
+        ),
+        env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+          sess.name || sess.uid, 'student_req_approve', 'student', memberId, JSON.stringify({ reqId, name: sr.name })
+        )
+      );
+    }
+    await env.DB.batch(stmts);
+    return json({ ok: true, id: reqId, status: action === 'approve' ? 'approved' : 'dismissed', memberId });
+  }
+
+  // Unique collision-proof copy creation (defaults to Unassigned r=0, rw=0, ps=0)
+  if (path === '/api/books' && method === 'POST') {
+    const sess = await getSession(request, env);
+    if (!sess) return json({ error: 'Librarian login required.' }, 401);
+    const body = await readJson(request);
+    const title = String(body?.t || '').trim();
+    if (!title) return json({ error: 'Book title is required.' }, 400);
+    const id = String(body?.id || ('RJC-N' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase())).trim();
+    const existing = await env.DB.prepare('SELECT book_id FROM added_books WHERE book_id = ?').bind(id).first();
+    if (existing) return json({ error: 'Copy ID already exists — retry with a fresh ID.' }, 409);
+    const book = {
+      id,
+      no: String(body?.no || '').trim(),
+      t: title,
+      titleEn: String(body?.titleEn || '').trim(),
+      a: String(body?.a || '').trim(),
+      authorEn: String(body?.authorEn || '').trim(),
+      c: String(body?.c || 'other').trim(),
+      rt: String(body?.rt || '').trim(),
+      pr: body?.pr != null && body.pr !== '' ? Number(body.pr) : null,
+      r: Number.isInteger(Number(body?.r)) && Number(body.r) >= 1 && Number(body.r) <= 32 ? Number(body.r) : 0,
+      rw: Number.isInteger(Number(body?.rw)) && Number(body.rw) >= 1 && Number(body.rw) <= 5 ? Number(body.rw) : 0,
+      ps: Number.isInteger(Number(body?.ps)) && Number(body.ps) >= 1 ? Number(body.ps) : 0,
+      st: ['available', 'repair', 'lost'].includes(body?.st) ? body.st : 'available',
+      b: String(body?.b || '#').trim(),
+      f: [],
+    };
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO added_books (book_id, data_json) VALUES (?, ?)').bind(id, JSON.stringify(book)),
+      env.DB.prepare('INSERT INTO book_versions (actor, book_id, field_name, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, id, 'create', '', JSON.stringify(book), 'New copy added'
+      ),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess.name || sess.uid, 'add_book', 'book', id, JSON.stringify({ no: book.no, t: title.slice(0, 60) })
+      ),
+    ]);
+    return json({ ok: true, book }, 201);
+  }
+
+  // Protected QR replacement / reassignment (requires supervisor password re-entry + clean loan check + audit!)
+  if (path === '/api/qr/reassign' && method === 'POST') {
+    const sess = await getSession(request, env);
+    const body = await readJson(request);
+    const auth = await verifySupervisorPassword(env, sess, body?.currentPassword);
+    if (!auth.ok) return json({ error: auth.error }, auth.status);
+
+    const bookId = String(body?.bookId || '').trim();
+    const newCode = String(body?.newCode || '').trim();
+    const reason = String(body?.reason || '').trim().slice(0, 240);
+    if (!bookId || !newCode) return json({ error: 'bookId and newCode are required.' }, 400);
+    if (reason.length < 4) return json({ error: 'Provide a clear reason (min 4 characters) for QR reassignment.' }, 400);
+    if (isReservedPrefix(newCode)) return json({ error: 'Cannot assign a student, rack, shelf, or aisle code as a book sticker.' }, 400);
+
+    const retired = await env.DB.prepare('SELECT former_book_id FROM qr_retired WHERE code = ?').bind(newCode).first();
+    if (retired) return json({ error: `Code "${newCode}" was retired from ${retired.former_book_id} and cannot be reused.` }, 409);
+
+    const openLoan = await env.DB.prepare('SELECT id FROM loans WHERE book_id = ? AND returned_at IS NULL').bind(bookId).first();
+    if (openLoan) return json({ error: 'Close active loan before reassigning this copy QR code.' }, 409);
+    const openReq = await env.DB.prepare("SELECT id FROM return_requests WHERE book_id = ? AND status IN ('pending','needs_review')").bind(bookId).first();
+    if (openReq) return json({ error: 'Resolve pending return request before reassigning this copy QR code.' }, 409);
+
+    const ovRow = await env.DB.prepare('SELECT patch_json FROM book_overrides WHERE book_id = ?').bind(bookId).first();
+    const patch = ovRow ? JSON.parse(ovRow.patch_json || '{}') : {};
+    const oldCode = patch.qrAlias || `RJC|${bookId}`;
+    patch.qrAlias = newCode;
+    const nowIso = new Date().toISOString();
+    const stmts = [
+      env.DB.prepare('INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at').bind(
+        bookId, JSON.stringify(patch), nowIso
+      ),
+      env.DB.prepare('INSERT INTO qr_history (actor, action, book_id, old_code, new_code, reason) VALUES (?, ?, ?, ?, ?, ?)').bind(
+        auth.user.username, 'reassign_qr', bookId, oldCode, newCode, reason
+      ),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        auth.user.username, 'reassign_qr', 'book', bookId, JSON.stringify({ oldCode, newCode, reason })
+      ),
+    ];
+    if (oldCode && oldCode !== newCode && oldCode !== `RJC|${bookId}`) {
+      stmts.push(
+        env.DB.prepare('INSERT OR REPLACE INTO qr_retired (code, former_book_id, retired_by, reason, retired_at) VALUES (?, ?, ?, ?, ?)').bind(
+          oldCode, bookId, auth.user.username, reason, nowIso
+        )
+      );
+    }
+    await env.DB.batch(stmts);
+    return json({ ok: true, bookId, oldCode, newCode });
+  }
+
+  // Librarian bulk state sync (for Shelf Studio edits, custom racks, members — strips unauthorized qrAlias changes!)
   if (path === '/api/state/sync' && method === 'PUT') {
     const sess = await getSession(request, env);
     if (!sess) return json({ error: 'Librarian login required.' }, 401);
     const body = await readJson(request);
     if (!body || typeof body !== 'object') return json({ error: 'Invalid JSON payload.' }, 400);
 
+    const existingOvRows = await env.DB.prepare('SELECT book_id, patch_json FROM book_overrides').all();
+    const existingOvMap = new Map();
+    for (const r of existingOvRows.results || []) {
+      try { existingOvMap.set(r.book_id, JSON.parse(r.patch_json || '{}')); } catch {}
+    }
+
     const stmts = [];
+    const nowIso = new Date().toISOString();
     if (body.overrides && typeof body.overrides === 'object') {
-      for (const [bookId, patch] of Object.entries(body.overrides)) {
+      for (const [bookId, rawPatch] of Object.entries(body.overrides)) {
+        const cleanPatch = Object.assign({}, rawPatch);
+        // Normalize legacy s -> st without dropping status
+        if (cleanPatch.s !== undefined) {
+          if (!cleanPatch.st) cleanPatch.st = cleanPatch.s;
+          delete cleanPatch.s;
+        }
+        // Protect qrAlias: bulk sync can NEVER silently rewrite an alias!
+        const prev = existingOvMap.get(bookId) || {};
+        if (prev.qrAlias) cleanPatch.qrAlias = prev.qrAlias;
+        else delete cleanPatch.qrAlias;
         stmts.push(
           env.DB.prepare(
             'INSERT INTO book_overrides (book_id, patch_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(book_id) DO UPDATE SET patch_json = excluded.patch_json, updated_at = excluded.updated_at'
-          ).bind(bookId, JSON.stringify(patch), new Date().toISOString())
+          ).bind(bookId, JSON.stringify(cleanPatch), nowIso)
         );
       }
     }
@@ -682,7 +1058,7 @@ async function handleApi(request, env) {
             String(m.roll || ''),
             String(m.phone || ''),
             Number(m.limit) || 2,
-            new Date().toISOString()
+            nowIso
           )
         );
       }
@@ -691,7 +1067,7 @@ async function handleApi(request, env) {
       stmts.push(
         env.DB.prepare(
           'INSERT INTO custom_racks (layout_key, layout_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(layout_key) DO UPDATE SET layout_json = excluded.layout_json, updated_at = excluded.updated_at'
-        ).bind('default', JSON.stringify(body.customRacks), new Date().toISOString())
+        ).bind('default', JSON.stringify(body.customRacks), nowIso)
       );
     }
     stmts.push(
@@ -712,11 +1088,11 @@ async function handleApi(request, env) {
     return json({ ok: true, applied: stmts.length - 1 });
   }
 
-  // Full D1 JSON snapshot download (librarian only)
+  // Full D1 JSON snapshot download (admin/librarian only; includes ALL live tables + manifest!)
   if (path === '/api/backup' && method === 'GET') {
     const sess = await getSession(request, env);
     if (!sess) return json({ error: 'Librarian login required.' }, 401);
-    const [settings, students, overrides, addedBooks, loans, holds, customRacks, auditLog] = await Promise.all([
+    const [settings, students, overrides, addedBooks, loans, holds, customRacks, returnRequests, studentRequests, bookNotes, qrHistory, qrRetired, bookVersions, auditLog, auditCnt] = await Promise.all([
       env.DB.prepare('SELECT * FROM settings').all(),
       env.DB.prepare('SELECT * FROM students').all(),
       env.DB.prepare('SELECT * FROM book_overrides').all(),
@@ -724,12 +1100,21 @@ async function handleApi(request, env) {
       env.DB.prepare('SELECT * FROM loans').all(),
       env.DB.prepare('SELECT * FROM holds').all(),
       env.DB.prepare('SELECT * FROM custom_racks').all(),
-      env.DB.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 1000').all(),
+      env.DB.prepare('SELECT * FROM return_requests').all(),
+      env.DB.prepare('SELECT * FROM student_requests').all(),
+      env.DB.prepare('SELECT * FROM book_notes').all(),
+      env.DB.prepare('SELECT * FROM qr_history ORDER BY id DESC').all(),
+      env.DB.prepare('SELECT * FROM qr_retired').all(),
+      env.DB.prepare('SELECT * FROM book_versions ORDER BY id DESC').all(),
+      env.DB.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 5000').all(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM audit_log').first(),
     ]);
     return json(
       {
         exportedAt: new Date().toISOString(),
-        schema: 'rjc-d1-v1',
+        schema: 'rjc-d1-v2',
+        includes: ['settings','students','overrides','addedBooks','loans','holds','customRacks','returnRequests','studentRequests','bookNotes','qrHistory','qrRetired','bookVersions','auditLog'],
+        auditTotalCount: auditCnt?.cnt ?? 0,
         settings: settings.results || [],
         students: students.results || [],
         overrides: overrides.results || [],
@@ -737,10 +1122,16 @@ async function handleApi(request, env) {
         loans: loans.results || [],
         holds: holds.results || [],
         customRacks: customRacks.results || [],
+        returnRequests: returnRequests.results || [],
+        studentRequests: studentRequests.results || [],
+        bookNotes: bookNotes.results || [],
+        qrHistory: qrHistory.results || [],
+        qrRetired: qrRetired.results || [],
+        bookVersions: bookVersions.results || [],
         auditLog: auditLog.results || [],
       },
       200,
-      { 'content-disposition': `attachment; filename="rjc_d1_backup_${new Date().toISOString().slice(0, 10)}.json"` }
+      { 'content-disposition': `attachment; filename="rjc_d1_backup_${todayIST()}.json"` }
     );
   }
 

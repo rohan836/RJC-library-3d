@@ -1,10 +1,15 @@
 # AGENTS.md
 
-Coding-agent instructions for **R. J. Chavre School Library** — a zero-build, single-page WebGL/Three.js Digital Twin + Live Library Kiosk.
+Coding-agent instructions for **R. J. Chaware School & Convent Library** — a zero-build, single-page WebGL/Three.js Digital Twin + Live Library Kiosk deployed on **Cloudflare Workers + D1**.
 
-For the full chronological build log, librarian requirements, and permanent vs. dynamic data schema, read [`PROJECT_LOG.md`](./PROJECT_LOG.md).
+Read [`NEXT_UPDATES.md`](./NEXT_UPDATES.md), [`DESIGN.md`](./DESIGN.md), [`.agents/skills/rjc-ui-design/SKILL.md`](./.agents/skills/rjc-ui-design/SKILL.md), and [`PROJECT_LOG.md`](./PROJECT_LOG.md) before editing. Keep **all `.md` files** synced as tasks ship.
 
 ## Commands
+- Verify integrity, JSON, JS syntax, PDF SHA-256 & bump cache tag:
+  ```bash
+  python scripts/verify.py
+  python scripts/verify.py --bump <tag>
+  ```
 - Local preview (no build step, no `package.json`):
   ```bash
   python -m http.server 8765
@@ -18,7 +23,8 @@ For the full chronological build log, librarian requirements, and permanent vs. 
 
 ## Core Architecture & File Map
 - `index.html` — Entry redirect to `library_kiosk.html?v=…`.
-- `library_kiosk.html` — Unified SPA (Student Find, embedded full-screen 3D Map, Librarian Desk, Catalog, 5-Row Shelf Studio, Webcam QR Scan & Print Studio, `IndexedDB` persistence, Undo `Ctrl+Z`, CSV/Excel/PDF export).
+- `worker.js` / `schema.sql` / `wrangler.jsonc` / `.assetsignore` / `_headers` — Cloudflare Workers API + D1 (`rjc-d1-v2`: `settings`, `users`, `students`, `book_overrides`, `added_books`, `loans`, `holds`, `custom_racks`, `audit_log`, `book_notes`, `return_requests`, `student_requests`, `qr_history`, `qr_retired`, `book_versions`). `.assetsignore` protects `source_data/`, `worker.js`, `schema.sql`, and `*.md`.
+- `library_kiosk.html` — Unified SPA (Find Books, embedded full-screen 3D Map, 4-action Library Desk with inline camera, Catalog, 5-row Shelf Studio with Tap-to-Move, tabbed Scan & Print with explicit batch clean white QR stickers, zero-jump Settings Center, `IndexedDB` + D1 sync, Undo `Ctrl+Z`, CSV/Excel/PDF exports).
 - `rj_chavre_library_3d.html` — Three.js 3D scene (`Realistic 3D`, `CAD Blueprint`, `Gaussian Splat` point-cloud preview), 5-row double-sided racks, VR hardcover pull-out book with live QR, `WASD` + `↑↓←→` camera split, `Walls: Glass/Solid/Open`, and `✎ Build` Rack Builder & Simulator.
 - `catalog_rjc.json` / `catalog_rjc.js` — Live working 7,031-book catalog (`window.RJC_CATALOG`), reflowed to 5 rows/rack (`S01..S05`).
 - `source_data/` — **IMMUTABLE VAULT. NEVER EDIT OR DELETE.** Original 207-page PDF + SHA-256 manifest + `catalog_rjc_immutable.{md,csv,json}`.
