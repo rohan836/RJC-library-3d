@@ -1444,7 +1444,7 @@
   .panel { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(42, 33, 26, 0.05); }
 
   @media (max-width: 1023px) {
-    .hero-split { grid-template-columns: 1fr; gap: 12px; text-align: center; }
+    .hero-split { grid-template-columns: minmax(0,1fr); gap: 12px; text-align: center; }
     .hero-left p { margin-left: auto; margin-right: auto; }
     .hero-left .search-orb { height: 58px; }
     .hero-shelf-stage { max-width: 560px; padding: 24px 4px 20px; }
@@ -1464,57 +1464,58 @@
 
   #sq-result [hidden] { display:none; }
   #sq-result { overflow-wrap:anywhere; }
+  .hero-left .hero-shelf-stage { margin:22px auto 0; width:min(100%,510px); }
+  .hero-left .search-wrap { z-index:5; }
   #smart-scan {
-    width:min(100%, 368px); margin:0 auto 10px; position:relative;
-    display:flex; gap:14px; align-items:center; padding:7px 40px 7px 7px;
-    border:1px solid #fffdf8; border-radius:24px; text-align:left;
-    background:linear-gradient(115deg,#fffef9,#fff6e5);
-    box-shadow:0 8px 22px #54381714,0 2px 4px #57300d0c,inset 0 0 0 1px #80532c0c;
-    color:#254e46; font-size:12px; line-height:1.4;
-    animation:scan-arrive .46s cubic-bezier(.2,.8,.3,1.16);
+    width:min(100%,540px); margin:auto; background:#fffaf0; padding:10px;
+    border-radius:30px; border:1px solid #fff; color:#29574e;
+    box-shadow:0 18px 42px #60411e1a,0 3px 7px #64452512,inset 0 0 0 1px #ab784524;
   }
-  #smart-scan[hidden] { display:none; }
-  #smart-scan.closing { animation:scan-away .42s ease both; }
-  @keyframes scan-arrive { from { opacity:0; transform:scale(.88) translateY(6px); } }
-  @keyframes scan-away { 55% {opacity:1; transform:scale(1)} to {opacity:0; transform:scale(.9)} }
   .scan-lens {
-    width:44%; flex:none; aspect-ratio:4/3; position:relative; overflow:hidden;
-    border-radius:17px; background:#173c35; isolation:isolate;
+    position:relative; isolation:isolate; width:100%; aspect-ratio:4/3; overflow:hidden;
+    background:#182e2a; border-radius:21px; display:grid; place-items:center;
   }
-  .scan-lens video { width:100%; height:100%; object-fit:cover; position:absolute; }
+  .scan-lens video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
   .scan-lens::before,.scan-lens::after {
-    content:""; position:absolute; inset:0 0 49%; background:linear-gradient(#346960,#244c45);
-    transition:transform .4s cubic-bezier(.65,0,.2,1); z-index:2;
+    content:""; position:absolute; inset:0 49.9% 0 0; z-index:1;
+    background:linear-gradient(115deg,#214d46,#37665b);
+    transition:transform .65s cubic-bezier(.65,0,.2,1);
   }
-  .scan-lens::after { inset:50% 0 0; background:linear-gradient(#1f443e,#305d54); }
-  .scan-lens svg {
-    position:absolute; z-index:3; top:50%; left:50%; transform:translate(-50%,-50%);
-    width:40px; padding:8px; border-radius:50%; background:#214740; color:#ffdf99;
-    transition:opacity .18s;
+  .scan-lens::after { inset:0 0 0 50%; background:linear-gradient(245deg,#214d46,#37665b); }
+  .scan-live .scan-lens::before { transform:translateX(-101%); }
+  .scan-live .scan-lens::after { transform:translateX(101%); }
+  .scan-face {
+    position:absolute; inset:11px; z-index:2; border:1px solid #ffe7ae54;
+    border-radius:14px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:clamp(6px,1vw,14px); color:#fff7e5;
+    transition:opacity .2s .35s,transform .4s .23s; text-align:center;
   }
-  .scan-live .scan-lens::before { transform:translateY(-102%); }
-  .scan-live .scan-lens::after { transform:translateY(102%); }
-  .scan-live .scan-lens svg { opacity:0; }
-  .scan-lens i { position:absolute; inset:13% 22%; border:2px solid #fffc; border-radius:12px; }
-  .scan-live .scan-lens i::after {
-    content:""; position:absolute; left:6%; right:6%; height:2px; background:#ffdc8a;
-    box-shadow:0 0 6px #ffcd69; animation:scan-sweep 2.4s ease-in-out infinite alternate;
+  .scan-live .scan-face { opacity:0; transform:scale(.9); transition-delay:0s; pointer-events:none; }
+  .scan-face svg { width:clamp(66px,8vw,110px); height:auto; max-height:31%; color:#ffdc90; }
+  .scan-face strong { font:700 clamp(22px,2.5vw,36px)/1.12 Georgia,serif; letter-spacing:-.6px; }
+  .scan-face em { color:#ffd88a; }
+  #smart-scan button { cursor:pointer; font:inherit; font-weight:700; border:none; }
+  #smart-scan #scan-open { padding:0 22px; min-height:44px; border-radius:30px; background:#fff7e5;
+    color:#234d46; box-shadow:0 4px 10px #102b2638; font-size:14px; }
+  #smart-scan #scan-open:hover { background:#ffdf99; }
+  #scan-close { position:absolute; right:10px; top:10px; width:44px; height:44px; z-index:3;
+    background:#fffaf0; color:#244c45; border-radius:50%; }
+  #smart-scan #scan-close { font-size:24px; }
+  .scan-lens i { position:absolute; height:64%; aspect-ratio:1; border:2px solid #fffc; border-radius:16px; }
+  .scan-live .scan-lens i::after { content:""; position:absolute; inset:10% 6% auto; height:2px;
+    background:#ffdc8a; animation:scan-sweep 2.4s ease-in-out infinite alternate; }
+  @keyframes scan-sweep { to { top:89%; } }
+  .scan-copy { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:5px 8px 0; text-align:left; font-size:12px; }
+  #scan-register { flex:none; color:inherit; min-height:44px; background:none; text-decoration:underline; text-underline-offset:3px; }
+  @media(max-width:1023px) {
+    #smart-scan { width:min(100%,480px); margin-top:8px; }
+    .scan-lens { aspect-ratio:1.65; min-height:198px; }
+    .scan-copy { flex-wrap:wrap; gap:0; justify-content:center; column-gap:12px; padding-top:10px; }
   }
-  @keyframes scan-sweep { from { top:10%; } to { top:87%; } }
-  .scan-copy strong { display:block; font-size:15px; letter-spacing:-.3px; }
-  .scan-copy strong::before { content:""; display:inline-block; width:7px; height:7px;
-    margin:0 7px 2px 0; border-radius:50%; background:#ca8b3c; }
-  .scan-live strong::before { background:#32855f; box-shadow:0 0 0 3px #32855f1a; }
-  .scan-copy span { color:#65594d; }
-  #smart-scan button { color:inherit; background:none; border:0; cursor:pointer; }
-  #scan-close { position:absolute; right:0; top:0; width:44px; height:44px; font-size:22px; }
-  #scan-close:hover { color:#b24c28; }
-  #scan-register { font:inherit; font-weight:700; padding:6px 0; text-decoration:underline; text-underline-offset:3px; }
-  @media(max-width:1023px) { #smart-scan { margin-top:6px; margin-bottom:0; } }
-  @media(max-width:400px) { #smart-scan { gap:9px; padding-right:32px; } .scan-copy strong {font-size:13px} }
   @media(prefers-reduced-motion:reduce) {
-    #smart-scan,#smart-scan.closing,.scan-live .scan-lens i::after { animation:none; }
-    .scan-lens::before,.scan-lens::after,.scan-lens svg { transition:none; }
+    .scan-live .scan-lens i::after { animation:none; }
+    .scan-lens::before,.scan-lens::after,#smart-scan .scan-face { transition:none; }
   }
   @media print {
     #smart-scan { display:none; }
@@ -1591,21 +1592,6 @@
               </div>
               <div class="suggest-pop" id="find-suggest" role="listbox" aria-label="Search suggestions"></div>
             </div>
-          </div>
-
-          <div class="hero-right">
-            <aside id="smart-scan" hidden aria-label="Smart Scan">
-              <div class="scan-lens">
-                <video autoplay muted playsinline hidden></video><i aria-hidden="true"></i>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11H2V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
-              </div>
-              <div class="scan-copy">
-                <strong>Smart Scan</strong>
-                <span role="status"></span><br>
-                <button type="button" id="scan-register">New student card</button>
-              </div>
-              <button type="button" id="scan-close" aria-label="Close camera">×</button>
-            </aside>
             <div class="hero-shelf-stage" aria-label="Interactive library topics bookshelf">
               <button type="button" class="shelf-sticker stk-a" data-quick-cat="children"><span class="st-dot" style="background:#2B5B53;"></span>बालसाहित्य</button>
               <button type="button" class="shelf-sticker stk-b" data-quick-cat="stories"><span class="st-dot" style="background:#E7B23B;"></span>कथा / Stories</button>
@@ -1617,6 +1603,30 @@
               <button type="button" class="shelf-sticker stk-h" data-quick-cat="poetry"><span class="st-dot" style="background:#7C5A82;"></span>Poetry · कविता</button>
               <img src="./hero_shelf.jpg" alt="Sunlit two-tier wooden bookshelf with colorful hardcover books" class="hero-shelf-img" width="1120" height="516" decoding="sync" fetchpriority="high" />
             </div>
+          </div>
+
+          <div class="hero-right">
+            <aside id="smart-scan" aria-label="Smart Scan">
+              <div class="scan-lens">
+                <video autoplay muted playsinline hidden></video><i aria-hidden="true"></i>
+                <div class="scan-face">
+                  <svg viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M28 19h11l5-9h22l5 9h11q6 0 6 6v30q0 6-6 6H28q-6 0-6-6V25q0-6 6-6Z"/>
+                    <circle cx="55" cy="39" r="15"/><path d="M46 39a9 9 0 0 1 9-9" stroke-linecap="round"/>
+                    <circle cx="77" cy="27" r="2" fill="currentColor"/>
+                    <path fill="currentColor" stroke="none" d="M10 14l2 8 7 2-7 2-2 8-2-8-7-2 7-2ZM99 38l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
+                  </svg>
+                  <strong>Scan a <em>book or ID.</em></strong>
+                  <button type="button" id="scan-open">Open Camera</button>
+                </div>
+                <button type="button" id="scan-close" hidden aria-label="Close camera">×</button>
+              </div>
+              <div class="scan-copy">
+                <span role="status">Camera off · कॅमेरा बंद आहे</span>
+                <button type="button" id="scan-register">New student card</button>
+              </div>
+            </aside>
+
           </div>
         </div>
         <div class="chip-row" id="find-cats"></div>
@@ -2321,7 +2331,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p7' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p8' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4066,6 +4076,7 @@ function watchStudentCodes(video, status, onCode, onReady) {
   async function start() {
     status.hidden = false;
     status.textContent = 'Starting camera…';
+    if (!navigator.mediaDevices?.getUserMedia) { await Promise.resolve(); return fail(); }
     stream = await navigator.mediaDevices.getUserMedia({video:{
       facingMode:{ideal:'environment'}, width:{ideal:640}, height:{ideal:480}
     }});
@@ -4120,7 +4131,16 @@ function setupSmartScan() {
   const video = panel.querySelector('video');
   const status = panel.querySelector('span');
   const close = document.getElementById('scan-close');
-  let paused = false, stop, last = '', hideTimer, revealTimer;
+  const open = document.getElementById('scan-open');
+  let paused = true, stop, last = '', revealTimer;
+  function showClosed(message) {
+    paused = true;
+    close.hidden = true;
+    open.parentElement.inert = false;
+    button.setAttribute('aria-expanded','false');
+    status.hidden = false;
+    status.textContent = message;
+  }
   function release() {
     clearTimeout(revealTimer);
     panel.classList.remove('scan-live');
@@ -4131,7 +4151,6 @@ function setupSmartScan() {
     const run = !paused && view.classList.contains('active') && !document.hidden && !modal.classList.contains('show');
     if (!run) { release(); return; }
     if (stop) return;
-    panel.hidden = false;
     button.setAttribute('aria-expanded','true');
     stop = watchStudentCodes(video, status, code => {
       if (last === code) return;
@@ -4148,30 +4167,25 @@ function setupSmartScan() {
         status.textContent = 'Show book or ID QR · क्यूआर कोड दाखवा';
         revealTimer = setTimeout(() => panel.classList.add('scan-live'), 350);
       } else {
-        status.textContent = 'Camera off · Tap Scan QR to retry';
+        showClosed('Allow camera access or type a book number');
         stop = null;
       }
     });
   }
   button.setAttribute('aria-controls','smart-scan');
-  button.onclick = () => {
-    clearTimeout(hideTimer);
-    panel.classList.remove('closing');
+  showClosed(status.textContent);
+  open.onclick = button.onclick = () => {
     paused = false;
+    close.hidden = false;
+    open.parentElement.inert = true;
     sync();
     panel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
     close.focus({preventScroll:true});
   };
   close.onclick = () => {
-    paused = true;
     release();
-    panel.classList.add('closing');
-    button.setAttribute('aria-expanded','false');
-    button.focus({preventScroll:true});
-    hideTimer = setTimeout(() => {
-      panel.hidden = true;
-      panel.classList.remove('closing');
-    },matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 430);
+    showClosed('Camera off · कॅमेरा बंद आहे');
+    open.focus({preventScroll:true});
   };
   document.getElementById('scan-register').onclick = openStudentRegModal;
   const observer = new MutationObserver(sync);
