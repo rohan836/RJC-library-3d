@@ -1519,7 +1519,28 @@
   }
   .hero-split { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:24px; }
   .hero-left { grid-column:1/-1; text-align:center; }
-  .hero-left h1, .hero-left p { margin-inline:auto; }
+  .hero-left h1, .hero-left p { margin-inline:auto; text-wrap:balance; }
+  .hero-left::before {
+    content:""; position:absolute; inset:-22px 0 10%; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(ellipse 42% 76% at 50% 32%, #fffdf7ed, transparent),
+      radial-gradient(ellipse 35% 60% at 22% 46%, #f8c87959, transparent),
+      radial-gradient(ellipse 36% 66% at 77% 42%, #91bbae55, transparent);
+    filter:blur(12px);
+  }
+  .hero-left h1 { color:rgba(57,48,36,.84); }
+  .hero-left h1 em {
+    color:rgba(183,78,39,.87);
+    background:linear-gradient(transparent 74%,#f2be455e 78%,#f2be4522 94%,transparent);
+  }
+  .hero-left p { color:rgba(58,51,41,.82); }
+  @media(prefers-reduced-motion:no-preference) {
+    .hero-left h1, .hero-left p { animation:hero-fade .65s ease-out both; }
+    @keyframes hero-fade { from { opacity:.25; transform:translateY(-4px); } }
+  }
+  @media(prefers-contrast:more) {
+    .hero-left :is(h1,h1 em,p,p span) { color:var(--ink); opacity:1 !important; }
+  }
   .hero-left .search-orb input { min-width:0; }
   .hero-left .search-orb > svg { flex:none; }
   .hero-right .scan-copy span { max-width:100%; }
@@ -1548,7 +1569,7 @@
   @media(max-width:767px) {
     .hero-split { grid-template-columns:minmax(0,1fr); gap:18px; }
     #smart-scan .scan-lens { aspect-ratio:1.8; flex:auto; }
-    .hero-split > .hero-shelf-stage { padding:34px 6px; }
+    .hero-split > .hero-shelf-stage { order:1; padding:34px 6px; }
     .hero-shelf-stage .stk-a { left:2%; }
     .hero-shelf-stage .stk-b { left:34%; }
     .hero-shelf-stage .stk-c { right:2%; }
@@ -2370,7 +2391,7 @@ function ensureMapMounted(initialQuery = '') {
   const frame = document.getElementById('map-iframe');
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p9' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20261229p10' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
