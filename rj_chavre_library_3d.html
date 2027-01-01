@@ -2710,8 +2710,27 @@ window.addEventListener('resize', resizeViewport3D);
 // 17. ANIMATION LOOP
 // =========================================================================
 const clockObj = new THREE.Clock();
+let mapFrame = 0;
+let mapVisible = true;
+function syncMapLoop() {
+  if (document.hidden || !mapVisible) {
+    cancelAnimationFrame(mapFrame);
+    mapFrame = 0;
+  } else if (!mapFrame) {
+    mapFrame = requestAnimationFrame(animate);
+  }
+}
+document.addEventListener('visibilitychange', syncMapLoop);
+if ('IntersectionObserver' in window) {
+  // A hidden iframe can still receive animation callbacks in some browsers.
+  const observer = new IntersectionObserver(entries => {
+    mapVisible = entries[entries.length - 1].isIntersecting;
+    syncMapLoop();
+  });
+  observer.observe(renderer.domElement);
+}
 function animate() {
-  requestAnimationFrame(animate);
+  mapFrame = requestAnimationFrame(animate);
   const dt = Math.min(clockObj.getDelta(), 0.05);
   const elapsed = clockObj.elapsedTime;
 
@@ -3069,7 +3088,7 @@ window.addEventListener('pointerup', () => {
   }
 });
 
-animate();
+syncMapLoop();
 </script>
 </body>
 </html>
