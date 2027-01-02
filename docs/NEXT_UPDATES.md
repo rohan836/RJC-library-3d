@@ -1,8 +1,8 @@
 # Next Updates Notebook · पुढील बदलांची नोंदवही
 
-**R. J. Chaware School & Convent — School Library**
+**R. J. Chaware Convent and J. C. High School Joint Library**
 
-> **Live Status (`2026-12-29` · `v=20261229r14` on `main`):** All completed features (**26 checklist items** across `r1`–`r14`, D1 migration, privacy fixes, hand-drawn sketchbook redesign, FLIP collector cards, biscuit toasts, inline comment alerts, and zero-jump bars) have been cleanly archived in [`PROJECT_LOG.md`](./PROJECT_LOG.md). **Only genuinely remaining open items stay below** — zero jargon clutter.
+> **Live Status (`2027-01-02` · `v=20270102r45` on `main`):** Completed features (**32+ items** across `r1`–`r45`, including visual label-type preview cards, bulk CSV/Excel student roster import, mandatory Student ID + scan-verified returns + receipts, global D1 Studio Lock password, custom frosted dropdowns, unified Shelf Studio, and bilingual Camera & Shelf Check cards) are archived in [`PROJECT_LOG.md`](./PROJECT_LOG.md). **Only genuinely remaining open items stay below.**
 
 ---
 
@@ -11,7 +11,8 @@
 - [ ] **5. Refine floating navigation pull-down edge (iOS/Android test):** Double-check safe-area tint and overscroll bounce on a physical iPad/Android phone (root `html` cream background is already set in `r14`).
 - [ ] **11. Guide student multi-scan flow:** Polish consecutive student return scanning, session auto-clear confirmation, and clearer camera-error recovery tips.
 - [ ] **15. Full multi-role / real-device audit pass:** Walk through Student, Librarian, and Admin flows across physical desktop, iPad, and Android (portrait + landscape, glare, zoom, keyboard-only) and log any reproducible defects.
-- [ ] **16. Visual label-type picker step in Shelf Studio / Scan & Print:** Add 4 big picture-preview cards (*Book sticker* · *Aisle sign* · *Rack sign* · *Shelf strip*) showing what scanning each opens before printing.
+- [x] **16. Visual label-type picker step in Scan & Print:** Added 4 visual preview cards (*Book QR Stickers* · *Shelf Edge Strips* · *Rack & Aisle Signs* · *Student ID Cards*) in `r45`.
+- [x] **Bulk Student Roster Import (CSV / Excel):** Added `↑ Import Roster` inside Librarian Desk with preview, duplicate skipping, sample CSV, and D1 sync in `r45`.
 - [ ] **36. Consistent named-account supervisor checks:** Require fresh server password verification on remaining sensitive bulk/exception actions (lost/write-off/manual overrides/bulk restore); ensure cancel/failure leaves data unchanged.
 - [ ] **Plain English + Marathi wording review (all screens):** Spot-check every dialog, button, report, and printed page for Marathi vowel marks, consistent terms (`book number` vs `shelf address`, `borrowing code` vs `issued loan`, `return request` vs `confirmed return`), and natural student/librarian recovery copy.
 

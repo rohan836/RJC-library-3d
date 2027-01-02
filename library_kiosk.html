@@ -882,6 +882,32 @@
   *::-webkit-scrollbar-thumb:hover { background: rgba(43, 91, 83, 0.44); }
   *::-webkit-scrollbar-corner { background: transparent; }
 
+  .qr-kind-cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    margin-top: 12px;
+  }
+  .qr-kind-card {
+    text-align: left; padding: 10px 12px; border-radius: 14px;
+    background: var(--surface-soft); border: 1.5px solid rgba(52, 42, 44, 0.08);
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .qr-kind-card:hover { background: var(--bg-warm); border-color: rgba(43, 91, 83, 0.30); }
+  .qr-kind-card.active {
+    background: var(--sage-soft); border-color: var(--sage);
+    box-shadow: 0 4px 12px rgba(43, 91, 83, 0.12);
+  }
+  .qr-kind-ico {
+    flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px;
+    background: #FFFDF9; border: 1px solid rgba(52, 42, 44, 0.10);
+    display: grid; place-items: center;
+  }
+  .qr-kind-card strong { display: block; font-size: 12.5px; color: var(--ink); font-weight: 800; line-height: 1.2; }
+  .qr-kind-card.active strong { color: var(--sage); }
+  .qr-kind-card span.qk-sub { display: block; font-size: 10.8px; color: var(--ink-2); line-height: 1.25; margin-top: 2px; }
+  @media (max-width: 960px) { .qr-kind-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 500px) { .qr-kind-cards { grid-template-columns: 1fr; } }
+
   .cam-mode-cards {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
     margin-bottom: 14px;
@@ -1637,6 +1663,9 @@
     pointer-events: none;
     z-index: 70;
   }
+  body:not(.is-find-view) #magic-graphite-canvas,
+  body:not(.is-find-view) .sketch-pencil.is-free,
+  body:not(.is-find-view) .search-eraser-btn.is-free,
   body.is-map-view #magic-graphite-canvas,
   body.is-map-view .sketch-pencil.is-free,
   body.is-map-view .search-eraser-btn.is-free { display: none !important; }
@@ -2923,6 +2952,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-soft" id="btn-desk-rules">Rules &amp; Settings</button>
           <button class="btn-soft" id="btn-export-loans">Export Register</button>
+          <button class="btn-soft" id="btn-import-members">↑ Import Roster</button>
           <button class="btn-soft" id="btn-add-member">+ Add Member</button>
         </div>
       </div>
@@ -3132,11 +3162,23 @@
             </div>
             <div id="qr-batch-summary" class="status-badge-note">Loading…</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button class="chip active" data-qr-kind="books" style="padding:8px 14px;font-size:12px;min-height:40px;">Book QR Stickers</button>
-            <button class="chip" data-qr-kind="shelves" style="padding:8px 14px;font-size:12px;min-height:40px;">Shelf Edge Strips (S01–S05)</button>
-            <button class="chip" data-qr-kind="racks" style="padding:8px 14px;font-size:12px;min-height:40px;">Rack &amp; Aisle Signs</button>
-            <button class="chip" data-qr-kind="members" style="padding:8px 14px;font-size:12px;min-height:40px;">Student ID QR Cards</button>
+          <div class="qr-kind-cards" role="tablist" aria-label="Label type">
+            <button type="button" class="qr-kind-card active" data-qr-kind="books">
+              <span class="qr-kind-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B5B53" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 21h3"/></svg></span>
+              <span><strong>Book QR Stickers</strong><span class="qk-sub">पुस्तक स्टिकर · Back cover</span></span>
+            </button>
+            <button type="button" class="qr-kind-card" data-qr-kind="shelves">
+              <span class="qr-kind-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C99124" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h6M16 10h2v4h-2z"/></svg></span>
+              <span><strong>Shelf Edge Strips</strong><span class="qk-sub">शेल्फ पट्टी · S01–S05 front</span></span>
+            </button>
+            <button type="button" class="qr-kind-card" data-qr-kind="racks">
+              <span class="qr-kind-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D46642" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M8 6h8"/></svg></span>
+              <span><strong>Rack &amp; Aisle Signs</strong><span class="qk-sub">रॅक पाटी · Opens phone view</span></span>
+            </button>
+            <button type="button" class="qr-kind-card" data-qr-kind="members">
+              <span class="qr-kind-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4F7590" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h6M13 14h4"/></svg></span>
+              <span><strong>Student ID Cards</strong><span class="qk-sub">विद्यार्थी कार्ड · Fast checkout</span></span>
+            </button>
           </div>
           <div style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-size:12px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
             <span><strong>Quick Setup:</strong></span>
@@ -3699,7 +3741,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r44' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r45' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6928,6 +6970,110 @@ function openEditBookModal(bookId = null) {
   };
 }
 
+function openImportMembersModal() {
+  let pendingRows = [];
+  openModal(`
+    <h3>Bulk Import Student / Staff Roster</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.45;">
+      Upload a <strong>CSV</strong> or <strong>Excel (.xlsx)</strong> file with columns:
+      <span class="mono">Name, Class, Roll, Role, Phone, ID</span> (only <strong>Name</strong> is required). Duplicate names in the same class or matching IDs are skipped automatically.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+      <input type="file" id="imp-file" accept=".csv,.xlsx,.xls" style="flex:1;min-width:180px;font-size:12.5px;" />
+      <button type="button" class="btn-soft" id="imp-sample">↓ Sample CSV</button>
+    </div>
+    <div id="imp-preview" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--bg-warm);font-size:12.5px;color:var(--ink-2);">
+      Choose a CSV or Excel file to preview students before importing.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-soft" id="m-cancel">Cancel</button>
+      <button class="btn-main" id="imp-confirm" disabled>Import 0 Members</button>
+    </div>
+  `);
+  const prevEl = document.getElementById('imp-preview');
+  const goBtn = document.getElementById('imp-confirm');
+  document.getElementById('m-cancel').onclick = closeModal;
+  document.getElementById('imp-sample').onclick = () => {
+    const sample = 'ID,Name,Class,Roll,Role,Phone\nS-1001,Aarav Patil,8A,01,student,\nS-1002,Diya Kulkarni,8A,02,student,\nT-201,Mrs. Joshi,Staff,1,teacher,\n';
+    downloadFile('rjc_student_roster_sample.csv', '\uFEFF' + sample, 'text/csv;charset=utf-8');
+  };
+  const parseCsvText = (txt) => {
+    const lines = txt.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return [];
+    const splitLine = (line) => {
+      const out = []; let cur = '', q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' ) { if (q && line[i+1] === '"') { cur += '"'; i++; } else q = !q; }
+        else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    };
+    const headers = splitLine(lines[0]).map(h => h.toLowerCase());
+    return lines.slice(1).map(l => {
+      const vals = splitLine(l);
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = vals[i] || '');
+      return obj;
+    });
+  };
+  const normalizeRows = (rawRows) => {
+    const existingIds = new Set(state.members.map(m => String(m.id || '').toUpperCase()));
+    const existingKeys = new Set(state.members.map(m => `${(m.name||'').toLowerCase().trim()}|${(m.cls||'').toLowerCase().trim()}`));
+    const ready = []; let skipped = 0;
+    for (const r of rawRows) {
+      const keys = Object.fromEntries(Object.entries(r).map(([k, v]) => [String(k).toLowerCase().trim(), String(v ?? '').trim()]));
+      const name = keys.name || keys['full name'] || keys['student name'] || '';
+      if (name.length < 2) { skipped++; continue; }
+      const roleRaw = (keys.role || 'student').toLowerCase();
+      const roleVal = roleRaw.includes('teach') || roleRaw.includes('staff') ? 'teacher' : 'student';
+      const cls = keys.class || keys.cls || keys.std || keys.dept || (roleVal === 'teacher' ? 'Staff' : '—');
+      const roll = keys.roll || keys['roll no'] || '—';
+      const phone = keys.phone || keys.mobile || '';
+      let id = keys.id || keys['student id'] || '';
+      if (!id) id = (roleVal === 'teacher' ? 'T-' : 'S-') + (Date.now().toString().slice(-4) + Math.floor(Math.random()*90+10));
+      const dk = `${name.toLowerCase()}|${cls.toLowerCase()}`;
+      if (existingIds.has(id.toUpperCase()) || existingKeys.has(dk)) { skipped++; continue; }
+      existingIds.add(id.toUpperCase()); existingKeys.add(dk);
+      ready.push({ id, name, role: roleVal, cls, roll, phone, limit: roleVal === 'teacher' ? 6 : 2 });
+    }
+    return { ready, skipped };
+  };
+  document.getElementById('imp-file').onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      let rawRows = [];
+      if (/\.xlsx?$/i.test(f.name) && window.XLSX) {
+        const buf = await f.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rawRows = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
+      } else {
+        rawRows = parseCsvText(await f.text());
+      }
+      const { ready, skipped } = normalizeRows(rawRows);
+      pendingRows = ready;
+      goBtn.disabled = !ready.length;
+      goBtn.textContent = `Import ${ready.length} Member${ready.length===1?'':'s'}`;
+      prevEl.innerHTML = ready.length
+        ? `<strong>${ready.length}</strong> new member(s) ready to import${skipped ? ` (${skipped} blank/duplicate skipped)` : ''}.<div style="margin-top:6px;font-size:11.5px;color:var(--ink-3);">${ready.slice(0, 5).map(m => `${esc(m.id)} · ${esc(m.name)} (${esc(m.cls)})`).join('<br />')}${ready.length > 5 ? `<br />…and ${ready.length - 5} more` : ''}</div>`
+        : `No new members found (${skipped} blank or duplicate rows skipped).`;
+    } catch (err) {
+      pendingRows = []; goBtn.disabled = true;
+      prevEl.textContent = 'Could not read file — please use a valid CSV or Excel (.xlsx) file.';
+    }
+  };
+  goBtn.onclick = () => {
+    if (!pendingRows.length) return;
+    state.members.push(...pendingRows);
+    persist(); closeModal(); renderDeskHydrated(); renderDeskList(); beep(true);
+    toast(`Imported ${pendingRows.length} member(s) — syncing to cloud!`);
+  };
+}
+
 function openAddMemberModal() {
   openModal(`
     <h3>Add Student or Teacher</h3>
@@ -7107,7 +7253,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r44</span>
+            <span class="mono">Build v20270102r45</span>
           </div>
         </div>
       `;
@@ -7554,6 +7700,7 @@ function switchView(v) {
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.querySelector('main.container').classList.toggle('map-mode', v === 'map');
   document.body.classList.toggle('is-map-view', v === 'map');
+  document.body.classList.toggle('is-find-view', v === 'find');
   if (v !== 'map') document.body.classList.remove('zen-ui');
   window.scrollTo(0, 0);
   if (v === 'map') {
@@ -7700,6 +7847,7 @@ document.getElementById('btn-desk-cam').onclick = toggleDeskCam;
 document.getElementById('desk-cam-close')?.addEventListener('click', stopDeskCam);
 document.querySelectorAll('[data-desk-mode]').forEach(btn => btn.addEventListener('click', () => setDeskMode(btn.dataset.deskMode)));
 document.getElementById('desk-list-q')?.addEventListener('input', () => { deskPage = 1; renderDeskList(); });
+document.getElementById('btn-import-members')?.addEventListener('click', openImportMembersModal);
 document.getElementById('btn-add-member').onclick = openAddMemberModal;
 document.getElementById('btn-export-loans').onclick = exportLoansCSV;
 document.querySelectorAll('[data-desk-tab]').forEach(btn => btn.addEventListener('click', () => {
@@ -7942,6 +8090,7 @@ window.addEventListener('online', () => {
 (async function boot() {
   await loadPersisted();
   // Always start in clean Student Find view on every fresh load / refresh
+  document.body.classList.add('is-find-view');
   rebuildBookIndex();
   populateRackSelects();
   setRole('student');
@@ -8842,6 +8991,7 @@ function setupPencilHeroAnimation() {
   // Apple Pencil / Stylus, Free-Draw mode, OR Magic UI Erase Mode anywhere on the page!
   let penDrawing = false;
   document.addEventListener('pointerdown', e => {
+    if (!document.body.classList.contains('is-find-view')) return;
     if (e.target === pencil || pencil.contains(e.target)) return;
     if (eraserBtn && (e.target === eraserBtn || eraserBtn.contains(e.target))) return;
     if (e.target.closest?.('input, textarea, select, button, .modal, .topbar') && !drawMode && !eraseMode) return;
