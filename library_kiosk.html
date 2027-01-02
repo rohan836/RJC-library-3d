@@ -2556,7 +2556,7 @@
       <div class="brand-mark"><img src="./assets/rjc_logo.png" alt="R. J. Chaware Convent and J. C. High School Joint Library logo" /></div>
       <div style="min-width:0;">
         <div class="brand-name">R. J. Chaware Convent</div>
-        <div class="brand-sub"><span id="hdr-stats">and J. C. High School Joint Library</span></div>
+        <div class="brand-sub">and J. C. High School Joint Library</div>
       </div>
     </div>
 
@@ -3501,8 +3501,7 @@ function rebuildBookIndex() {
       booksByNo.get(k).push(b);
     }
   }
-  const hdrEl = document.getElementById('hdr-stats');
-  if (hdrEl) hdrEl.textContent = 'School Library · ग्रंथालय';
+  // Keep full official school name permanent in the header (never overwrite it on boot).
   const pendCnt = (state.returnRequests || []).filter(r => r.status === 'pending').length;
   const pendBadge = document.getElementById('pend-tab-badge');
   if (pendBadge) { pendBadge.textContent = String(pendCnt); pendBadge.style.display = pendCnt ? 'inline-flex' : 'none'; }
@@ -3519,7 +3518,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r37' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r38' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6912,7 +6911,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r37</span>
+            <span class="mono">Build v20270102r38</span>
           </div>
         </div>
       `;
