@@ -1201,10 +1201,6 @@
     25% { transform: translateX(-5px); }
     65% { transform: translateX(4px); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .bp-note-fb.warn { animation: none; }
-    .toast { transition: opacity 0.15s ease; }
-  }
 
   /* Shelf & Rack Printable Sticker Variants */
   .shelf-strip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; margin-top: 14px; }
@@ -1748,11 +1744,7 @@
   }
   .search-orb:focus-within::after { opacity: 0.8; transform: scaleX(1); }
   .page-paused .readers-img, .page-paused .readers-notebook-scribble path, .page-paused .doodle-star, .page-paused .sketch-pencil svg { animation-play-state: paused !important; }
-  /* Pause large ambient motion under reduced-motion, while keeping active user-typed pencil/eraser micro-feedback crisp on Windows/Android! */
-  @media (prefers-reduced-motion: reduce) {
-    .readers-img, .doodle-star { animation: none !important; }
-    .readers-stage { transform: none !important; }
-  }
+  /* Animations run smoothly across Mobile, iPad, Android, Laptop & Windows PC (paused automatically when tab is hidden via .page-paused). */
   .search-orb {
     position: relative; z-index: 3;
     border: 1.8px solid rgba(42, 33, 26, 0.78);
@@ -1814,7 +1806,10 @@
 
   @media (max-width: 767px) {
     .readers-stage { width: 296px; margin-bottom: -3px; }
-    .doodle-star, .search-anon-tag { display: none !important; }
+    .search-anon-tag { display: none !important; }
+    .doodle-star { display: block; opacity: 0.92; }
+    .hero-left .doodle-left { left: -4px; bottom: 12px; width: 22px; z-index: 6; }
+    .hero-left .doodle-right { right: -4px; bottom: 18px; width: 24px; z-index: 6; }
     .shelf-sticker { font-size: 9.8px; padding: 4px 9px; }
     .steps-strip { grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
     .step-card { padding: 11px 14px; flex-direction: row; align-items: center; gap: 12px; }
@@ -1941,10 +1936,7 @@
     .scan-lens { aspect-ratio:1.65; min-height:198px; }
     .scan-copy { flex-wrap:wrap; gap:0; justify-content:center; column-gap:12px; padding-top:10px; }
   }
-  @media(prefers-reduced-motion:reduce) {
-    .scan-live .scan-lens i::after { animation:none; }
-    .scan-lens::before,.scan-lens::after,#smart-scan .scan-face { transition:none; }
-  }
+  .page-paused .scan-live .scan-lens i::after { animation-play-state: paused !important; }
   /* ===== HAND-DRAWN 50/50 HERO (COMPACT, PLAYFUL & EQUAL-HEIGHT SCANNER) ===== */
   .hero-split {
     display: grid;
@@ -2105,18 +2097,16 @@
     border-color: rgba(222, 110, 63, 0.35);
     color: #9A4120;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-left h1, .hero-left p { animation: hero-fade .55s ease-out both; }
-    @keyframes hero-fade { from { opacity: .25; transform: translateY(-4px); } }
-    .hero-squiggle path { animation: sq-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
-    @keyframes sq-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
-    .hero-left h1 em { animation: ink-wiggle 5.5s ease-in-out infinite; }
-    @keyframes ink-wiggle {
-      0%, 84%, 100% { transform: rotate(-1.4deg) translateY(0); }
-      88% { transform: rotate(1.2deg) translateY(-1.5px); }
-      92% { transform: rotate(-2deg) translateY(0.5px); }
-      96% { transform: rotate(0.5deg) translateY(-0.5px); }
-    }
+  .hero-left h1, .hero-left p { animation: hero-fade .55s ease-out both; }
+  @keyframes hero-fade { from { opacity: .25; transform: translateY(-4px); } }
+  .hero-squiggle path { animation: sq-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+  @keyframes sq-draw { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+  .hero-left h1 em { animation: ink-wiggle 5.5s ease-in-out infinite; }
+  @keyframes ink-wiggle {
+    0%, 84%, 100% { transform: rotate(-1.4deg) translateY(0); }
+    88% { transform: rotate(1.2deg) translateY(-1.5px); }
+    92% { transform: rotate(-2deg) translateY(0.5px); }
+    96% { transform: rotate(0.5deg) translateY(-0.5px); }
   }
   .page-paused .hero-left h1 em { animation-play-state: paused !important; }
   @media (prefers-contrast: more) {
@@ -2516,15 +2506,13 @@
     font-weight: 800;
     color: var(--ink);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .card-land-pulse {
-      animation: card-land 0.42s var(--spring-bounce);
-    }
-    @keyframes card-land {
-      0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(233, 180, 76, 0.55); }
-      45%  { transform: scale(1.035); box-shadow: 0 0 0 8px rgba(233, 180, 76, 0); }
-      100% { transform: scale(1); }
-    }
+  .card-land-pulse {
+    animation: card-land 0.42s var(--spring-bounce);
+  }
+  @keyframes card-land {
+    0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(233, 180, 76, 0.55); }
+    45%  { transform: scale(1.035); box-shadow: 0 0 0 8px rgba(233, 180, 76, 0); }
+    100% { transform: scale(1); }
   }
   @media (max-width: 767px) {
     .modal.collector-card {
@@ -3524,7 +3512,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20261230r32' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r33' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6168,7 +6156,7 @@ function openModal(html, opts = {}) {
   const bg = document.getElementById('modal-bg');
   const box = document.getElementById('modal-body');
   const isCollector = Boolean(opts.collectorCard);
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = false;
   const alreadyOpen = bg.classList.contains('show');
   if (opts.sourceEl) {
     _modalSourceEl = opts.sourceEl;
@@ -6222,7 +6210,7 @@ function closeModal() {
   cancelModalFlight();
 
   const isCollector = box.classList.contains('collector-card');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = false;
   const finish = () => {
     bg.classList.remove('show', 'pin-blur', 'closing');
     box.classList.remove('pin-minimal', 'collector-card', 'settings-wide');
@@ -6745,7 +6733,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20261230r32</span>
+            <span class="mono">Build v20270102r33</span>
           </div>
         </div>
       `;
@@ -7545,7 +7533,7 @@ function setupPencilHeroAnimation() {
   const pencil = document.getElementById('sketch-pencil');
   const stage = document.getElementById('readers-stage');
   if (!inp || !mirror || !pencil || !stage) return;
-  const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const reduced = false;
 
   let writeTimer = null;
   let pencilAudioCtx = null;
@@ -8603,20 +8591,19 @@ function setupPencilHeroAnimation() {
     }
   });
 
-  // Gentle anchored parallax on the 3 students ONLY (pencil rests calmly on the search bar!)
+  // Gentle anchored parallax on the 3 students (works across PC, laptop, iPad & mobile; paused when tab hidden!)
+  // Gentle anchored parallax on the 3 students (works across PC, laptop, iPad & mobile; paused when tab hidden!)
   const hero = document.querySelector('.hero');
-  if (!reduced) {
-    hero?.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || e.buttons || document.hidden) return;
-      const rect = hero.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
-      stage.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0) rotate(${(nx * 0.9).toFixed(2)}deg)`;
-    });
-    hero?.addEventListener('pointerleave', () => {
-      stage.style.transform = '';
-    });
-  }
+  hero?.addEventListener('pointermove', (e) => {
+    if (e.buttons || document.hidden) return;
+    const rect = hero.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
+    stage.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0) rotate(${(nx * 0.9).toFixed(2)}deg)`;
+  });
+  hero?.addEventListener('pointerleave', () => {
+    stage.style.transform = '';
+  });
   window.addEventListener('resize', () => placePencil('idle'));
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('page-paused', document.hidden);
