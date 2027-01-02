@@ -3159,8 +3159,8 @@
     <section class="view" id="view-scan">
       <div class="view-head">
         <div>
-          <h2>Scan &amp; Print · स्कॅन आणि छपाई</h2>
-          <p>Choose a task below: print exact clean A4 labels, check shelves with your camera, or view collection reports.</p>
+          <h2>Print &amp; Reports · छपाई आणि अहवाल</h2>
+          <p>Print clean A4 QR labels in 3 simple steps, or export Excel/PDF collection reports.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
           <button class="btn-soft" id="btn-print-sheet">🖨 Print Current Sheet</button>
@@ -3170,8 +3170,7 @@
 
       <div class="scan-subtabs no-print" id="scan-subtabs">
         <button class="scan-subtab active" data-scan-tab="print" type="button">Print Labels</button>
-        <button class="scan-subtab" data-scan-tab="camera" type="button">Camera &amp; Shelf Check</button>
-        <button class="scan-subtab" data-scan-tab="reports" type="button">Reports &amp; Insights</button>
+        <button class="scan-subtab" data-scan-tab="reports" type="button">Reports &amp; Exports</button>
       </div>
 
       <!-- TAB 1: PRINT LABELS (EXPLICIT BATCHES, ZERO SILENT TRUNCATION) -->
@@ -3234,8 +3233,8 @@
         </div>
       </div>
 
-      <!-- TAB 2: CAMERA & SHELF CHECK (SEPARATE MODES — STARTS IN LOOKUP!) -->
-      <div class="scan-pane" id="scan-pane-camera">
+      <!-- TAB 2: CAMERA & SHELF CHECK (HIDDEN FROM DAILY DESKTOP BAR — CODE KEPT SAFE FOR FUTURE MOBILE AISLE AUDIT) -->
+      <div class="scan-pane" id="scan-pane-camera" style="display:none;">
         <div class="panel no-print">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
             <div>
@@ -3753,7 +3752,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r49' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270103r50' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7292,7 +7291,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r49</span>
+            <span class="mono">Build v20270103r50</span>
           </div>
         </div>
       `;
