@@ -3414,7 +3414,7 @@ let state = {
 let undoStack = [];
 let role = 'student';
 let activeView = 'find';
-let selectedRack = 13;
+let selectedRack = 1;
 let deskSelectedBookId = null;
 let deskTab = 'issued';
 let findCat = 'all';
@@ -3741,7 +3741,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r45' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r46' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5373,8 +5373,14 @@ function autoArrangeRack(rackNum, silent = false) {
 function renderRackRail() {
   const counts = {};
   for (const b of books) counts[b.r] = (counts[b.r] || 0) + 1;
-  document.getElementById('rack-rail').innerHTML = BOARD_ORDER.map(bn => {
-    const list = RACKS.filter(r => r.board === bn);
+  // Strict numeric rack order (#1 → #32) grouped cleanly by board range (physical 3D room layout stays untouched!)
+  const orderedBoards = BOARD_ORDER.slice().sort((a, b) => {
+    const na = Number((String(a).match(/(\d+)/) || [0, 999])[1]);
+    const nb = Number((String(b).match(/(\d+)/) || [0, 999])[1]);
+    return na - nb;
+  });
+  document.getElementById('rack-rail').innerHTML = orderedBoards.map(bn => {
+    const list = RACKS.filter(r => r.board === bn).slice().sort((a, b) => a.n - b.n);
     return `<div class="rail-group-title">${esc(bn)}</div>` + list.map(r => `
       <button class="rail-rack ${selectedRack===r.n?'active':''}" data-rail="${r.n}">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${r.n} · ${esc(r.en)}</span>
@@ -7253,7 +7259,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r45</span>
+            <span class="mono">Build v20270102r46</span>
           </div>
         </div>
       `;
