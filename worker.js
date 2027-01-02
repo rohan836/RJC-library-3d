@@ -293,6 +293,39 @@ async function handleApi(request, env) {
     return json({ ok: true });
   }
 
+  // Shared Studio Auto-Unlock Password (stored hashed in D1 settings so ONE password works across ALL devices!)
+  if (path === '/api/studio/unlock' && method === 'POST') {
+    const body = await readJson(request);
+    const pw = String(body?.password || '');
+    if (!pw) return json({ error: 'Password is required.' }, 400);
+    const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'studio_lock_hash'").first();
+    const ok = row?.value ? await verifyPassword(pw, row.value) : (pw === '1234');
+    if (!ok) return json({ ok: false, error: 'Incorrect password.' }, 403);
+    return json({ ok: true, unlocked: true });
+  }
+
+  if (path === '/api/studio/lock' && method === 'PUT') {
+    const body = await readJson(request);
+    const currentPassword = String(body?.currentPassword || '');
+    const newPassword = String(body?.newPassword || '').trim();
+    if (!currentPassword || !newPassword) return json({ error: 'Current and new passwords are required.' }, 400);
+    if (newPassword.length < 4) return json({ error: 'New password must be at least 4 characters.' }, 400);
+    if (newPassword.length > 64) return json({ error: 'Password must be 64 characters or fewer.' }, 400);
+    const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'studio_lock_hash'").first();
+    const ok = row?.value ? await verifyPassword(currentPassword, row.value) : (currentPassword === '1234');
+    if (!ok) return json({ error: 'Current Studio Lock Password is incorrect.' }, 403);
+    const sess = await getSession(request, env);
+    const newHash = await hashPassword(newPassword);
+    const nowIso = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO settings (key, value, updated_at) VALUES ('studio_lock_hash', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(newHash, nowIso),
+      env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
+        sess?.name || sess?.uid || 'librarian', 'update_studio_lock', 'settings', 'studio_lock_hash', '{}'
+      ),
+    ]);
+    return json({ ok: true, synced: true });
+  }
+
   // Admin-only: update live library policy settings in D1
   if (path === '/api/settings' && method === 'PUT') {
     const sess = await getSession(request, env);

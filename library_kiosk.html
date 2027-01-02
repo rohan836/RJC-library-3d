@@ -3519,7 +3519,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r35' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r36' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6427,10 +6427,11 @@ function openPinModal() {
     const n = inp.value.length;
     dots.innerHTML = n ? '<span class="pin-dot"></span>'.repeat(Math.min(n, 24)) : '<span class="pin-placeholder">Enter password…</span>';
   };
-  let unlocked = false;
+  let unlocked = false, checkTimer = null, checkSeq = 0;
   const finishUnlock = () => {
     if (unlocked) return;
     unlocked = true;
+    clearTimeout(checkTimer);
     pinFailCount = 0; pinLockUntil = 0;
     closeModal(); setRole('librarian');
     try {
@@ -6439,31 +6440,60 @@ function openPinModal() {
     } catch {}
     beep(true); toast('Librarian Studio unlocked');
   };
-  const submit = () => {
+  const showFail = () => {
+    pinFailCount++;
+    if (pinFailCount >= 5) pinLockUntil = Date.now() + 15000;
+    wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+    errEl.textContent = pinFailCount >= 5 ? 'Too many tries — wait 15 seconds.' : 'Incorrect password. Try again.';
+    inp.value = ''; renderDots(); beep(false);
+  };
+  const verifyPin = async (pw, explicitSubmit = false) => {
+    if (unlocked || !pw) return;
     if (Date.now() < pinLockUntil) {
-      errEl.textContent = `Wait ${Math.ceil((pinLockUntil - Date.now()) / 1000)}s and try again.`;
+      if (explicitSubmit) errEl.textContent = `Wait ${Math.ceil((pinLockUntil - Date.now()) / 1000)}s and try again.`;
       return;
     }
-    const expected = state.pin || '1234';
-    if (inp.value === expected) {
+    const seq = ++checkSeq;
+    if (window.RJC_CLOUD?.mode === 'd1') {
+      try {
+        const res = await fetch('/api/studio/unlock', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ password: pw })
+        });
+        if (seq !== checkSeq || unlocked) return;
+        if (res.ok) {
+          state.pin = pw; // keep local offline fallback synced on this device
+          return finishUnlock();
+        }
+        if (explicitSubmit) showFail();
+        return;
+      } catch (_) {
+        // Offline fallback below if network temporarily dropped
+      }
+    }
+    if (pw === (state.pin || '1234')) {
       finishUnlock();
-    } else {
-      pinFailCount++;
-      if (pinFailCount >= 5) pinLockUntil = Date.now() + 15000;
-      wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
-      errEl.textContent = pinFailCount >= 5 ? 'Too many tries — wait 15 seconds.' : 'Incorrect password. Try again.';
-      inp.value = ''; renderDots(); beep(false);
+    } else if (explicitSubmit) {
+      showFail();
     }
   };
   wrap.addEventListener('click', () => inp.focus());
   inp.addEventListener('input', () => {
     errEl.textContent = '';
     renderDots();
-    if (Date.now() >= pinLockUntil && inp.value === (state.pin || '1234')) {
-      finishUnlock();
+    clearTimeout(checkTimer);
+    const pw = inp.value;
+    if (pw.length >= 4 && Date.now() >= pinLockUntil) {
+      checkTimer = setTimeout(() => verifyPin(pw, false), 220);
     }
   });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(checkTimer);
+      verifyPin(inp.value, true);
+    }
+  });
   setTimeout(() => inp.focus(), 40);
 }
 
@@ -6781,7 +6811,7 @@ function openSettingsModal(startTab = 'security') {
       body = `
         <div class="set-card">
           <h4>Studio Auto-Unlock Password</h4>
-          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">Unlocks Librarian Studio automatically as soon as the right password is typed.</p>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:0;">${isD1 ? 'Synced across all devices via Cloudflare D1 — changing it once updates every PC, tablet &amp; phone.' : 'Unlocks Librarian Studio automatically as soon as the right password is typed (offline mode).'}</p>
           <div class="form-row">
             <input class="set-in" id="st-pin-old" type="password" placeholder="Current password" maxlength="32" />
             <input class="set-in" id="st-pin-new" type="password" placeholder="New password (min 4 chars)" maxlength="32" />
@@ -6882,7 +6912,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r35</span>
+            <span class="mono">Build v20270102r36</span>
           </div>
         </div>
       `;
@@ -6932,11 +6962,32 @@ function openSettingsModal(startTab = 'security') {
       beep(true); toast('Cloud Admin password updated!'); render();
     };
     const pinBtn = document.getElementById('st-pin-save');
-    if (pinBtn) pinBtn.onclick = () => {
-    if (document.getElementById('st-pin-old').value !== (state.pin || '1234')) { beep(false); return toast('Current Studio Lock Password is incorrect'); }
-    const np = document.getElementById('st-pin-new').value.trim();
-    if (np.length < 4) return toast('New password must be at least 4 characters');
-    state.pin = np; persist(); beep(true); toast('Studio Lock Password updated!'); document.getElementById('st-pin-old').value = ''; document.getElementById('st-pin-new').value = '';
+    if (pinBtn) pinBtn.onclick = async () => {
+      const oldPw = document.getElementById('st-pin-old').value;
+      const np = document.getElementById('st-pin-new').value.trim();
+      if (!oldPw) { beep(false); return toast('Enter the current Studio Lock Password'); }
+      if (np.length < 4) return toast('New password must be at least 4 characters');
+      if (isD1) {
+        try {
+          const r = await fetch('/api/studio/lock', {
+            method: 'PUT', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ currentPassword: oldPw, newPassword: np })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { beep(false); return toast(d.error || 'Could not update Studio Lock Password'); }
+          state.pin = np; persist(); beep(true);
+          toast('Studio Lock Password updated for ALL devices!');
+          document.getElementById('st-pin-old').value = '';
+          document.getElementById('st-pin-new').value = '';
+          return;
+        } catch (_) {
+          beep(false);
+          return toast('Offline — connect to internet to update password across all devices.');
+        }
+      }
+      if (oldPw !== (state.pin || '1234')) { beep(false); return toast('Current Studio Lock Password is incorrect'); }
+      state.pin = np; persist(); beep(true); toast('Studio Lock Password updated (offline mode)!');
+      document.getElementById('st-pin-old').value = ''; document.getElementById('st-pin-new').value = '';
     };
     const sl = document.getElementById('st-staff-list');
     if (sl) {
