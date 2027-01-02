@@ -974,6 +974,24 @@
     margin-bottom: 14px;
   }
   #studio-shelves { min-width: 0; }
+  .studio-row-toggle {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: var(--surface); color: var(--sage); border: 1px solid rgba(43, 91, 83, 0.22);
+    cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
+  }
+  .studio-row-toggle:hover, .studio-row-toggle.open { background: var(--sage); color: #FFFDF9; }
+  .shelf-books.collapsed { display: none; }
+  .studio-q-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .studio-q-row input {
+    flex: 1 1 200px; height: 36px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid rgba(52, 42, 44, 0.12); background: var(--bg-warm);
+    font-size: 12.5px; color: var(--ink);
+  }
+  .studio-q-row input:focus { outline: none; border-color: var(--sage); background: #FFFDF9; }
+  .studio-q-hint { font-size: 11.5px; color: var(--ink-3); }
   .shelf-row {
     background: var(--surface-soft);
     border: 1px solid rgba(52, 42, 44, 0.06);
@@ -3128,6 +3146,10 @@
               <button class="btn-soft" id="tap-move-cancel" type="button" style="padding:6px 10px;font-size:12px;min-height:36px;">Cancel</button>
             </div>
           </div>
+          <div class="studio-q-row">
+            <input id="studio-q" type="search" placeholder="Quick filter books in this rack (title, author, or book no)…" autocomplete="off" />
+            <button type="button" class="btn-soft" id="btn-studio-expand-all" style="height:36px;padding:0 12px;font-size:12px;">Expand All Rows</button>
+          </div>
           <div id="studio-shelves"></div>
         </div>
       </div>
@@ -3741,7 +3763,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r46' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r47' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5426,54 +5448,74 @@ function handleShelfDrop(e, targetRack, targetRow) {
   }
 }
 
+let studioOpenRows = new Set();
+let studioQuery = '';
+
 function renderStudio() {
   renderRackRail();
   const rMeta = RACK_BY_NUM[selectedRack];
   const rBooks = books.filter(b => b.r === selectedRack);
+  const q = studioQuery.trim().toLowerCase();
   const targetCap = Math.max(8, Number(document.getElementById('arr-cap').value) || 32);
   document.getElementById('studio-rack-title').textContent = `Rack #${rMeta.n} — ${rMeta.en}`;
-  document.getElementById('studio-rack-sub').textContent = `${rMeta.mr} · ${rMeta.board} · Drag any book or letter block between rows (or drop onto another rack in the left rail).`;
-  document.getElementById('studio-rack-fill').textContent = `${rBooks.length} books across 5 rows`;
+  document.getElementById('studio-rack-sub').textContent = `${rMeta.mr} · ${rMeta.board} · Tap "Show Books" on any row to open it, tap a book to move it (or drag & drop).`;
+  document.getElementById('studio-rack-fill').textContent = `${rBooks.length} ${rBooks.length===1?'book':'books'} across 5 rows`;
 
   // Detect continued letters across rows so we tag "A (cont.)"!
   const seenLetters = new Set();
   let html = '';
   for (let rw = 1; rw <= 5; rw++) {
-    const rowItems = rBooks.filter(b => b.rw === rw).sort((a, b) => a.ps - b.ps);
-    const pct = Math.min(100, Math.round((rowItems.length / Math.max(targetCap, 1)) * 100));
-    const fillCls = rowItems.length > targetCap ? 'over' : pct >= 82 ? 'warn' : '';
+    const allRowItems = rBooks.filter(b => b.rw === rw).sort((a, b) => a.ps - b.ps);
+    const rowItems = q ? allRowItems.filter(b => (b._q || '').includes(q) || (b.no || '').toLowerCase().includes(q)) : allRowItems;
+    const isOpen = Boolean(q) || studioOpenRows.has(`${selectedRack}:${rw}`);
+    const pct = Math.min(100, Math.round((allRowItems.length / Math.max(targetCap, 1)) * 100));
+    const fillCls = allRowItems.length > targetCap ? 'over' : pct >= 82 ? 'warn' : '';
     const letterMap = new Map();
-    for (const b of rowItems) {
+    for (const b of allRowItems) {
       letterMap.set(b.b, (letterMap.get(b.b) || 0) + 1);
     }
     const letterChips = Array.from(letterMap.entries()).map(([bk, cnt]) => {
       const isCont = seenLetters.has(bk);
       seenLetters.add(bk);
-      return `<span class="letter-chip ${isCont?'cont':''}" draggable="true" data-drag="BUCKET:${selectedRack}:${rw}:${esc(bk)}" title="Drag entire letter bucket to another row or rack">${esc(bucketLabel(bk))}${isCont?' (cont.)':''} · ${cnt}</span>`;
+      return `<span class="letter-chip ${isCont?'cont':''}" draggable="true" data-drag="BUCKET:${selectedRack}:${rw}:${esc(bk)}" title="Drag letter group to another row or rack">${esc(bucketLabel(bk))}${isCont?' (cont.)':''} · ${cnt}</span>`;
     }).join('');
-    const bookChips = rowItems.slice(0, 60).map(b => {
+    const bookChips = rowItems.slice(0, 80).map(b => {
       const cm = CATS[b.c] || CATS.other;
-      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''} ${selectedTapBookId===b.id?'tap-selected':''}" draggable="true" data-drag="BOOK:${b.id}" data-tap="${b.id}" data-edit="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — ${esc(b.no || b.id)} (Click to select & move, double-click to edit)">
+      return `<span class="mini-book ${statusOf(b)==='issued'?'issued':''} ${selectedTapBookId===b.id?'tap-selected':''}" draggable="true" data-drag="BOOK:${b.id}" data-tap="${b.id}" data-edit="${b.id}" title="${esc(b.t)}${b._en ? ' (' + esc(b._en) + ')' : ''} — ${esc(b.no || b.id)} (Click to move or edit)">
         <span class="mb-dot" style="background:${cm.color};"></span>
         <span class="mb-txt">${esc(b.t)}${b._en ? ` · ${esc(b._en)}` : ''}</span>
         <span class="mb-b mono">${esc(b.b)}</span>
       </span>`;
-    }).join('') + (rowItems.length > 60 ? `<span style="font-size:11px;color:var(--ink-3);align-self:center;padding:0 6px;">+${rowItems.length - 60} more</span>` : '');
+    }).join('') + (rowItems.length > 80 ? `<span style="font-size:11px;color:var(--ink-3);align-self:center;padding:0 6px;">+${rowItems.length - 80} more (use search box above to find)</span>` : '');
 
     html += `<div class="shelf-row" data-drop-row="${rw}">
       <div class="shelf-head">
-        <div class="shelf-badge">Row ${rw} <span class="mono" style="font-size:11px;color:var(--ink-3);font-weight:600;">S0${rw}</span></div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${rowItems.length} ${rowItems.length === 1 ? 'book' : 'books'}${rowItems.length>targetCap?' · Overflow':''}</span>
+        <div class="shelf-badge">Row ${rw} <span class="mono" style="font-size:11px;color:var(--ink-3);font-weight:600;">S0${rw}</span> ${rw===1?'<span style="font-size:10.5px;color:var(--ink-3);font-weight:600;">(Top)</span>':rw===5?'<span style="font-size:10.5px;color:var(--ink-3);font-weight:600;">(Bottom)</span>':''}</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${allRowItems.length} ${allRowItems.length === 1 ? 'book' : 'books'}${allRowItems.length>targetCap?' · Overflow':''}</span>
           <div class="cap-bar"><div class="cap-fill ${fillCls}" style="width:${pct}%;"></div></div>
+          ${rowItems.length ? `<button type="button" class="studio-row-toggle ${isOpen?'open':''}" data-toggle-row="${rw}">${isOpen ? 'Hide Books' : `Show Books (${rowItems.length})`}</button>` : ''}
         </div>
       </div>
       <div class="letter-pills">${letterChips || '<span style="font-size:11.5px;color:var(--ink-3);">Empty shelf — drop books or a letter block here</span>'}</div>
-      <div class="shelf-books">${bookChips}</div>
+      <div class="shelf-books ${isOpen ? '' : 'collapsed'}">${bookChips || (q ? '<span style="font-size:11.5px;color:var(--ink-3);">No matches in this row.</span>' : '')}</div>
     </div>`;
   }
   const el = document.getElementById('studio-shelves');
   el.innerHTML = html;
+
+  const expBtn = document.getElementById('btn-studio-expand-all');
+  if (expBtn) {
+    const anyClosed = [1,2,3,4,5].some(rw => !studioOpenRows.has(`${selectedRack}:${rw}`));
+    expBtn.textContent = anyClosed ? 'Expand All Rows' : 'Collapse All Rows';
+  }
+  el.querySelectorAll('[data-toggle-row]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = `${selectedRack}:${btn.dataset.toggleRow}`;
+      if (studioOpenRows.has(k)) studioOpenRows.delete(k); else studioOpenRows.add(k);
+      renderStudio();
+    });
+  });
 
   el.querySelectorAll('[data-drag]').forEach(node => {
     node.addEventListener('dragstart', e => {
@@ -7259,7 +7301,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r46</span>
+            <span class="mono">Build v20270102r47</span>
           </div>
         </div>
       `;
@@ -9329,6 +9371,18 @@ function setupCustomSelects() {
       sel.dispatchEvent(new Event('change', { bubbles: true }));
       document.querySelectorAll('[data-cam-mode]').forEach(x => x.classList.toggle('active', x === btn));
     });
+  });
+  document.getElementById('studio-q')?.addEventListener('input', (e) => {
+    studioQuery = e.target.value || '';
+    renderStudio();
+  });
+  document.getElementById('btn-studio-expand-all')?.addEventListener('click', () => {
+    const anyClosed = [1,2,3,4,5].some(rw => !studioOpenRows.has(`${selectedRack}:${rw}`));
+    for (let rw = 1; rw <= 5; rw++) {
+      const k = `${selectedRack}:${rw}`;
+      if (anyClosed) studioOpenRows.add(k); else studioOpenRows.delete(k);
+    }
+    renderStudio();
   });
   setupSmartScan();
   setupPencilHeroAnimation();
