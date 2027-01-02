@@ -866,47 +866,109 @@
   }
   table.clean tr:hover td { background: var(--surface-soft); }
 
-  /* ===== SHELF STUDIO (DRAG & DROP DYNAMIC OVERFLOW) ===== */
-  .studio-layout { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
-  .rack-rail {
-    background: var(--surface); border-radius: var(--radius-lg); padding: 14px;
-    box-shadow: var(--shadow-sm); max-height: calc(100vh - 200px); overflow-y: auto;
-    position: sticky; top: 82px;
+  /* ===== MODERN ULTRA-THIN WARM SCROLLBARS (REPLACES CLUNKY OS GREY BARS!) ===== */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(43, 91, 83, 0.24) transparent;
   }
-  @media (max-width: 960px) {
-    .studio-layout { grid-template-columns: 1fr; }
-    .rack-rail { position: static; max-height: 240px; }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(43, 91, 83, 0.24);
+    border-radius: 99px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(43, 91, 83, 0.44); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+
+  /* ===== SHELF STUDIO (LOCKED EQUAL-HEIGHT GEOMETRY — ZERO JUMPING OR BOTTOM GAPS!) ===== */
+  #view-studio .view-head {
+    background: rgba(255, 253, 248, 0.84);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(52, 42, 44, 0.08);
+    border-radius: 20px;
+    padding: 13px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(52, 42, 44, 0.06);
+    align-items: center;
+  }
+  #view-studio .view-head p { margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+  .studio-layout {
+    display: grid;
+    grid-template-columns: 276px minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    height: calc(100vh - 184px);
+    min-height: 520px;
+  }
+  .rack-rail {
+    background: rgba(255, 253, 248, 0.94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(52, 42, 44, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 10px 10px 14px;
+    box-shadow: var(--shadow-sm);
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
   }
   .rail-group-title {
-    font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--ink-3); padding: 10px 10px 5px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--ink-3); padding: 12px 10px 5px;
   }
+  .rail-group-title:first-child { padding-top: 4px; }
   .rail-rack {
-    width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px;
+    width: 100%; text-align: left; padding: 8px 10px; border-radius: 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; font-weight: 600; color: var(--ink-2);
-    transition: all 0.18s var(--ease);
+    font-size: 12.2px; font-weight: 600; color: var(--ink-2);
+    transition: background 0.16s ease, color 0.16s ease;
   }
   .rail-rack:hover { background: var(--bg-warm); color: var(--ink); }
-  .rail-rack.active { background: var(--sage); color: #FFFDF9; box-shadow: 0 6px 16px rgba(45, 90, 76, 0.22); }
-  .rail-rack.drag-over { background: var(--ochre-soft); color: var(--ink); transform: scale(1.02); }
-  .rail-count { font-size: 11px; opacity: 0.78; font-weight: 700; }
+  .rail-rack.active { background: var(--sage); color: #FFFDF9; box-shadow: 0 5px 14px rgba(45, 90, 76, 0.22); }
+  .rail-rack.drag-over { background: var(--ochre-soft); color: var(--ink); }
+  .rail-count { font-size: 11px; opacity: 0.80; font-weight: 700; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 
   .bookcase {
-    background: var(--surface); border-radius: var(--radius-lg); padding: 22px;
+    background: rgba(255, 253, 248, 0.96);
+    border: 1.5px solid rgba(52, 42, 44, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px 14px;
     box-shadow: var(--shadow-sm);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
   }
   .bookcase-top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    margin-bottom: 16px;
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  #studio-shelves {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-gutter: stable;
   }
   .shelf-row {
     background: var(--surface-soft);
-    border-radius: 16px;
-    padding: 12px 14px 14px;
-    margin-bottom: 12px;
-    box-shadow: inset 0 -4px 0 rgba(120, 94, 66, 0.14);
-    transition: background 0.18s var(--ease), transform 0.18s var(--ease);
+    border: 1px solid rgba(52, 42, 44, 0.07);
+    border-radius: 14px;
+    padding: 11px 14px 12px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 -3px 0 rgba(120, 94, 66, 0.12);
+    transition: background 0.16s ease;
+  }
+  .shelf-row:last-child { margin-bottom: 4px; }
+  @media (max-width: 960px) {
+    .studio-layout { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    .rack-rail { height: auto; max-height: 220px; }
+    .bookcase { height: auto; overflow: visible; }
+    #studio-shelves { overflow-y: visible; padding-right: 0; }
   }
   .shelf-row.drag-over {
     background: var(--sage-soft);
@@ -954,10 +1016,44 @@
   .mini-book.issued { background: var(--terra-soft); }
 
   .arrange-bar {
-    background: var(--bg-warm); border-radius: var(--radius-md); padding: 14px 16px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 18px;
+    flex: 0 0 auto;
+    background: var(--bg-warm);
+    border: 1px solid rgba(52, 42, 44, 0.08);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: minmax(118px, 1fr) minmax(186px, 1.45fr) 92px 84px auto auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
   }
-  .arrange-bar .field { min-width: 120px; }
+  .arrange-bar .field { min-width: 0; width: auto !important; gap: 4px; }
+  .arrange-bar .field label { font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+  .arrange-bar select,
+  .arrange-bar input {
+    height: 38px !important;
+    padding: 0 12px !important;
+    border-radius: 11px !important;
+    font-size: 13px !important;
+    border: 1px solid rgba(52, 42, 44, 0.12) !important;
+    background-color: #FFFDF9 !important;
+    box-shadow: none !important;
+  }
+  .arrange-bar .btn-main,
+  .arrange-bar .btn-soft {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  @media (max-width: 1120px) {
+    .arrange-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   /* ===== FULL-SCREEN EDGE-TO-EDGE 3D MAP STAGE (ZERO CROPPING!) ===== */
   body.is-map-view { overflow: hidden; }
@@ -3518,7 +3614,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r39' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r40' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5235,7 +5331,7 @@ function renderStudio() {
       <div class="shelf-head">
         <div class="shelf-badge">Row ${rw} <span class="mono" style="font-size:11px;color:var(--ink-3);font-weight:600;">S0${rw}</span></div>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${rowItems.length} books${rowItems.length>targetCap?' · Overflow':''}</span>
+          <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${rowItems.length} ${rowItems.length === 1 ? 'book' : 'books'}${rowItems.length>targetCap?' · Overflow':''}</span>
           <div class="cap-bar"><div class="cap-fill ${fillCls}" style="width:${pct}%;"></div></div>
         </div>
       </div>
@@ -6911,7 +7007,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r39</span>
+            <span class="mono">Build v20270102r40</span>
           </div>
         </div>
       `;
