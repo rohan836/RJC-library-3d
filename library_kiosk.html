@@ -3512,7 +3512,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r33' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r34' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4792,14 +4792,55 @@ function renderDeskList() {
         </div>
       </div>`;
     }, 'No pending student return requests right now.');
-    const settleReq = async (id, action, cond = 'good') => {
+    const openReturnReceiptModal = (rcpt, bookTitle) => {
+      const when = new Date(rcpt.returnedAt || Date.now()).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+      const verLabel = rcpt.verificationMethod === 'scan_verified' ? 'QR / Barcode Scanned' : `Manual Override (${rcpt.overrideReason || 'Damaged code'})`;
+      const condLabel = rcpt.condition === 'damaged' ? 'Damaged — Sent to Repair' : 'Good Condition';
+      const shareText = `R. J. Chaware School & Convent Library\nReturn Receipt: ${rcpt.receiptId}\nBook: ${bookTitle} (${rcpt.bookNo || rcpt.bookId})\nStudent: ${rcpt.studentName} (${rcpt.studentCls || '—'}) · ID: ${rcpt.studentId || '—'}\nCondition: ${condLabel}\nVerified: ${verLabel}\nCleared By: ${rcpt.reviewedBy || 'Librarian'}\nDate/Time: ${when}`;
+      openModal(`
+        <h3 style="color:var(--sage);">Return Clearance Receipt</h3>
+        <p style="font-size:12px;color:var(--ink-2);margin-top:4px;">पुस्तक परत पावती · Physical check complete &amp; loan cleared.</p>
+        <div id="rcpt-card" style="margin-top:12px;padding:14px;border-radius:16px;background:#FFFDF8;border:1.5px dashed rgba(43,91,83,0.34);font-size:12.5px;line-height:1.6;">
+          <div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(52,42,44,0.08);padding-bottom:6px;margin-bottom:8px;">
+            <strong class="mono" style="color:var(--sage);">${esc(rcpt.receiptId)}</strong>
+            <span style="color:var(--ink-3);font-size:11.5px;">${esc(when)}</span>
+          </div>
+          <div><strong>Book:</strong> ${esc(bookTitle)} <span class="mono" style="color:var(--ink-3);">(${esc(rcpt.bookNo || rcpt.bookId)})</span></div>
+          <div><strong>Student:</strong> ${esc(rcpt.studentName)} (${esc(rcpt.studentCls || '—')}) · <span class="mono">${esc(rcpt.studentId || '—')}</span></div>
+          <div><strong>Condition:</strong> ${esc(condLabel)}</div>
+          <div><strong>Verification:</strong> ${esc(verLabel)}</div>
+          <div><strong>Cleared By:</strong> ${esc(rcpt.reviewedBy || 'Librarian')}</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-soft" id="rcpt-copy">Copy Receipt</button>
+          <button class="btn-soft sage" id="rcpt-print">Print</button>
+          <button class="btn-main" id="m-cancel">Done</button>
+        </div>
+      `);
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('rcpt-copy').onclick = () => {
+        navigator.clipboard?.writeText(shareText).then(() => toast('Receipt copied — ready to share with student!')).catch(() => toast('Could not copy receipt'));
+      };
+      document.getElementById('rcpt-print').onclick = () => {
+        const w = window.open('', '_blank', 'width=420,height=520');
+        if (!w) return toast('Pop-up blocked — use Copy Receipt.');
+        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(rcpt.receiptId)}</title><style>body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;padding:22px;color:#342A2C}pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7;border:1.5px dashed #2B5B53;padding:16px;border-radius:12px;background:#FFFDF8}</style></head><body><pre>${esc(shareText)}</pre><script>window.print();<\/script></body></html>`);
+        w.document.close();
+      };
+    };
+
+    const settleReq = async (id, action, cond = 'good', verifyOpts = null) => {
       const rq = (state.returnRequests || []).find(x => x.id === id);
       if (!rq) return;
-      if (action === 'approve' && !confirm(`Confirm the physical book (${rq.bookNo || rq.bookId}) is in hand and inspected?`)) return;
+      const bTitle = (bookById.get(rq.bookId) || {}).t || rq.bookNo || rq.bookId;
+      let receiptObj = null;
       if (window.RJC_CLOUD?.mode === 'd1' && window.RJC_CLOUD.authenticated) {
+        const payload = action === 'approve'
+          ? Object.assign({ physicalCheck: true, condition: cond }, verifyOpts || {})
+          : { physicalCheck: false, condition: cond };
         const res = await fetch(`/api/return-requests/${encodeURIComponent(id)}/${action}`, {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ physicalCheck: true, condition: cond })
+          body: JSON.stringify(payload)
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -4810,11 +4851,12 @@ function renderDeskList() {
         rq.status = d.status;
         if (action === 'approve' && d.loanId) {
           const loan = state.loans.find(l => l.id === d.loanId);
-          if (loan) loan.returnedAt = new Date().toISOString();
+          if (loan) loan.returnedAt = d.receipt?.returnedAt || new Date().toISOString();
           if (d.condition === 'damaged') {
             const ov = Object.assign({}, state.overrides[rq.bookId] || {}, { st: 'repair' }); delete ov.s;
             state.overrides[rq.bookId] = ov;
           }
+          receiptObj = d.receipt || null;
         }
       } else {
         snapshotUndo();
@@ -4823,16 +4865,115 @@ function renderDeskList() {
         if (action === 'approve') {
           const loan = rq.loanId ? state.loans.find(l => l.id === rq.loanId && !l.returnedAt) : activeLoanFor(rq.bookId);
           if (loan) loan.returnedAt = rq.reviewedAt;
-          if (cond === 'damaged' || rq.condition === 'damaged') {
+          const finalCond = (cond === 'damaged' || rq.condition === 'damaged') ? 'damaged' : 'good';
+          if (finalCond === 'damaged') {
             const ov = Object.assign({}, state.overrides[rq.bookId] || {}, { st: 'repair' }); delete ov.s;
             state.overrides[rq.bookId] = ov;
           }
+          receiptObj = {
+            receiptId: 'RCPT-' + String(rq.id).replace(/^RR-/, '').slice(0, 8).toUpperCase(),
+            requestId: rq.id, bookId: rq.bookId, bookNo: rq.bookNo || '',
+            studentName: rq.studentName, studentCls: rq.studentCls || '', studentId: rq.studentId || '',
+            condition: finalCond,
+            verificationMethod: verifyOpts?.scanVerified ? 'scan_verified' : 'manual_override',
+            overrideReason: verifyOpts?.overrideReason || '',
+            reviewedBy: 'Librarian (Offline)', returnedAt: rq.reviewedAt
+          };
         }
       }
       rebuildBookIndex(); persist(); renderDeskKPIs(); renderDeskHydrated(); renderDeskList(); beep(true);
-      toast(action === 'approve' ? `Return confirmed for ${rq.bookNo || rq.bookId}.` : 'Request dismissed.');
+      if (action === 'approve' && receiptObj) {
+        toast(`Return confirmed — Receipt ${receiptObj.receiptId} ready!`);
+        openReturnReceiptModal(receiptObj, bTitle);
+      } else {
+        toast('Request dismissed.');
+      }
     };
-    el.querySelectorAll('[data-rr-ok]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrOk, 'approve', x.dataset.rrCond)));
+
+    const openVerifyReturnModal = (id, initCond = 'good') => {
+      const rq = (state.returnRequests || []).find(x => x.id === id);
+      if (!rq) return;
+      const bTitle = (bookById.get(rq.bookId) || {}).t || rq.bookNo || rq.bookId;
+      const normCode = s => String(s || '').trim().toUpperCase().replace(/^RJC\|/, '');
+      const expectedSet = new Set([normCode(rq.bookId), normCode(rq.bookNo)].filter(Boolean));
+      let scanOk = false, scannedVal = '';
+      openModal(`
+        <h3>Verify Physical Return · तपासणी</h3>
+        <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.45;">
+          <strong>${esc(bTitle)}</strong> <span class="mono" style="color:var(--sage);">(${esc(rq.bookNo || rq.bookId)})</span><br />
+          Returned by <strong>${esc(rq.studentName)}</strong> (${esc(rq.studentCls || '—')})${rq.studentId ? ` · <span class="mono">${esc(rq.studentId)}</span>` : ''}
+        </p>
+        <div class="field" style="margin-top:12px;">
+          <label>Scan or Enter Book QR / Barcode *</label>
+          <div style="display:flex;gap:8px;">
+            <input id="vr-code" placeholder="Scan ${esc(rq.bookNo || rq.bookId)}…" autocomplete="off" autofocus />
+            <button type="button" class="btn-soft sage" id="vr-cam" style="white-space:nowrap;">Scan QR</button>
+          </div>
+          <div id="vr-status" style="font-size:11.5px;color:var(--ink-3);margin-top:5px;">Waiting for matching code (${esc(rq.bookNo || rq.bookId)})…</div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Final Physical Condition</label>
+          <select id="vr-cond">
+            <option value="good" ${initCond !== 'damaged' ? 'selected' : ''}>Good Condition · चांगले</option>
+            <option value="damaged" ${initCond === 'damaged' ? 'selected' : ''}>Damaged (Send to Repair) · दुरुस्ती</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="vr-override" />
+          <span>Manual Override (damaged / unreadable sticker)</span>
+        </label>
+        <div class="field" id="vr-reason-wrap" style="margin-top:8px;display:none;">
+          <label>Override Reason (logged to Audit Log) *</label>
+          <input id="vr-reason" placeholder="e.g. Torn QR sticker, matched title &amp; accession page" maxlength="180" autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-soft" id="m-cancel">Cancel</button>
+          <button class="btn-main" id="vr-approve">Approve &amp; Issue Receipt</button>
+        </div>
+      `);
+      const codeEl = document.getElementById('vr-code');
+      const stEl = document.getElementById('vr-status');
+      const ovEl = document.getElementById('vr-override');
+      const rwEl = document.getElementById('vr-reason-wrap');
+      const checkCode = () => {
+        const raw = codeEl.value.trim();
+        const hit = normCode(raw);
+        if (hit && expectedSet.has(hit)) {
+          scanOk = true; scannedVal = raw;
+          stEl.style.color = 'var(--sage)';
+          stEl.textContent = `✓ Matched physical copy (${raw})`;
+        } else {
+          scanOk = false; scannedVal = '';
+          stEl.style.color = raw ? 'var(--terra)' : 'var(--ink-3)';
+          stEl.textContent = raw ? `✗ Code "${raw}" does not match ${rq.bookNo || rq.bookId}` : `Waiting for matching code (${rq.bookNo || rq.bookId})…`;
+        }
+      };
+      codeEl.addEventListener('input', checkCode);
+      ovEl.addEventListener('change', () => { rwEl.style.display = ovEl.checked ? 'block' : 'none'; });
+      document.getElementById('vr-cam').onclick = () => {
+        const inlineBtn = document.getElementById('desk-cam-toggle');
+        if (inlineBtn) { closeModal(); toast('Scan the book in the Desk camera bar, then tap Verify & Approve.'); }
+        else { toast('Use a handheld barcode scanner or type the book code.'); }
+      };
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('vr-approve').onclick = async () => {
+        const manualOverride = ovEl.checked;
+        const overrideReason = document.getElementById('vr-reason').value.trim();
+        const finalCond = document.getElementById('vr-cond').value;
+        if (!scanOk && (!manualOverride || overrideReason.length < 4)) {
+          beep(false);
+          return toast('Scan the matching code, or check Manual Override with a reason (min 4 chars).');
+        }
+        await settleReq(id, 'approve', finalCond, {
+          scanVerified: scanOk,
+          scannedCode: scannedVal,
+          manualOverride: !scanOk && manualOverride,
+          overrideReason: !scanOk ? overrideReason : ''
+        });
+      };
+    };
+
+    el.querySelectorAll('[data-rr-ok]').forEach(x => x.addEventListener('click', () => openVerifyReturnModal(x.dataset.rrOk, x.dataset.rrCond)));
     el.querySelectorAll('[data-rr-no]').forEach(x => x.addEventListener('click', () => settleReq(x.dataset.rrNo, 'dismiss')));
   } else if (deskTab === 'holds') {
     const arr = state.holds.filter(h => {
@@ -5759,7 +5900,7 @@ function openStudentReturnModal(bookId, prefillMem = null) {
       <div class="field"><label>Class / Roll · वर्ग *</label><input id="sr-cls" placeholder="e.g. 8A · 14" value="${esc(prefillMem?.cls || '')}" autocomplete="off" /></div>
     </div>
     <div class="form-row" style="margin-top:10px;">
-      <div class="field"><label>Student ID (Optional)</label><input id="sr-id" placeholder="e.g. M-101" value="${esc(prefillMem?.id || '')}" autocomplete="off" /></div>
+      <div class="field"><label>Student ID · विद्यार्थी आयडी *</label><input id="sr-id" placeholder="e.g. M-101" value="${esc(prefillMem?.id || '')}" autocomplete="off" required /></div>
       <div class="field"><label>Book Condition · स्थिती</label><select id="sr-cond"><option value="good" selected>Good Condition · चांगले</option><option value="damaged">Needs Repair / Torn · दुरुस्ती आवश्यक</option></select></div>
     </div>
     <div class="field" style="margin-top:10px;"><label>Short Note (Optional)</label><input id="sr-note" placeholder="Any missing page or quick message…" maxlength="160" autocomplete="off" /></div>
@@ -5775,9 +5916,10 @@ function openStudentReturnModal(bookId, prefillMem = null) {
   document.getElementById('sr-submit').onclick = async () => {
     const studentName = document.getElementById('sr-name').value.trim();
     const studentCls = document.getElementById('sr-cls').value.trim();
+    const studentId = document.getElementById('sr-id').value.trim();
     if (studentName.length < 2) return toast('Please enter your name');
     if (!studentCls) return toast('Please enter your class / roll number');
-    const studentId = document.getElementById('sr-id').value.trim();
+    if (studentId.length < 2) return toast('Please enter your Student ID (e.g. M-101)');
     const condition = document.getElementById('sr-cond').value;
     const noteText = document.getElementById('sr-note').value.trim();
     const reqObj = {
@@ -6733,7 +6875,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r33</span>
+            <span class="mono">Build v20270102r34</span>
           </div>
         </div>
       `;

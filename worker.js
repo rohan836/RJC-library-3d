@@ -753,8 +753,8 @@ async function handleApi(request, env) {
     const condition = body?.condition === 'damaged' ? 'damaged' : 'good';
     const noteText = String(body?.noteText || '').trim().slice(0, 200);
     const photoSha256 = body?.photoSha256 ? String(body.photoSha256).slice(0, 64) : null;
-    if (!bookId || studentName.length < 2) {
-      return json({ error: 'Book ID and student name are required.' }, 400);
+    if (!bookId || studentName.length < 2 || studentId.length < 2) {
+      return json({ error: 'Book ID, student name, and Student ID are required.' }, 400);
     }
     // Bind request to the exact open loan ONLY if student ID matches the active borrower
     let boundLoanId = null;
@@ -804,7 +804,7 @@ async function handleApi(request, env) {
     const action = (segs[1] || '').trim();
     if (!reqId || !['approve', 'dismiss'].includes(action)) return json({ error: 'Invalid request action.' }, 400);
     const body = (await readJson(request)) || {};
-    const rr = await env.DB.prepare('SELECT id, book_id, loan_id, condition, status FROM return_requests WHERE id = ?').bind(reqId).first();
+    const rr = await env.DB.prepare('SELECT id, book_id, book_no, loan_id, student_name, student_cls, student_id, condition, status FROM return_requests WHERE id = ?').bind(reqId).first();
     if (!rr) return json({ error: 'Return request not found.' }, 404);
     if (rr.status !== 'pending' && rr.status !== 'needs_review') {
       return json({ error: `Request already ${rr.status}.` }, 409);
@@ -823,6 +823,14 @@ async function handleApi(request, env) {
     if (!body.physicalCheck) {
       return json({ error: 'Confirm physical book inspection before approving return.' }, 400);
     }
+    const scanVerified = Boolean(body.scanVerified);
+    const manualOverride = Boolean(body.manualOverride);
+    const overrideReason = String(body.overrideReason || '').trim().slice(0, 200);
+    const scannedCode = String(body.scannedCode || '').trim().slice(0, 64);
+    if (!scanVerified && (!manualOverride || overrideReason.length < 4)) {
+      return json({ error: 'Scan the book QR/barcode, or enable Manual Override with a damaged-code reason (min 4 characters).' }, 400);
+    }
+    const verificationMethod = scanVerified ? 'scan_verified' : 'manual_override';
     const finalCondition = body.condition === 'damaged' || rr.condition === 'damaged' ? 'damaged' : 'good';
     const openLoan = rr.loan_id
       ? await env.DB.prepare('SELECT id, member_id FROM loans WHERE id = ? AND returned_at IS NULL').bind(rr.loan_id).first()
@@ -837,11 +845,15 @@ async function handleApi(request, env) {
       ]);
       return json({ error: 'Original loan not matched (already closed, re-issued, or unbound). Moved to Needs Review.', status: 'needs_review' }, 409);
     }
+    const receiptId = 'RCPT-' + reqId.replace(/^RR-/, '').slice(0, 8).toUpperCase();
     const stmts = [
       env.DB.prepare("UPDATE return_requests SET status = 'approved', condition = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?").bind(finalCondition, sess.name || sess.uid, nowIso, reqId),
       env.DB.prepare('UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL').bind(nowIso, openLoan.id),
       env.DB.prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail_json) VALUES (?, ?, ?, ?, ?)').bind(
-        sess.name || sess.uid, 'return_request_approve', 'return_request', reqId, JSON.stringify({ bookId: rr.book_id, loanId: openLoan.id, condition: finalCondition })
+        sess.name || sess.uid, 'return_request_approve', 'return_request', reqId, JSON.stringify({
+          bookId: rr.book_id, loanId: openLoan.id, condition: finalCondition,
+          verificationMethod, scannedCode, manualOverride, overrideReason, receiptId
+        })
       ),
     ];
     if (finalCondition === 'damaged') {
@@ -854,7 +866,14 @@ async function handleApi(request, env) {
       );
     }
     await env.DB.batch(stmts);
-    return json({ ok: true, id: reqId, loanId: openLoan.id, condition: finalCondition, status: 'approved' });
+    const receipt = {
+      receiptId, requestId: reqId, loanId: openLoan.id,
+      bookId: rr.book_id, bookNo: rr.book_no || '',
+      studentName: rr.student_name || '', studentCls: rr.student_cls || '', studentId: rr.student_id || openLoan.member_id || '',
+      condition: finalCondition, verificationMethod, overrideReason,
+      reviewedBy: sess.name || sess.uid, returnedAt: nowIso
+    };
+    return json({ ok: true, id: reqId, loanId: openLoan.id, condition: finalCondition, status: 'approved', receipt });
   }
 
   // Public student registration request (queued for librarian approval — never grants instant borrowing)
