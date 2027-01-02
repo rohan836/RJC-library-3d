@@ -2575,6 +2575,67 @@
   select option { background: #FFFDF8; color: #342A2C; }
   select option:checked { background: #E1ECE8; color: #2B5B53; font-weight: 700; }
 
+  /* ===== UNIVERSAL CUSTOM FROSTED-CREAM SELECT POPOVERS (ELIMINATES ALL WINDOWS OS BLUE MENUS!) ===== */
+  .rjc-native-sel { display: none !important; }
+  .rjc-sel-btn {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-width: 0; min-height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(52, 42, 44, 0.12);
+    background: #FFFDF9;
+    color: var(--ink);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    text-align: left; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(52, 42, 44, 0.04);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+  .rjc-sel-btn:hover { border-color: rgba(43, 91, 83, 0.36); background: #FFFFFF; }
+  .rjc-sel-btn[aria-expanded="true"],
+  .rjc-sel-btn:focus-visible {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(43, 91, 83, 0.14);
+  }
+  .rjc-sel-label {
+    flex: 1 1 auto; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rjc-sel-chev {
+    flex: 0 0 14px; width: 14px; height: 14px;
+    stroke: var(--sage); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+  .rjc-sel-btn[aria-expanded="true"] .rjc-sel-chev { transform: rotate(180deg); }
+  .rjc-sel-menu {
+    position: fixed; z-index: 1200;
+    min-width: 180px; max-width: min(92vw, 380px); max-height: 280px;
+    overflow-y: auto;
+    padding: 5px;
+    border-radius: 15px;
+    background: rgba(255, 253, 248, 0.98);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(52, 42, 44, 0.12);
+    box-shadow: 0 16px 38px rgba(52, 42, 44, 0.18), 0 3px 10px rgba(52, 42, 44, 0.08);
+    display: flex; flex-direction: column; gap: 2px;
+    animation: rjcPopIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes rjcPopIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .rjc-sel-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; text-align: left;
+    padding: 8px 11px; border-radius: 10px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ink); background: transparent; cursor: pointer; border: none;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .rjc-sel-opt:hover, .rjc-sel-opt.focused { background: var(--bg-warm); color: var(--ink); }
+  .rjc-sel-opt.selected { background: var(--sage-soft); color: var(--sage); font-weight: 700; }
+  .rjc-sel-check { font-size: 12px; color: var(--sage); flex: 0 0 auto; }
+
   /* ===== TACTILE BISCUIT / COLLECTOR CARD 3D BOOK PREVIEW MODAL ===== */
   .modal.collector-card {
     position: relative;
@@ -3614,7 +3675,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r40' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r41' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7007,7 +7068,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r40</span>
+            <span class="mono">Build v20270102r41</span>
           </div>
         </div>
       `;
@@ -8956,8 +9017,118 @@ function setupPencilHeroAnimation() {
   placePencil('idle');
 }
 
+function setupCustomSelects() {
+  let openMenu = null, openBtn = null, openSel = null;
+  const closeMenu = () => {
+    if (openMenu) { openMenu.remove(); openMenu = null; }
+    if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); openBtn = null; }
+    openSel = null;
+  };
+  const syncBtn = (sel, btn) => {
+    const lab = btn.querySelector('.rjc-sel-label');
+    if (!lab) return;
+    const opt = sel.options[sel.selectedIndex] || sel.options[0];
+    lab.textContent = opt ? opt.textContent : 'Select…';
+    btn.style.display = sel.hidden ? 'none' : '';
+  };
+  const openFor = (sel, btn) => {
+    if (openSel === sel) { closeMenu(); return; }
+    closeMenu();
+    const menu = document.createElement('div');
+    menu.className = 'rjc-sel-menu';
+    menu.setAttribute('role', 'listbox');
+    Array.from(sel.options).forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rjc-sel-opt' + (idx === sel.selectedIndex ? ' selected' : '');
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', idx === sel.selectedIndex ? 'true' : 'false');
+      if (opt.disabled) b.disabled = true;
+      b.innerHTML = `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(opt.textContent)}</span>${idx === sel.selectedIndex ? '<span class="rjc-sel-check">✓</span>' : ''}`;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (sel.selectedIndex !== idx) {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncBtn(sel, btn);
+        closeMenu();
+        btn.focus();
+      });
+      menu.appendChild(b);
+    });
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mh = Math.min(280, menu.scrollHeight + 4);
+    const spaceBelow = innerHeight - r.bottom - 10;
+    const openUp = spaceBelow < mh && r.top > spaceBelow;
+    const top = openUp ? Math.max(8, r.top - mh - 6) : Math.min(innerHeight - mh - 8, r.bottom + 6);
+    const width = Math.max(r.width, 180);
+    const left = Math.max(8, Math.min(innerWidth - width - 8, r.left));
+    menu.style.top = top.toFixed(1) + 'px';
+    menu.style.left = left.toFixed(1) + 'px';
+    menu.style.minWidth = Math.min(innerWidth - 16, r.width).toFixed(1) + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+    openMenu = menu; openBtn = btn; openSel = sel;
+    menu.querySelector('.rjc-sel-opt.selected')?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const enhanceOne = (sel) => {
+    if (!sel || sel.dataset.rjcSel === '1' || sel.multiple) return;
+    sel.dataset.rjcSel = '1';
+    sel.classList.add('rjc-native-sel');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rjc-sel-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    if (sel.id) btn.dataset.forSel = sel.id;
+    btn.innerHTML = `<span class="rjc-sel-label"></span><svg class="rjc-sel-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
+    sel.parentNode?.insertBefore(btn, sel.nextSibling);
+    syncBtn(sel, btn);
+    btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openFor(sel, btn); });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!openMenu) openFor(sel, btn);
+      }
+    });
+    sel.addEventListener('change', () => syncBtn(sel, btn));
+    try {
+      new MutationObserver(() => syncBtn(sel, btn)).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected', 'hidden'] });
+    } catch (_) {}
+  };
+  const scanAll = (root = document) => {
+    root.querySelectorAll?.('select:not([data-rjc-sel="1"])').forEach(enhanceOne);
+  };
+  scanAll(document);
+  try {
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.addedNodes) m.addedNodes.forEach(n => {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'SELECT') enhanceOne(n);
+          else if (n.querySelectorAll) scanAll(n);
+        });
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (_) {}
+  document.addEventListener('click', (e) => {
+    if (openMenu && !openMenu.contains(e.target) && e.target !== openBtn && !openBtn?.contains(e.target)) closeMenu();
+  });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenu) { const b = openBtn; closeMenu(); b?.focus(); } });
+  window.addEventListener('resize', closeMenu);
+  window.addEventListener('scroll', (e) => { if (openMenu && !openMenu.contains(e.target)) closeMenu(); }, true);
+  window.RJC_SYNC_SELECTS = () => {
+    document.querySelectorAll('select[data-rjc-sel="1"]').forEach(sel => {
+      const btn = sel.nextElementSibling;
+      if (btn && btn.classList.contains('rjc-sel-btn')) syncBtn(sel, btn);
+    });
+  };
+}
+
   setupSmartScan();
   setupPencilHeroAnimation();
+  setupCustomSelects();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
