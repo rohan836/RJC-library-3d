@@ -792,6 +792,12 @@ async function handleApi(request, env) {
     if (!bookId || studentName.length < 2 || studentId.length < 2) {
       return json({ error: 'Book ID, student name, and Student ID are required.' }, 400);
     }
+    // Light anti-spam cap: max 10 return requests for the same book per minute
+    const rrOneMin = new Date(Date.now() - 60000).toISOString();
+    const rrRecent = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM return_requests WHERE book_id = ? AND created_at > ?').bind(bookId, rrOneMin).first();
+    if (rrRecent && rrRecent.cnt >= 10) {
+      return json({ error: 'Too many requests for this book right now. Please wait a minute.' }, 429);
+    }
     // Bind request to the exact open loan ONLY if student ID matches the active borrower
     let boundLoanId = null;
     if (studentId) {
@@ -920,6 +926,12 @@ async function handleApi(request, env) {
     const roll = String(body?.roll || '').trim().slice(0, 16);
     const phone = String(body?.phone || '').trim().slice(0, 20);
     if (name.length < 2 || !cls) return json({ error: 'Name and class are required.' }, 400);
+    // Light anti-spam cap: max 10 registration requests for the same class per minute
+    const srOneMin = new Date(Date.now() - 60000).toISOString();
+    const srRecent = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM student_requests WHERE LOWER(TRIM(cls)) = LOWER(?) AND created_at > ?').bind(cls, srOneMin).first();
+    if (srRecent && srRecent.cnt >= 10) {
+      return json({ error: 'Too many ID requests for this class right now. Please wait a minute.' }, 429);
+    }
     // One-time duplicate check: block duplicate pending requests or students who already have an approved Library ID card
     const dupReq = await env.DB.prepare(
       "SELECT id FROM student_requests WHERE LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(cls)) = LOWER(?) AND status = 'pending'"

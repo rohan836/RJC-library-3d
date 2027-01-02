@@ -898,6 +898,25 @@
     .id-sticker { border: 0.8px dashed #888 !important; }
   }
 
+  .student-quick-bar {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin: 8px auto 2px; padding: 0 4px;
+  }
+  .sq-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 11.8px; font-weight: 700; color: var(--ink-2);
+    background: rgba(255, 253, 248, 0.78);
+    border: 1px solid rgba(52, 42, 44, 0.12);
+    cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sq-pill:hover { background: var(--sage-soft); color: var(--sage); border-color: rgba(43, 91, 83, 0.30); }
+  @media (max-width: 767px) {
+    .student-quick-bar { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .student-quick-bar::-webkit-scrollbar { display: none; }
+    .sq-pill { flex: 0 0 auto; }
+  }
+
   .qr-kind-cards {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
     margin-top: 12px;
@@ -2891,6 +2910,12 @@
           <button type="button" class="shelf-sticker" data-quick-cat="reference"><span class="st-dot" style="background:#705A48;"></span>Reference</button>
           <button type="button" class="shelf-sticker" data-quick-cat="poetry"><span class="st-dot" style="background:#7C5A82;"></span>Poetry · कविता</button>
         </div>
+        <div class="student-quick-bar" aria-label="Student quick services">
+          <button type="button" class="sq-pill" id="qa-get-id">Get Library ID · कार्ड</button>
+          <button type="button" class="sq-pill" id="qa-notes">Reader Notes · टिप्पण्या</button>
+          <button type="button" class="sq-pill" id="qa-return">Return Request · परत</button>
+          <button type="button" class="sq-pill" id="qa-report">Report Missing / Damaged</button>
+        </div>
         <div class="chip-row" id="find-cats"></div>
       </div>
 
@@ -3768,7 +3793,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270103r52' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270103r53' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7359,7 +7384,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270103r52</span>
+            <span class="mono">Build v20270103r53</span>
           </div>
         </div>
       `;
@@ -7878,6 +7903,50 @@ document.querySelectorAll('[data-quick-cat]').forEach(btn => btn.addEventListene
   document.getElementById('find-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }));
 document.getElementById('stk-open-3d')?.addEventListener('click', () => switchView('map'));
+document.getElementById('qa-get-id')?.addEventListener('click', () => openStudentRegModal());
+document.getElementById('qa-notes')?.addEventListener('click', () => {
+  const pill = document.querySelector('.sf-pill[data-sf="noted"]');
+  if (pill) pill.click();
+  else { findStatusFilter = 'noted'; findPage = 1; renderFindResults(); }
+  document.getElementById('find-results-zone')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.getElementById('qa-return')?.addEventListener('click', () => {
+  openModal(`
+    <h3>Return Request · पुस्तक परत नोंदणी</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Enter the book number or scan its QR sticker to start a safe return request.</p>
+    <div class="field" style="margin-top:12px;"><label>Book No or RJC-ID *</label><input id="qar-code" placeholder="e.g. JC8244 or RJC-0001" autocomplete="off" autofocus /></div>
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="qar-go">Continue</button></div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  const go = () => {
+    const raw = document.getElementById('qar-code').value.trim().toUpperCase().replace(/^RJC\|/, '');
+    const b = bookById.get(raw) || books.find(x => (x.no || '').toUpperCase() === raw);
+    if (!b) return toast('Book not found — check the Book No or search on Find Books.');
+    closeModal();
+    openStudentReturnModal(b.id);
+  };
+  document.getElementById('qar-go').onclick = go;
+  document.getElementById('qar-code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+});
+document.getElementById('qa-report')?.addEventListener('click', () => {
+  openModal(`
+    <h3>Report Missing or Damaged Book</h3>
+    <p style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Reports go privately to the librarian for review — never shown publicly until checked.</p>
+    <div class="field" style="margin-top:12px;"><label>Book No or RJC-ID *</label><input id="qap-code" placeholder="e.g. JC8244 or RJC-0001" autocomplete="off" autofocus /></div>
+    <div class="modal-actions"><button class="btn-soft" id="m-cancel">Cancel</button><button class="btn-main" id="qap-go">Open Book Report</button></div>
+  `);
+  document.getElementById('m-cancel').onclick = closeModal;
+  const go = () => {
+    const raw = document.getElementById('qap-code').value.trim().toUpperCase().replace(/^RJC\|/, '');
+    const b = bookById.get(raw) || books.find(x => (x.no || '').toUpperCase() === raw);
+    if (!b) return toast('Book not found — check the Book No or search on Find Books.');
+    closeModal();
+    openBookPreviewModal(b.id);
+    setTimeout(() => document.getElementById('bp-n-txt')?.focus(), 200);
+  };
+  document.getElementById('qap-go').onclick = go;
+  document.getElementById('qap-code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+});
 document.getElementById('btn-zen-ui').onclick = () => {
   const on = document.body.classList.toggle('zen-ui');
   document.getElementById('btn-zen-ui').textContent = on ? '◎ Exit full view' : '◎ Full view';
