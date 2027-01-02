@@ -909,8 +909,8 @@
   @media (max-width: 500px) { .qr-kind-cards { grid-template-columns: 1fr; } }
 
   .cam-mode-cards {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-    margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    margin-bottom: 12px;
   }
   .cam-mode-card {
     text-align: left; padding: 11px 13px; border-radius: 14px;
@@ -3252,29 +3252,20 @@
           </div>
           <div class="cam-mode-cards" id="cam-mode-cards" role="tablist" aria-label="Camera scan mode">
             <button type="button" class="cam-mode-card active" data-cam-mode="lookup">
-              <strong>1. Lookup &amp; 3D (Safe)</strong>
-              <span class="cam-mode-mr">पुस्तक शोधा · सुरक्षित</span>
-              <span class="cam-mode-desc">Only shows book details &amp; shelf in 3D. Never changes any loan or record.</span>
+              <strong>Find Book</strong>
+              <span class="cam-mode-mr">पुस्तक शोधा</span>
+              <span class="cam-mode-desc">Scan any book or sign to see its title &amp; shelf. Changes nothing.</span>
             </button>
             <button type="button" class="cam-mode-card" data-cam-mode="audit">
-              <strong>2. Shelf Audit</strong>
-              <span class="cam-mode-mr">शेल्फ तपासणी</span>
-              <span class="cam-mode-desc">Pick a rack &amp; row, scan books there to catch misplaced copies right away.</span>
-            </button>
-            <button type="button" class="cam-mode-card" data-cam-mode="return">
-              <strong>3. Return Copy</strong>
-              <span class="cam-mode-mr">पुस्तक परत घ्या</span>
-              <span class="cam-mode-desc">Scan a physical returned book in hand to close its active loan safely.</span>
-            </button>
-            <button type="button" class="cam-mode-card" data-cam-mode="issue">
-              <strong>4. Issue Copy</strong>
-              <span class="cam-mode-mr">पुस्तक द्या</span>
-              <span class="cam-mode-desc">Scan a book to open its checkout card and assign it to a student.</span>
+              <strong>Check This Shelf</strong>
+              <span class="cam-mode-mr">शेल्फ तपासा</span>
+              <span class="cam-mode-desc">Pick the shelf you are standing at, then scan books: green = OK, red = wrong shelf.</span>
             </button>
           </div>
+          <p style="font-size:11.5px;color:var(--ink-3);margin:-4px 0 12px;">Tip: For issuing or returning books, use the <strong>Desk</strong> tab — this screen is strictly for finding books &amp; checking shelves.</p>
           <div class="form-row" style="display:none;margin-bottom:12px;" id="audit-target-row">
-            <div class="field"><label>Audit Target Rack · रॅक</label><select id="audit-rack"></select></div>
-            <div class="field"><label>Audit Target Row · शेल्फ ओळ</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Shelf S01 (Top)</option><option value="2">Shelf S02</option><option value="3">Shelf S03</option><option value="4">Shelf S04</option><option value="5">Shelf S05 (Bottom)</option></select></div>
+            <div class="field"><label>Which Rack are you checking? · रॅक</label><select id="audit-rack"></select></div>
+            <div class="field"><label>Which Row? · शेल्फ ओळ</label><select id="audit-row"><option value="0">Any Row</option><option value="1">Row 1 (S01 · Top)</option><option value="2">Row 2 (S02)</option><option value="3">Row 3 (S03)</option><option value="4">Row 4 (S04)</option><option value="5">Row 5 (S05 · Bottom)</option></select></div>
           </div>
           <div class="scan-grid">
             <div>
@@ -3763,7 +3754,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r47' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r48' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5863,6 +5854,7 @@ function handleAuditScan(raw) {
   }
   if (locHit?.type === 'shelf' && locHit.rack >= 1 && locHit.rack <= 32) {
     document.getElementById('cam-mode').value = 'audit';
+    document.getElementById('cam-mode').dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('audit-target-row').style.display = 'grid';
     document.getElementById('audit-rack').value = String(locHit.rack);
     document.getElementById('audit-row').value = String(locHit.row >= 1 && locHit.row <= 5 ? locHit.row : 0);
@@ -7301,7 +7293,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r47</span>
+            <span class="mono">Build v20270102r48</span>
           </div>
         </div>
       `;
@@ -7968,6 +7960,7 @@ document.getElementById('btn-cam-start').onclick = startCamera;
 document.getElementById('btn-cam-stop').onclick = stopCamera;
 document.getElementById('cam-mode').addEventListener('change', e => {
   document.getElementById('audit-target-row').style.display = e.target.value === 'audit' ? 'grid' : 'none';
+  document.querySelectorAll('[data-cam-mode]').forEach(x => x.classList.toggle('active', x.dataset.camMode === e.target.value));
 });
 document.getElementById('audit-manual').addEventListener('keydown', e => {
   if (e.key === 'Enter') { handleAuditScan(e.target.value); e.target.value = ''; }
