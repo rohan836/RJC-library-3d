@@ -1544,8 +1544,8 @@
   #magic-graphite-canvas {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
     z-index: 70;
   }
@@ -1602,7 +1602,7 @@
     bottom: 0;
     width: 44px;
     height: 44px;
-    transform-origin: 14% 86%;
+    transform-origin: 5.5px 37.9px;
     transition: opacity 0.16s ease, transform 0.26s var(--spring-bounce);
   }
   .sketch-pencil .tool-eraser {
@@ -3519,7 +3519,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r36' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r37' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6912,7 +6912,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r36</span>
+            <span class="mono">Build v20270102r37</span>
           </div>
         </div>
       `;
@@ -7916,11 +7916,16 @@ function setupPencilHeroAnimation() {
   let erGrabDX = 0, erGrabDY = 0, erLastRubAt = 0;
   const searchOrbEl = inp.closest('.search-orb') || pencil.parentElement;
 
+  let mLeft = 0, mTop = 0;
   const resizeMagicCanvas = () => {
     if (!magicCanvas || !mctx) return;
-    // Limit pixel cost on Retina screens. This only affects fading trails, not the SVG tools.
-    mDpr = Math.max(1, Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1300000 / (innerWidth * innerHeight))));
-    mW = innerWidth; mH = innerHeight;
+    // Match exact rendered CSS rect (fixes iPad/Android 100vh address-bar & zoom drift!)
+    const rect = magicCanvas.getBoundingClientRect();
+    mLeft = rect.left || 0;
+    mTop = rect.top || 0;
+    mW = Math.max(1, rect.width || innerWidth);
+    mH = Math.max(1, rect.height || innerHeight);
+    mDpr = Math.max(1, Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1300000 / (mW * mH))));
     magicCanvas.width = Math.round(mW * mDpr);
     magicCanvas.height = Math.round(mH * mDpr);
     mctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
@@ -7936,10 +7941,12 @@ function setupPencilHeroAnimation() {
     }
   };
   let canvasReady = false;
-  window.addEventListener('resize', () => {
-    mW = innerWidth; mH = innerHeight;
+  const onViewportResize = () => {
     if (canvasReady) resizeMagicCanvas();
-  });
+    else { mW = innerWidth; mH = innerHeight; }
+  };
+  window.addEventListener('resize', onViewportResize);
+  window.visualViewport?.addEventListener('resize', onViewportResize);
 
   const strokes = [];   // active/fading graphite strokes
   const eraseDabs = []; // temporary cream-paper UI erase blotches (fades smoothly back to reveal real HTML!)
@@ -8314,11 +8321,30 @@ function setupPencilHeroAnimation() {
     pencil.style.transform = `translate3d(${(fx - NIB_OX).toFixed(1)}px, ${(fy - NIB_OY).toFixed(1)}px, 0) rotate(${tang.toFixed(1)}deg)`;
   };
 
+  // Exact screen pixel of the SVG graphite lead tip (4.5, 31 in viewBox 0..36) across ANY rotation, zoom or device!
+  const getPencilNibPoint = () => {
+    try {
+      const svg = pencil.querySelector('.tool-pencil');
+      if (svg && typeof svg.createSVGPoint === 'function' && typeof svg.getScreenCTM === 'function') {
+        const ctm = svg.getScreenCTM();
+        if (ctm) {
+          const pt = svg.createSVGPoint();
+          pt.x = 4.5; pt.y = 31;
+          const sp = pt.matrixTransform(ctm);
+          if (Number.isFinite(sp.x) && Number.isFinite(sp.y)) return { x: sp.x, y: sp.y };
+        }
+      }
+    } catch (_) {}
+    const r = pencil.getBoundingClientRect();
+    return { x: r.left + NIB_OX, y: r.top + NIB_OY };
+  };
+
   const enterFreeMode = () => {
     if (isFree()) return;
-    const r = pencil.getBoundingClientRect();
-    fx = r.left + NIB_OX;
-    fy = r.top + NIB_OY;
+    const nib = getPencilNibPoint();
+    fx = nib.x - mLeft;
+    fy = nib.y - mTop;
+    tang = 0;
     document.body.appendChild(pencil);
     pencil.classList.remove('is-ready', 'writing', 'erasing');
     pencil.classList.add('is-free');
