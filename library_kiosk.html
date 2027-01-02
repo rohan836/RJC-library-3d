@@ -3518,7 +3518,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r38' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r39' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -6911,7 +6911,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r38</span>
+            <span class="mono">Build v20270102r39</span>
           </div>
         </div>
       `;
@@ -6974,7 +6974,9 @@ function openSettingsModal(startTab = 'security') {
           });
           const d = await r.json().catch(() => ({}));
           if (!r.ok) { beep(false); return toast(d.error || 'Could not update Studio Lock Password'); }
-          state.pin = np; persist(); beep(true);
+          state.pin = np;
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+          persist(); beep(true);
           toast('Studio Lock Password updated for ALL devices!');
           document.getElementById('st-pin-old').value = '';
           document.getElementById('st-pin-new').value = '';
@@ -6985,7 +6987,9 @@ function openSettingsModal(startTab = 'security') {
         }
       }
       if (oldPw !== (state.pin || '1234')) { beep(false); return toast('Current Studio Lock Password is incorrect'); }
-      state.pin = np; persist(); beep(true); toast('Studio Lock Password updated (offline mode)!');
+      state.pin = np;
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+      persist(); beep(true); toast('Studio Lock Password updated (offline mode)!');
       document.getElementById('st-pin-old').value = ''; document.getElementById('st-pin-new').value = '';
     };
     const sl = document.getElementById('st-staff-list');
@@ -7149,12 +7153,31 @@ function openBackupModal() {
     beep(true); closeModal(); toast('Cloud Admin password updated securely!');
   };
   const spin = document.getElementById('m-save-pin');
-  if (spin) spin.onclick = () => {
+  if (spin) spin.onclick = async () => {
     const oldP = document.getElementById('bk-pin-old').value;
     const newP = document.getElementById('bk-pin').value.trim();
-    if (oldP !== state.pin) { beep(false); return toast('Current PIN is incorrect'); }
-    if (newP.length < 4) return toast('New PIN must be at least 4 characters');
-    state.pin = newP; persist(); beep(true); toast('Offline PIN updated'); closeModal();
+    if (!oldP) { beep(false); return toast('Enter the current password'); }
+    if (newP.length < 4) return toast('New password must be at least 4 characters');
+    if (window.RJC_CLOUD?.mode === 'd1') {
+      try {
+        const r = await fetch('/api/studio/lock', {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ currentPassword: oldP, newPassword: newP })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { beep(false); return toast(d.error || 'Could not update password'); }
+        state.pin = newP;
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+        persist(); beep(true); toast('Studio Lock Password updated for ALL devices!'); closeModal();
+        return;
+      } catch (_) {
+        beep(false); return toast('Offline — connect to internet to update password across all devices.');
+      }
+    }
+    if (oldP !== (state.pin || '1234')) { beep(false); return toast('Current PIN is incorrect'); }
+    state.pin = newP;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+    persist(); beep(true); toast('Offline PIN updated'); closeModal();
   };
   const br = document.getElementById('bk-restore');
   if (br) br.onchange = e => {
