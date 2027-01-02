@@ -920,6 +920,19 @@ async function handleApi(request, env) {
     const roll = String(body?.roll || '').trim().slice(0, 16);
     const phone = String(body?.phone || '').trim().slice(0, 20);
     if (name.length < 2 || !cls) return json({ error: 'Name and class are required.' }, 400);
+    // One-time duplicate check: block duplicate pending requests or students who already have an approved Library ID card
+    const dupReq = await env.DB.prepare(
+      "SELECT id FROM student_requests WHERE LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(cls)) = LOWER(?) AND status = 'pending'"
+    ).bind(name, cls).first();
+    if (dupReq) {
+      return json({ error: 'You already submitted a Library ID request. Please wait for librarian approval.' }, 409);
+    }
+    const dupStu = await env.DB.prepare(
+      'SELECT id FROM students WHERE LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(cls)) = LOWER(?)'
+    ).bind(name, cls).first();
+    if (dupStu) {
+      return json({ error: `Library ID card already exists for ${name} (${cls}). Ask the librarian to reprint your QR sticker.` }, 409);
+    }
     const id = 'SR-' + crypto.randomUUID().slice(0, 10);
     await env.DB.batch([
       env.DB.prepare(
