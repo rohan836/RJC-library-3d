@@ -15,7 +15,7 @@
 <link rel="preload" href="./assets/hero_wallpaper_sketch.jpg" as="image" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./assets/rjc_logo.png" type="image/png" />
-<title>R. J. Chaware School &amp; Convent</title>
+<title>R. J. Chaware Convent and J. C. High School Joint Library</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2148,16 +2148,23 @@
   }
   .brand-name {
     font-family: var(--font-playful);
-    font-size: 16.5px;
+    font-size: 14.5px;
     font-weight: 800;
-    letter-spacing: -0.015em;
+    line-height: 1.06;
+    letter-spacing: -0.012em;
     color: var(--ink);
+    white-space: nowrap;
   }
   .brand-sub {
-    font-family: var(--font-sketch);
-    font-size: 11.5px;
-    color: var(--ink-2);
-    line-height: 1.05;
+    font-family: var(--font-playful);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--sage);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .dock-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-playful); font-weight: 700; transition: transform 0.28s var(--spring-bounce), background 0.18s ease, color 0.18s ease; }
   .dock-btn:hover { transform: translateY(-1px) scale(1.03); }
@@ -2546,10 +2553,10 @@
   <!-- ===== UNIFIED SINGLE TOP BAR (Student view stays clean; admin controls only inside Librarian Studio) ===== -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark"><img src="./assets/rjc_logo.png" alt="R. J. Chaware School &amp; Convent logo" /></div>
-      <div>
-        <div class="brand-name">R. J. Chaware School &amp; Convent</div>
-        <div class="brand-sub"><span id="hdr-stats">School Library · ग्रंथालय</span></div>
+      <div class="brand-mark"><img src="./assets/rjc_logo.png" alt="R. J. Chaware Convent and J. C. High School Joint Library logo" /></div>
+      <div style="min-width:0;">
+        <div class="brand-name">R. J. Chaware Convent</div>
+        <div class="brand-sub"><span id="hdr-stats">and J. C. High School Joint Library</span></div>
       </div>
     </div>
 
@@ -2753,7 +2760,7 @@
     <!-- ==================== 1B. INTEGRATED 3D LIBRARY MAP (SAME PAGE) ==================== -->
     <section class="view" id="view-map">
       <div class="map-stage-wrap">
-        <iframe id="map-iframe" title="R. J. Chaware School &amp; Convent 3D Library Map" loading="lazy"></iframe>
+        <iframe id="map-iframe" title="R. J. Chaware Convent and J. C. High School Joint Library 3D Map" loading="lazy"></iframe>
       </div>
     </section>
 
@@ -3512,7 +3519,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r34' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r35' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4796,7 +4803,7 @@ function renderDeskList() {
       const when = new Date(rcpt.returnedAt || Date.now()).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
       const verLabel = rcpt.verificationMethod === 'scan_verified' ? 'QR / Barcode Scanned' : `Manual Override (${rcpt.overrideReason || 'Damaged code'})`;
       const condLabel = rcpt.condition === 'damaged' ? 'Damaged — Sent to Repair' : 'Good Condition';
-      const shareText = `R. J. Chaware School & Convent Library\nReturn Receipt: ${rcpt.receiptId}\nBook: ${bookTitle} (${rcpt.bookNo || rcpt.bookId})\nStudent: ${rcpt.studentName} (${rcpt.studentCls || '—'}) · ID: ${rcpt.studentId || '—'}\nCondition: ${condLabel}\nVerified: ${verLabel}\nCleared By: ${rcpt.reviewedBy || 'Librarian'}\nDate/Time: ${when}`;
+      const shareText = `R. J. Chaware Convent and J. C. High School Joint Library\nReturn Receipt: ${rcpt.receiptId}\nBook: ${bookTitle} (${rcpt.bookNo || rcpt.bookId})\nStudent: ${rcpt.studentName} (${rcpt.studentCls || '—'}) · ID: ${rcpt.studentId || '—'}\nCondition: ${condLabel}\nVerified: ${verLabel}\nCleared By: ${rcpt.reviewedBy || 'Librarian'}\nDate/Time: ${when}`;
       openModal(`
         <h3 style="color:var(--sage);">Return Clearance Receipt</h3>
         <p style="font-size:12px;color:var(--ink-2);margin-top:4px;">पुस्तक परत पावती · Physical check complete &amp; loan cleared.</p>
@@ -6731,7 +6738,7 @@ function openAddMemberModal() {
 function openReminderSlip(loan) {
   const b = bookById.get(loan.bookId);
   const m = memberById(loan.memberId);
-  const text = `R. J. Chaware School & Convent Library Reminder\nविद्यार्थी: ${m.name} (${m.cls})\nपुस्तक: ${b.t} [${b.no || b.id}]\nपरत तारीख (Due): ${fmtDate(loan.dueAt)}\nकृपया पुस्तक वेळेत ग्रंथालयात जमा करावे.`;
+  const text = `R. J. Chaware Convent and J. C. High School Joint Library Reminder\nविद्यार्थी: ${m.name} (${m.cls})\nपुस्तक: ${b.t} [${b.no || b.id}]\nपरत तारीख (Due): ${fmtDate(loan.dueAt)}\nकृपया पुस्तक वेळेत ग्रंथालयात जमा करावे.`;
   openModal(`
     <h3>Overdue / Return Reminder Slip</h3>
     <textarea readonly style="width:100%;height:140px;border:none;background:var(--bg-warm);padding:14px;border-radius:14px;margin-top:12px;font-size:13.5px;line-height:1.55;">${esc(text)}</textarea>
@@ -6875,7 +6882,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r34</span>
+            <span class="mono">Build v20270102r35</span>
           </div>
         </div>
       `;
@@ -7207,7 +7214,7 @@ function exportPDFReport() {
     <style>body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;padding:28px;color:#2A211A}h1{margin:0 0 4px;color:#2B5B53}h2{margin:22px 0 8px;font-size:15px;border-bottom:2px solid #2B5B53;padding-bottom:4px}.kpis{display:flex;gap:14px;margin:14px 0}.kpi{flex:1;background:#F6F0E4;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #DDD;padding:6px 8px;text-align:left;vertical-align:top}th{background:#EFE6D5}@media print{.nopr{display:none}}</style>
     </head><body>
     <div class="nopr" style="text-align:right;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 16px;background:#2B5B53;color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer">Print / Save as PDF</button></div>
-    <h1>R. J. Chaware School &amp; Convent Library — Official Report</h1>
+    <h1>R. J. Chaware Convent and J. C. High School Joint Library — Official Report</h1>
     <div style="color:#666;font-size:12px">Generated ${daysFromNow(0)} · Permanent QR Schema: RJC|ID · 5 physical shelves per rack (S01–S05)</div>
     <div class="kpis">
       <div class="kpi"><small>Total Books</small><div style="font-size:22px;font-weight:800">${books.length.toLocaleString()}</div></div>

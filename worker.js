@@ -1,5 +1,5 @@
 /**
- * R. J. Chaware School & Convent Library — Cloudflare Worker API + Static Asset Entrypoint
+ * R. J. Chaware Convent and J. C. High School Joint Library — Cloudflare Worker API + Static Asset Entrypoint
  *
  * - Static files are served directly from Cloudflare's edge (run_worker_first: ["/", "/api/*"]).
  * - When env.DB (Cloudflare D1) is not bound yet, /api/health cleanly reports mode: "unconfigured"

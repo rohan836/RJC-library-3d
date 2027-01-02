@@ -1,7 +1,7 @@
 {
-  "name": "R. J. Chaware School & Convent",
+  "name": "R. J. Chaware Convent and J. C. High School Joint Library",
   "short_name": "RJC Library",
-  "description": "Live Library Kiosk & 3D Digital Twin for R. J. Chavre School Library (7,031 books).",
+  "description": "Live Library Kiosk & 3D Digital Twin for R. J. Chaware Convent and J. C. High School Joint Library (7,031 books).",
   "start_url": "./library_kiosk.html",
   "scope": "./",
   "display": "standalone",
