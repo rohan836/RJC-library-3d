@@ -460,7 +460,10 @@ async function handleApi(request, env) {
     const allowedTypes = ['comment', 'missing', 'damaged', 'request'];
     const noteType = allowedTypes.includes(body?.noteType) ? body.noteType : 'comment';
     const rawName = String(body?.authorName || '').trim().slice(0, 48);
-    const authorName = sess ? (sess.name || 'Librarian') : (rawName || 'Student');
+    if (!sess && rawName.length < 3) {
+      return json({ error: 'Please enter your name & class (min 3 characters).' }, 400);
+    }
+    const authorName = sess ? (sess.name || 'Librarian') : rawName;
     if (!bookId || noteText.length < 2) return json({ error: 'Book ID and note text (min 2 chars) required.' }, 400);
     // Light spam protection: cap repeated submissions for the same copy per minute
     const oneMinAgo = new Date(Date.now() - 60000).toISOString();
@@ -468,9 +471,9 @@ async function handleApi(request, env) {
     if (recent && recent.cnt >= 5 && !sess) {
       return json({ error: 'Please wait a moment before posting another note on this book.' }, 429);
     }
-    // Private issue reports (missing/damaged) stay hidden from public until staff review
-    const isPrivateReport = !sess && (noteType === 'missing' || noteType === 'damaged');
-    const approved = isPrivateReport ? 0 : 1;
+    // ALL unauthenticated student posts require librarian approval BEFORE appearing publicly (prevents spam/abuse!)
+    const isPrivateReport = !sess;
+    const approved = sess ? 1 : 0;
     const id = 'N-' + crypto.randomUUID().slice(0, 10);
     const role = sess ? sess.role : 'student';
     const createdAt = new Date().toISOString();

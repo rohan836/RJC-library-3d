@@ -3752,7 +3752,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270103r50' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270103r51' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -4090,7 +4090,7 @@ function openBookPreviewModal(bookId, sourceEl = null) {
           </div>
           <input type="hidden" id="bp-n-type" value="comment" />
         </div>
-        ${role !== 'librarian' ? `<input id="bp-n-who" placeholder="Your name / class" style="flex:0 0 130px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />` : ''}
+        ${role !== 'librarian' ? `<input id="bp-n-who" placeholder="Your name &amp; class *" required style="flex:0 0 148px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />` : ''}
         <input id="bp-n-txt" placeholder="Write a comment or report an issue…" style="flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid rgba(42,30,18,.12);background:var(--surface);font-size:12px;" />
         <button class="btn-soft sage" id="bp-n-post" style="padding:7px 12px;font-size:12px;">Post</button>
       </div>
@@ -4217,14 +4217,21 @@ function openBookPreviewModal(bookId, sourceEl = null) {
       return;
     }
     const noteType = document.getElementById('bp-n-type').value;
-    const authorName = document.getElementById('bp-n-who')?.value.trim() || (role === 'librarian' ? 'Librarian' : 'Student');
+    const whoEl = document.getElementById('bp-n-who');
+    const rawWho = whoEl ? whoEl.value.trim() : '';
+    if (role !== 'librarian' && rawWho.length < 3) {
+      showNoteFb('Please enter your name & class before posting.', 'warn');
+      whoEl?.focus();
+      return;
+    }
+    const authorName = role === 'librarian' ? 'Librarian' : rawWho;
     if (window.RJC_CLOUD?.mode === 'd1') {
       const r = await fetch('/api/notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId: b.id, authorName, noteType, noteText: txt }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return showNoteFb(d.error || 'Could not save note. Try again.', 'warn');
       if (d.privateReport) {
         inp.value = '';
-        showNoteFb('Issue report sent privately to the librarian.', 'ok');
+        showNoteFb('Sent for librarian review — visible after approval.', 'ok');
         loadNotes();
         return;
       }
@@ -7291,7 +7298,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270103r50</span>
+            <span class="mono">Build v20270103r51</span>
           </div>
         </div>
       `;
