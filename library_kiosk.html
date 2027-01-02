@@ -3202,33 +3202,32 @@
               <span><strong>Student ID Cards</strong><span class="qk-sub">विद्यार्थी कार्ड · Fast checkout</span></span>
             </button>
           </div>
-          <div style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-size:12px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
-            <span><strong>Quick Setup:</strong></span>
-            <span>1. Test 1 shelf first</span>
-            <span>→ 2. Print 60-label batch &amp; Mark Printed</span>
-            <span>→ 3. Stick on back cover</span>
-            <span>→ 4. Verify in <em>Camera &amp; Shelf Check</em></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;" id="qr-quick-scope">
+            <span style="font-size:12px;font-weight:700;color:var(--ink-3);margin-right:2px;">Step 2 · Scope:</span>
+            <button type="button" class="chip active" data-qr-scope="rack" style="padding:7px 14px;font-size:12.5px;min-height:36px;">1 Rack</button>
+            <button type="button" class="chip" data-qr-scope="all" style="padding:7px 14px;font-size:12.5px;min-height:36px;">All 7,031 Books</button>
+            <button type="button" class="chip" data-qr-scope="one" style="padding:7px 14px;font-size:12.5px;min-height:36px;">1 Book Reprint</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px;align-items:end;">
-            <div class="field" id="qr-row-wrap"><label>Step 2 · What to Print</label><select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
-              <option value="0" selected>All 5 Rows of Selected Rack</option>
-              <option value="1">Shelf S01 (Top) Only</option>
-              <option value="2">Shelf S02 Only</option>
-              <option value="3">Shelf S03 Only</option>
-              <option value="4">Shelf S04 Only</option>
-              <option value="5">Shelf S05 (Bottom) Only</option>
-              <option value="-1">All 32 Racks (Full Collection)</option>
-              <option value="-2">Unassigned / Staging Box</option>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:10px;align-items:end;">
+            <div class="field" id="qr-rack-wrap"><label>Rack</label><select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;"></select></div>
+            <div class="field" id="qr-row-wrap"><label>Shelf Row</label><select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+              <option value="0" selected>All 5 Rows</option>
+              <option value="1">Row 1 (S01 · Top)</option>
+              <option value="2">Row 2 (S02)</option>
+              <option value="3">Row 3 (S03)</option>
+              <option value="4">Row 4 (S04)</option>
+              <option value="5">Row 5 (S05 · Bottom)</option>
+              <option value="-1">All 32 Racks (7,031)</option>
+              <option value="-2">Unassigned Box</option>
             </select></div>
-            <div class="field" id="qr-rack-wrap"><label>Step 3 · Select Rack</label><select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;"></select></div>
-            <div class="field" id="qr-size-wrap"><label>Sticker Size (A4)</label><select id="qr-size-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
-              <option value="md" selected>Standard (3 per row)</option>
-              <option value="lg">Large (2 per row)</option>
-              <option value="sm">Compact (4 per row)</option>
+            <div class="field" id="qr-size-wrap"><label>Label Size</label><select id="qr-size-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+              <option value="md" selected>Standard (3 / row)</option>
+              <option value="lg">Large (2 / row)</option>
+              <option value="sm">Compact (4 / row)</option>
             </select></div>
-            <div class="field" id="qr-single-wrap"><label>Reprint 1 Book (Optional)</label><input id="qr-single-id" type="text" placeholder="Book No or RJC-ID…" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;min-height:42px;" /></div>
+            <div class="field" id="qr-single-wrap" style="display:none;"><label>Book No or RJC-ID</label><input id="qr-single-id" type="text" placeholder="e.g. JC8244 or RJC-0001" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;min-height:42px;" /></div>
           </div>
-          <div id="qr-batch-controls" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+          <div id="qr-batch-controls" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid rgba(52,42,44,0.07);"></div>
         </div>
         <div class="panel" style="margin-top:14px;">
           <div id="qr-sheet" class="label-sheet"></div>
@@ -3754,7 +3753,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r48' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r49' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -7293,7 +7292,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r48</span>
+            <span class="mono">Build v20270102r49</span>
           </div>
         </div>
       `;
@@ -9356,6 +9355,37 @@ function setupCustomSelects() {
   };
 }
 
+  document.querySelectorAll('[data-qr-scope]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sc = btn.dataset.qrScope;
+      document.querySelectorAll('[data-qr-scope]').forEach(x => x.classList.toggle('active', x === btn));
+      const rowSel = document.getElementById('qr-row-pick');
+      const oneEl = document.getElementById('qr-single-id');
+      const oneWrap = document.getElementById('qr-single-wrap');
+      const rackWrap = document.getElementById('qr-rack-wrap');
+      const rowWrap = document.getElementById('qr-row-wrap');
+      if (sc === 'all') {
+        if (oneEl) oneEl.value = '';
+        if (rowSel) { rowSel.value = '-1'; rowSel.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (oneWrap) oneWrap.style.display = 'none';
+        if (rackWrap) rackWrap.style.display = 'none';
+        if (rowWrap) rowWrap.style.display = 'none';
+      } else if (sc === 'one') {
+        if (oneWrap) oneWrap.style.display = '';
+        if (rackWrap) rackWrap.style.display = 'none';
+        if (rowWrap) rowWrap.style.display = 'none';
+        oneEl?.focus();
+      } else {
+        if (oneEl) oneEl.value = '';
+        if (rowSel && Number(rowSel.value) < 0) { rowSel.value = '0'; rowSel.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (oneWrap) oneWrap.style.display = 'none';
+        if (rackWrap) rackWrap.style.display = '';
+        if (rowWrap) rowWrap.style.display = '';
+      }
+      qrBatch = 1;
+      renderQRSheet();
+    });
+  });
   document.querySelectorAll('[data-cam-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sel = document.getElementById('cam-mode');
