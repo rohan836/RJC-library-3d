@@ -3116,21 +3116,31 @@
             <button class="chip" data-qr-kind="racks" style="padding:8px 14px;font-size:12px;min-height:40px;">Rack &amp; Aisle Signs</button>
             <button class="chip" data-qr-kind="members" style="padding:8px 14px;font-size:12px;min-height:40px;">Student ID QR Cards</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;align-items:end;">
-            <div class="field"><label>Step 2 · Scope / Rack</label><select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;"></select></div>
-            <div class="field"><label>Shelf Row</label><select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
-              <option value="1">Shelf S01 (Top)</option><option value="2">Shelf S02</option><option value="3">Shelf S03</option><option value="4">Shelf S04</option>
-              <option value="5">Shelf S05 (Bottom)</option>
-              <option value="0">All 5 Rows of Selected Rack</option>
-              <option value="-2">Unassigned / Staging Box</option>
+          <div style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--sage-soft);color:var(--sage);font-size:12px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
+            <span><strong>Quick Setup:</strong></span>
+            <span>1. Test 1 shelf first</span>
+            <span>→ 2. Print 60-label batch &amp; Mark Printed</span>
+            <span>→ 3. Stick on back cover</span>
+            <span>→ 4. Verify in <em>Camera &amp; Shelf Check</em></span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px;align-items:end;">
+            <div class="field" id="qr-row-wrap"><label>Step 2 · What to Print</label><select id="qr-row-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+              <option value="0" selected>All 5 Rows of Selected Rack</option>
+              <option value="1">Shelf S01 (Top) Only</option>
+              <option value="2">Shelf S02 Only</option>
+              <option value="3">Shelf S03 Only</option>
+              <option value="4">Shelf S04 Only</option>
+              <option value="5">Shelf S05 (Bottom) Only</option>
               <option value="-1">All 32 Racks (Full Collection)</option>
+              <option value="-2">Unassigned / Staging Box</option>
             </select></div>
-            <div class="field" id="qr-size-wrap"><label>Sticker Size</label><select id="qr-size-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
+            <div class="field" id="qr-rack-wrap"><label>Step 3 · Select Rack</label><select id="qr-rack-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;"></select></div>
+            <div class="field" id="qr-size-wrap"><label>Sticker Size (A4)</label><select id="qr-size-pick" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;min-height:42px;">
               <option value="md" selected>Standard (3 per row)</option>
               <option value="lg">Large (2 per row)</option>
               <option value="sm">Compact (4 per row)</option>
             </select></div>
-            <div class="field" id="qr-single-wrap"><label>Single Copy Reprint (Optional)</label><input id="qr-single-id" type="text" placeholder="Book No or RJC-ID…" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;min-height:42px;" /></div>
+            <div class="field" id="qr-single-wrap"><label>Reprint 1 Book (Optional)</label><input id="qr-single-id" type="text" placeholder="Book No or RJC-ID…" style="border:none;background:var(--bg-warm);padding:10px 12px;border-radius:12px;font-size:12.5px;min-height:42px;" /></div>
           </div>
           <div id="qr-batch-controls" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
         </div>
@@ -3645,7 +3655,7 @@ function ensureMapMounted(initialQuery = '') {
   const tgtOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
   if (!mapLoaded) {
     mapLoaded = true;
-    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r42' + (initialQuery ? '&' + initialQuery : '');
+    const url = './rj_chavre_library_3d.html?embed=1&v=20270102r43' + (initialQuery ? '&' + initialQuery : '');
     frame.addEventListener('load', () => {
       if (pendingMapPayload) {
         setTimeout(() => {
@@ -5479,8 +5489,17 @@ function renderQRSheet() {
   const ctrlEl = document.getElementById('qr-batch-controls');
   const sizeWrap = document.getElementById('qr-size-wrap');
   const singleWrap = document.getElementById('qr-single-wrap');
+  const rackWrap = document.getElementById('qr-rack-wrap');
+  const rowWrap = document.getElementById('qr-row-wrap');
   if (sizeWrap) sizeWrap.style.display = qrKind === 'books' ? '' : 'none';
   if (singleWrap) singleWrap.style.display = qrKind === 'books' ? '' : 'none';
+  if (rowWrap) rowWrap.style.display = qrKind === 'members' ? 'none' : '';
+  if (rackWrap) {
+    const needRack = qrKind !== 'members' && rw >= 0 && !singleRaw;
+    rackWrap.style.display = qrKind === 'members' ? 'none' : '';
+    rackWrap.style.opacity = needRack ? '1' : '0.45';
+    rackWrap.style.pointerEvents = needRack ? '' : 'none';
+  }
   const pubBase = location.origin && location.origin !== 'null' ? `${location.origin}${location.pathname}` : 'https://rjc-library-3d.colossas895.workers.dev/';
 
   if (qrKind === 'shelves') {
@@ -5507,7 +5526,10 @@ function renderQRSheet() {
       }
     }
     if (sumEl) sumEl.textContent = `${cards.length} shelf strip(s)`;
-    if (ctrlEl) ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Exact selection ready — S01 (top) to S05 (bottom).</span>`;
+    if (ctrlEl) {
+      ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Exact selection ready — S01 (top) to S05 (bottom).</span><button class="btn-main" id="qrb-print" type="button" style="min-height:38px;padding:7px 14px;font-size:12.5px;">Print ${cards.length} strip${cards.length===1?'':'s'}</button>`;
+      document.getElementById('qrb-print')?.addEventListener('click', () => window.print());
+    }
     sheet.innerHTML = cards.join('') || '<p style="color:var(--ink-3);font-size:13px;">Select a rack (1–32) or All 32 Racks.</p>';
     return;
   }
@@ -5526,7 +5548,10 @@ function renderQRSheet() {
       </div>`;
     }).join('') || '<p style="font-size:13px;color:var(--ink-3);">No members added yet.</p>';
     if (sumEl) sumEl.textContent = `${state.members.length} member card(s)`;
-    if (ctrlEl) ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Staff-only ID cards — keep separate from public book stickers.</span>`;
+    if (ctrlEl) {
+      ctrlEl.innerHTML = `<span style="font-size:12px;color:var(--ink-2);">Staff-only ID cards — keep separate from public book stickers.</span><button class="btn-main" id="qrb-print" type="button" style="min-height:38px;padding:7px 14px;font-size:12.5px;">Print ${state.members.length} card${state.members.length===1?'':'s'}</button>`;
+      document.getElementById('qrb-print')?.addEventListener('click', () => window.print());
+    }
     return;
   }
 
@@ -7038,7 +7063,7 @@ function openSettingsModal(startTab = 'security') {
           </div>
           <div style="font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;">
             <span>Clearing cache keeps all D1 cloud records safe.</span>
-            <span class="mono">Build v20270102r42</span>
+            <span class="mono">Build v20270102r43</span>
           </div>
         </div>
       `;
